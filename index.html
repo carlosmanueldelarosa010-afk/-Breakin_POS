@@ -496,6 +496,7 @@
 
   <script>
     const STORAGE_KEY = 'breakpos.fase1.v1';
+    const API_URL = 'https://breakpos-api.TU-SUBDOMINIO.workers.dev';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
 
     const seedData = () => ({
@@ -592,12 +593,37 @@
       DB.syncQueue.push({ col, id: record.id, data: record, updated_at: Date.now() });
       saveDB();
       if (DB.online) {
-        // Simulación de envío inmediato cuando hay red
         setTimeout(() => flushSync(true), 120);
       }
     }
 
-    function flushSync(silent = false) {
+    async function pullBootstrapFromCloud() {
+      if (!DB.online || !API_URL.startsWith('https://') || API_URL.includes('TU-SUBDOMINIO')) return;
+      try {
+        const res = await fetch(`${API_URL}/api/bootstrap?empresa_id=emp-1`);
+        const json = await res.json();
+        if (!json.ok || !json.data) return;
+        const d = json.data;
+        if (d.empresas?.length) DB.empresas = d.empresas;
+        if (d.sucursales?.length) DB.sucursales = d.sucursales;
+        if (d.cajas?.length) DB.cajas = d.cajas;
+        if (d.usuarios?.length) DB.usuarios = d.usuarios;
+        if (d.almacenes?.length) DB.almacenes = d.almacenes;
+        if (d.productos?.length) DB.productos = d.productos;
+        if (d.existencias?.length) DB.existencias = d.existencias;
+        if (d.clientes?.length) DB.clientes = d.clientes;
+        if (d.vales_tienda?.length) DB.vales_tienda = d.vales_tienda;
+        if (d.secuencias_ncf?.length) DB.secuencias_ncf = d.secuencias_ncf;
+        if (d.turnos_caja?.length) {
+          const abiertosIds = new Set(d.turnos_caja.map(t => t.id));
+          DB.turnos_caja = [...d.turnos_caja, ...DB.turnos_caja.filter(t => !abiertosIds.has(t.id))];
+        }
+        saveDB();
+        renderAll();
+      } catch (e) {}
+    }
+
+    async function flushSync(silent = false) {
       if (!DB.online) {
         if (!silent) toast('Estás en modo Offline: los cambios quedan en cola.');
         return;
@@ -606,11 +632,37 @@
         if (!silent) toast('Todo está sincronizado.');
         return;
       }
-      const count = DB.syncQueue.length;
-      DB.syncQueue = [];
-      saveDB();
-      if (!silent) toast(`Sincronizados ${count} cambios con el servidor.`);
-      renderVentas();
+      if (!API_URL.startsWith('https://') || API_URL.includes('TU-SUBDOMINIO')) {
+        DB.syncQueue = [];
+        saveDB();
+        if (!silent) toast('Cola limpiada en modo local.');
+        renderVentas();
+        return;
+      }
+      try {
+        const res = await fetch(`${API_URL}/api/sync`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            empresa_id: DB.empresas?.[0]?.id || 'emp-1',
+            sucursal_id: DB.ctx.sucursal_id,
+            usuario_id: DB.ctx.usuario_id,
+            items: DB.syncQueue
+          })
+        });
+        const out = await res.json();
+        if (!res.ok || !out.ok) {
+          if (!silent) toast('Error al sincronizar: ' + (out.error || 'revisa la consola'));
+          return;
+        }
+        const syncedSet = new Set(out.synced_ids || []);
+        DB.syncQueue = DB.syncQueue.filter(item => !syncedSet.has(item.id));
+        saveDB();
+        renderVentas();
+        if (!silent) toast(`Sincronizados ${syncedSet.size} registros con D1.`);
+      } catch (err) {
+        if (!silent) toast('Sin conexión al Worker: queda en cola offline.');
+      }
     }
 
     function updateSyncBadge() {
@@ -705,7 +757,6 @@
       return tipo + num;
     }
 
-    // CONTEXTO Y NAVEGACIÓN
     function renderContext() {
       const emp = DB.empresas[0];
       document.getElementById('empresaBanner').textContent = `${emp.nombre_comercial} · RNC ${emp.rnc}`;
@@ -747,7 +798,6 @@
       updateSyncBadge();
     }
 
-    // POS
     function renderCatalogo() {
       const q = document.getElementById('posSearch').value.trim().toLowerCase();
       const cat = document.getElementById('posCatFilter').value;
@@ -881,11 +931,29 @@
       const alm = getAlmacenActual();
       const ventaId = crypto.randomUUID ? crypto.randomUUID() : ('vta-' + Date.now());
 
+      const detalles = DB.cart.map((it, i) => {
+        const prod = DB.productos.find(p => p.id === it.producto_id);
+        const sub = Number((it.cantidad * it.precio_unitario).toFixed(2));
+        const tax = it.itbis_aplicable ? Number((sub * 0.18).toFixed(2)) : 0;
+        return {
+          id: `${ventaId}-det-${i + 1}`,
+          producto_id: it.producto_id,
+          descripcion: it.nombre,
+          cantidad: it.cantidad,
+          precio_unitario: it.precio_unitario,
+          costo_unitario: Number(prod?.costo_promedio || 0),
+          descuento: 0,
+          itbis: tax,
+          total_linea: Number((sub + tax).toFixed(2))
+        };
+      });
+
       const venta = {
         id: ventaId,
         turno_id: trn.id,
         caja_id: DB.ctx.caja_id,
         sucursal_id: DB.ctx.sucursal_id,
+        almacen_id: alm.id,
         cajero_id: DB.ctx.usuario_id,
         vendedor_id: document.getElementById('posVendedor').value,
         cliente_id: cliId,
@@ -897,7 +965,9 @@
         itbis: t.itbis,
         total: t.total,
         comision_vendedor: t.comision,
+        detalles,
         pagos: { efectivo: ef, tarjeta: tj, transferencia: tr, credito: cr, vale: vl },
+        vale_id: valeId || null,
         estado: 'completada',
         created_at: Date.now()
       };
@@ -1001,7 +1071,6 @@
       }).join('');
     }
 
-    // TURNO Y ARQUEO
     function renderDenoms() {
       const wrap = document.getElementById('denomGrid');
       wrap.innerHTML = DENOMS.map(d => `
@@ -1104,7 +1173,6 @@
       toast(`Turno cerrado. Diferencia: ${fmt(dif)}`);
     }
 
-    // INVENTARIO Y KARDEX
     function renderInventario() {
       const sel = document.getElementById('kardexProdSelect');
       sel.innerHTML = DB.productos.map(p => `<option value="${p.id}">${p.sku} - ${p.nombre}</option>`).join('');
@@ -1210,7 +1278,6 @@
       toast('Movimiento de kardex registrado.');
     }
 
-    // VALES, CLIENTES, NCF
     function renderValesClientesNcf() {
       document.getElementById('valesBody').innerHTML = DB.vales_tienda.map(v => `
         <tr><td><b>${v.codigo}</b></td><td class="right">${fmt(v.saldo_disponible)}</td><td>${v.estado}</td></tr>
@@ -1256,7 +1323,6 @@
       toast('Cliente agregado.');
     }
 
-    // VENTAS Y AUDITORÍA
     function anularVenta(ventaId) {
       const v = DB.ventas.find(x => x.id === ventaId);
       if (!v || v.estado === 'anulada') return;
@@ -1318,7 +1384,6 @@
       renderVentas();
     }
 
-    // EVENTOS
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -1369,6 +1434,7 @@
 
     renderDenoms();
     renderAll();
+    pullBootstrapFromCloud();
   </script>
 </body>
 </html>
