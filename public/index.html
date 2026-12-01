@@ -240,7 +240,7 @@
     .denom-item input { width: 100%; padding: 6px; }
     .denom-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .toast {
-      position: fixed; bottom: 16px; right: 16px; z-index: 80;
+      position: fixed; bottom: 16px; right: 16px; z-index: 120;
       background: #020617; color: var(--text); border: 1px solid var(--primary);
       padding: 10px 14px; border-radius: 10px;
       font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.5); display: none;
@@ -300,7 +300,7 @@
       background: rgba(5, 10, 18, 0.96);
       backdrop-filter: blur(8px);
       z-index: 90;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -330,15 +330,20 @@
       user-select: none;
     }
 
-    /* Modales imprimibles */
+    /* Modales imprimibles y de cambio/supervisor */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-      display: none; align-items: center; justify-content: center; z-index: 70; padding: 16px;
+      display: none; align-items: center; justify-content: center; z-index: 95; padding: 16px;
     }
     .modal-card {
       width: 100%; max-width: 410px; background: #ffffff; color: #0f172a;
       border-radius: 12px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
       max-height: 92vh; overflow-y: auto;
+    }
+    .dark-modal-card {
+      width: 100%; max-width: 400px; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      box-shadow: var(--shadow);
     }
     .ticket-header { text-align: center; border-bottom: 1px dashed #94a3b8; padding-bottom: 8px; margin-bottom: 10px; }
     .ticket-cli-box {
@@ -391,7 +396,7 @@
   <div class="auth-gate" id="authGate">
     <div class="auth-card">
       <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
-        <div style="font-size:18px; font-weight:800;" id="authGateTitle">Inicio de Sesión</div>
+        <div style="font-size:18px; font-weight:800;" id="authGateTitle">Inicio de Sesión y Apertura de Turno</div>
         <span class="fixed-dev-small" id="fixedDevLabel">Breaking Technology Company</span>
       </div>
       <div class="gate-welcome" id="gateWelcomeBanner">¡Bienvenido! Listo para iniciar operación.</div>
@@ -414,6 +419,31 @@
     </div>
   </div>
 
+  <!-- Modal Cambiar Usuario / Acceso Supervisor durante turno -->
+  <div class="modal-backdrop" id="switchUserModal">
+    <div class="dark-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:16px; font-weight:800;">Cambiar Usuario / Supervisor</div>
+        <button type="button" class="small secondary" id="btnCloseSwitchModal">✕</button>
+      </div>
+      <div class="muted" style="margin-bottom:12px;">
+        Selecciona el usuario y escribe su clave/PIN. Si ingresas la clave de un supervisor, se abrirá el Área de Supervisor sin cerrar el turno.
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="muted">Usuario disponible</label>
+        <select id="switchUserSelect" style="width:100%; margin-top:4px;"></select>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="muted">Clave / PIN</label>
+        <input type="password" id="switchUserPinInput" placeholder="Ingresa la clave / PIN" style="width:100%; margin-top:4px;" />
+      </div>
+      <div class="row-flex" style="justify-content:flex-end;">
+        <button type="button" class="secondary small" id="btnCancelSwitchModal">Cancelar</button>
+        <button type="button" class="primary small" id="btnConfirmSwitchUser">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <header>
     <div class="brand-wrap">
       <button type="button" class="hamburger-btn" id="btnOpenDrawer" title="Abrir menú de navegación">☰</button>
@@ -426,7 +456,7 @@
       <span class="ctx-tag">Sucursal: <b id="hdrSucursalTxt">-</b></span>
       <span class="ctx-tag">Caja: <b id="hdrCajaTxt">-</b></span>
       <span class="ctx-tag">Usuario: <b id="hdrEmpleadoTxt">-</b></span>
-      <button type="button" class="secondary small" id="btnSwitchUserGate" title="Cambiar de usuario">Cambiar Usuario</button>
+      <button type="button" class="secondary small" id="btnSwitchUserGate" title="Cambiar de usuario o abrir Supervisor">Cambiar Usuario</button>
       <button type="button" class="secondary small" id="btnToggleOffline" title="Simular caída o regreso de internet">
         Red: <span id="netStatus">Online</span>
       </button>
@@ -702,7 +732,6 @@
       </div>
 
       <div id="supervisorWorkspace" style="display:none;">
-        <!-- Barra superior con menú de tres rayas para separar áreas del supervisor -->
         <div class="sup-top-bar card">
           <div class="row-flex">
             <div class="sup-menu-wrap">
@@ -726,7 +755,6 @@
           <button type="button" class="secondary small" id="btnLockSupervisor">Bloquear Área</button>
         </div>
 
-        <!-- Subárea 1: Ventas por Empleado -->
         <div id="supsec-ventas_emp" class="sup-section">
           <div class="card">
             <h3><span>Ventas por Empleado</span></h3>
@@ -747,7 +775,6 @@
           </div>
         </div>
 
-        <!-- Subárea 2: Registro Exclusivo de Todas las Facturas Hechas -->
         <div id="supsec-registro_facturas" class="sup-section" style="display:none;">
           <div class="card">
             <h3>
@@ -772,7 +799,6 @@
           </div>
         </div>
 
-        <!-- Subárea 3: Cierres de Turno (Copia para Supervisor) -->
         <div id="supsec-cierres_copia" class="sup-section" style="display:none;">
           <div class="card" style="margin-bottom:14px;">
             <h3><span>Contabilidad General</span></h3>
@@ -817,7 +843,6 @@
           </div>
         </div>
 
-        <!-- Subárea 4: Caja y Métodos de Pago -->
         <div id="supsec-caja_pagos" class="sup-section" style="display:none;">
           <div class="card">
             <h3><span>Operación en Caja y Métodos de Pago</span></h3>
@@ -858,7 +883,6 @@
           </div>
         </div>
 
-        <!-- Subárea 5: Empleados -->
         <div id="supsec-empleados" class="sup-section" style="display:none;">
           <div class="card">
             <h3><span>Empleados del Sistema</span></h3>
@@ -886,7 +910,6 @@
           </div>
         </div>
 
-        <!-- Subárea 6: Productos y Ajuste de Inventario -->
         <div id="supsec-productos_kardex" class="sup-section" style="display:none;">
           <div class="grid cols-2" style="margin-bottom:14px;">
             <div class="card">
@@ -945,7 +968,6 @@
           </div>
         </div>
 
-        <!-- Subárea 7: Empresa y Bienvenida -->
         <div id="supsec-empresa_bienvenida" class="sup-section" style="display:none;">
           <div class="card">
             <h3><span>Empresa Cliente y Mensaje de Bienvenida</span></h3>
@@ -969,7 +991,6 @@
           </div>
         </div>
 
-        <!-- Subárea 8: Clientes y Auditoría -->
         <div id="supsec-clientes_auditoria" class="sup-section" style="display:none;">
           <div class="grid cols-2">
             <div class="card">
@@ -1053,7 +1074,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v6';
+    const STORAGE_KEY = 'breakpos.fase1.v7';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -1134,8 +1155,14 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v6', detalle: 'Entorno inicializado' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v7', detalle: 'Entorno inicializado' }
       ],
+      session: {
+        authenticated: false,
+        activeTab: 'cobros',
+        supervisorUnlocked: false,
+        activeSupSection: 'ventas_emp'
+      },
       ctx: { sucursal_id: 'suc-1', caja_id: 'caja-1', usuario_id: 'usr-2', mesa: 'M1' },
       cart: []
     });
@@ -1144,7 +1171,7 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v6');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.metodos_pago) || !parsed.metodos_pago.length) {
@@ -1160,6 +1187,14 @@
           if (!parsed.welcome_message) {
             parsed.welcome_message = '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.';
           }
+          if (!parsed.session) {
+            parsed.session = {
+              authenticated: false,
+              activeTab: 'cobros',
+              supervisorUnlocked: false,
+              activeSupSection: 'ventas_emp'
+            };
+          }
           return parsed;
         }
       } catch (e) {}
@@ -1168,9 +1203,24 @@
       return d;
     }
 
+    function syncSessionStateToDB() {
+      if (!DB.session) DB.session = {};
+      DB.session.authenticated = Boolean(sessionAuthenticated);
+      DB.session.activeTab = getCurrentActiveTab();
+      DB.session.supervisorUnlocked = Boolean(supervisorUnlocked);
+      DB.session.activeSupSection = activeSupSection;
+    }
+
     function saveDB() {
+      syncSessionStateToDB();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
       updateSyncBadge();
+    }
+
+    function getCurrentActiveTab() {
+      const activeBtn = document.querySelector('.nav-item-btn.active');
+      if (activeBtn?.dataset.tab) return activeBtn.dataset.tab;
+      return DB.session?.activeTab || 'cobros';
     }
 
     function enqueueSync(col, record) {
@@ -1351,16 +1401,19 @@
       const montoCaja = Number(document.getElementById('gateMontoCajaInput').value);
       const usr = DB.usuarios.find(u => u.id === uid);
 
-      if (!usr) return toast('Usuario no encontrado.');
-      if ((usr.pin || '1234') !== pin) return toast('Usuario o contraseña incorrectos.');
-      if (isNaN(montoCaja) || montoCaja < 0) return toast('Ingresa un monto válido en caja.');
+      if (!usr || (usr.pin || '1234') !== pin) {
+        return toast('Incorrecto');
+      }
+      if (isNaN(montoCaja) || montoCaja < 0) {
+        return toast('Incorrecto');
+      }
 
       DB.ctx.usuario_id = usr.id;
       let trn = getTurnoAbierto(DB.ctx.caja_id, usr.id);
       if (!trn) {
         const turnoCajaAbierto = getTurnoAbierto(DB.ctx.caja_id);
         if (turnoCajaAbierto && turnoCajaAbierto.usuario_id !== usr.id) {
-          return toast('Hay un turno abierto por otro empleado en esta caja. Ciérralo primero.');
+          return toast('Hay un turno abierto en esta caja. Ciérralo primero.');
         }
         trn = {
           id: 'trn-' + Date.now(),
@@ -1414,10 +1467,69 @@
       toast(`Turno activo para ${usr.nombre}.`);
     }
 
+    function openSwitchUserModal() {
+      if (!sessionAuthenticated) return;
+      setDrawer(false);
+      const trn = getTurnoAbierto(DB.ctx.caja_id);
+      const sel = document.getElementById('switchUserSelect');
+
+      if (trn) {
+        const empEnTurno = DB.usuarios.find(u => u.id === trn.usuario_id);
+        const opciones = empEnTurno ? [empEnTurno] : DB.usuarios;
+        sel.innerHTML = opciones.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
+        sel.value = opciones[0].id;
+      } else {
+        sel.innerHTML = DB.usuarios.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
+        sel.value = DB.ctx.usuario_id;
+      }
+
+      document.getElementById('switchUserPinInput').value = '';
+      document.getElementById('switchUserModal').style.display = 'flex';
+      document.getElementById('switchUserPinInput').focus();
+    }
+
+    function closeSwitchUserModal() {
+      document.getElementById('switchUserModal').style.display = 'none';
+      document.getElementById('switchUserPinInput').value = '';
+    }
+
+    function confirmSwitchUserModal() {
+      const uid = document.getElementById('switchUserSelect').value;
+      const pin = document.getElementById('switchUserPinInput').value.trim();
+      const usr = DB.usuarios.find(u => u.id === uid);
+      if (!usr) return toast('Incorrecto');
+
+      const matchedSup = DB.usuarios.find(u => isSupervisorRole(u.rol) && (u.pin || '9999') === pin);
+      if (matchedSup) {
+        supervisorUnlocked = true;
+        closeSwitchUserModal();
+        saveDB();
+        renderSupervisorArea();
+        switchTab('supervisor');
+        audit('supervisor.unlock', `Área de Supervisor abierta por ${matchedSup.nombre}`);
+        saveDB();
+        toast('Área de Supervisor abierta.');
+        return;
+      }
+
+      if ((usr.pin || '1234') !== pin) {
+        return toast('Incorrecto');
+      }
+
+      DB.ctx.usuario_id = usr.id;
+      supervisorUnlocked = isSupervisorRole(usr.rol);
+      closeSwitchUserModal();
+      saveDB();
+      renderAll();
+      switchTab(isSupervisorRole(usr.rol) ? 'supervisor' : 'cobros');
+      toast(`Usuario confirmado: ${usr.nombre}.`);
+    }
+
     function lockForNextUser(title, subtitle) {
       sessionAuthenticated = false;
       supervisorUnlocked = false;
       setDrawer(false);
+      saveDB();
       renderAuthGate(title, subtitle);
     }
 
@@ -1429,8 +1541,7 @@
 
     function switchTab(tabName) {
       if (!sessionAuthenticated) return;
-      const usr = DB.usuarios.find(u => u.id === DB.ctx.usuario_id);
-      if (tabName === 'supervisor' && (!usr || !isSupervisorRole(usr.rol))) {
+      if (tabName === 'supervisor' && !supervisorUnlocked) {
         toast('Área exclusiva para supervisor.');
         return;
       }
@@ -1443,6 +1554,7 @@
       const target = document.getElementById('tab-' + tabName);
       if (target) target.style.display = 'block';
       setDrawer(false);
+      saveDB();
     }
 
     function selectSupervisorSection(secKey) {
@@ -1456,6 +1568,7 @@
         btn.classList.toggle('active', btn.dataset.supsec === secKey);
       });
       document.getElementById('supSubdrawer').classList.remove('open');
+      saveDB();
     }
 
     function getAlmacenActual() {
@@ -1746,6 +1859,11 @@
       const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
       if (!cajasSuc.some(c => c.id === DB.ctx.caja_id)) DB.ctx.caja_id = cajasSuc[0]?.id || '';
       const caja = cajasSuc.find(c => c.id === DB.ctx.caja_id) || cajasSuc[0];
+
+      const trn = getTurnoAbierto(DB.ctx.caja_id);
+      if (trn && trn.usuario_id) {
+        DB.ctx.usuario_id = trn.usuario_id;
+      }
       const usr = DB.usuarios.find(u => u.id === DB.ctx.usuario_id) || DB.usuarios[0];
 
       document.getElementById('hdrSucursalTxt').textContent = suc ? suc.nombre : '-';
@@ -1761,7 +1879,6 @@
       if (prevCli && DB.clientes.some(c => c.id === prevCli)) cliSel.value = prevCli;
       else if (!cliSel.value && DB.clientes[0]) cliSel.value = DB.clientes[0].id;
 
-      const trn = getTurnoAbierto();
       const pill = document.getElementById('turnoStatusPill');
       if (trn) {
         pill.className = 'pill ok';
@@ -1944,8 +2061,8 @@
         caja_id: DB.ctx.caja_id,
         sucursal_id: DB.ctx.sucursal_id,
         almacen_id: alm.id,
-        cajero_id: DB.ctx.usuario_id,
-        vendedor_id: DB.ctx.usuario_id,
+        cajero_id: trn.usuario_id || DB.ctx.usuario_id,
+        vendedor_id: trn.usuario_id || DB.ctx.usuario_id,
         cliente_id: cliId,
         cliente_nombre: cliObj ? cliObj.nombre : (cliEmpresa || 'Consumidor Final'),
         cliente_empresa: cliEmpresa,
@@ -2543,7 +2660,7 @@
       const pin = document.getElementById('supPinInput').value.trim();
       const usr = DB.usuarios.find(u => u.id === uid);
       if (!usr || !isSupervisorRole(usr.rol) || (usr.pin || '9999') !== pin) {
-        return toast('Credenciales de supervisor incorrectas.');
+        return toast('Incorrecto');
       }
       supervisorUnlocked = true;
       document.getElementById('supPinInput').value = '';
@@ -2760,15 +2877,37 @@
       renderSupervisorArea();
     }
 
+    function restorePersistedSession() {
+      const turnoAbierto = getTurnoAbierto(DB.ctx.caja_id);
+      if (turnoAbierto && turnoAbierto.usuario_id) {
+        DB.ctx.usuario_id = turnoAbierto.usuario_id;
+        sessionAuthenticated = true;
+      } else {
+        sessionAuthenticated = Boolean(DB.session?.authenticated);
+      }
+
+      supervisorUnlocked = sessionAuthenticated ? Boolean(DB.session?.supervisorUnlocked) : false;
+      activeSupSection = SUP_SECTIONS[DB.session?.activeSupSection] ? DB.session.activeSupSection : 'ventas_emp';
+
+      const desiredTab = DB.session?.activeTab || 'cobros';
+      if (sessionAuthenticated) {
+        switchTab(desiredTab === 'supervisor' && !supervisorUnlocked ? 'cobros' : desiredTab);
+      }
+      renderAuthGate();
+      saveDB();
+    }
+
     document.getElementById('btnGateOpenShift').addEventListener('click', submitGateOpenShift);
     document.getElementById('gatePinInput').addEventListener('keydown', e => {
       if (e.key === 'Enter') submitGateOpenShift();
     });
-    document.getElementById('btnSwitchUserGate').addEventListener('click', () => {
-      lockForNextUser(
-        'Inicio de Sesión · Abrir Turno',
-        'Selecciona el usuario, ingresa su contraseña y el monto en caja.'
-      );
+
+    document.getElementById('btnSwitchUserGate').addEventListener('click', openSwitchUserModal);
+    document.getElementById('btnCloseSwitchModal').addEventListener('click', closeSwitchUserModal);
+    document.getElementById('btnCancelSwitchModal').addEventListener('click', closeSwitchUserModal);
+    document.getElementById('btnConfirmSwitchUser').addEventListener('click', confirmSwitchUserModal);
+    document.getElementById('switchUserPinInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') confirmSwitchUserModal();
     });
 
     document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
@@ -2862,7 +3001,7 @@
     renderDenoms();
     renderAll();
     updateEcfVisibility();
-    renderAuthGate();
+    restorePersistedSession();
   </script>
 </body>
 </html>
