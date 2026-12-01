@@ -220,7 +220,7 @@
               <select id="posCliente" style="width:100%;"></select>
             </div>
             <div>
-              <label class="muted">Vendedor (comisión)</label>
+              <label class="muted">Vendedor</label>
               <select id="posVendedor" style="width:100%;"></select>
             </div>
           </div>
@@ -254,48 +254,25 @@
             <div class="total-row"><span>Descuento:</span><span id="sumDescuento">RD$ 0.00</span></div>
             <div class="total-row"><span>ITBIS (18%):</span><span id="sumItbis">RD$ 0.00</span></div>
             <div class="total-row grand"><span>Total a cobrar:</span><span id="sumTotal">RD$ 0.00</span></div>
-            <div class="total-row muted"><span>Comisión estimada:</span><span id="sumComision">RD$ 0.00</span></div>
-            <div class="total-row muted"><span>Pagado / Cambio:</span><span id="sumCambio">RD$ 0.00 / RD$ 0.00</span></div>
           </div>
 
           <div style="margin-top:10px;">
-            <div class="muted" style="margin-bottom:6px;">Método de pago rápido (autocompleta el total):</div>
+            <div class="muted" style="margin-bottom:6px;">Método de pago:</div>
             <div class="row-flex">
               <button type="button" class="secondary small pay-chip active" data-pay-method="efectivo">Efectivo</button>
               <button type="button" class="secondary small pay-chip" data-pay-method="tarjeta">Tarjeta</button>
               <button type="button" class="secondary small pay-chip" data-pay-method="transferencia">Transferencia</button>
-              <button type="button" class="secondary small pay-chip" data-pay-method="credito">Crédito CxC</button>
-              <button type="button" class="secondary small pay-chip" data-pay-method="mixto">Mixto</button>
             </div>
           </div>
 
           <div class="grid cols-2" style="margin-top:10px;">
             <div>
-              <label class="muted">Efectivo RD$</label>
-              <input type="number" id="payEfectivo" value="0" min="0" step="0.01" style="width:100%;" />
+              <label class="muted">Monto recibido RD$</label>
+              <input type="number" id="payRecibido" value="0" min="0" step="0.01" style="width:100%;" />
             </div>
             <div>
-              <label class="muted">Tarjeta RD$</label>
-              <input type="number" id="payTarjeta" value="0" min="0" step="0.01" style="width:100%;" />
-            </div>
-            <div>
-              <label class="muted">Transferencia RD$</label>
-              <input type="number" id="payTransferencia" value="0" min="0" step="0.01" style="width:100%;" />
-            </div>
-            <div>
-              <label class="muted">Crédito CxC RD$</label>
-              <input type="number" id="payCredito" value="0" min="0" step="0.01" style="width:100%;" />
-            </div>
-          </div>
-
-          <div class="grid cols-2" style="margin-top:8px;">
-            <div>
-              <label class="muted">Vale de tienda</label>
-              <select id="payValeId" style="width:100%;"></select>
-            </div>
-            <div>
-              <label class="muted">Monto vale RD$</label>
-              <input type="number" id="payValeMonto" value="0" min="0" step="0.01" style="width:100%;" />
+              <label class="muted">Monto a devolver RD$</label>
+              <input type="text" id="payDevolver" value="RD$ 0.00" readonly style="width:100%; background: var(--surface-2); font-weight: 700;" />
             </div>
           </div>
 
@@ -536,8 +513,8 @@
       ],
       usuarios: [
         { id: 'usr-1', nombre: 'Carlos De la Rosa', rol: 'owner', comision_pct: 0 },
-        { id: 'usr-2', nombre: 'Ana Pérez', rol: 'cajero', comision_pct: 3 },
-        { id: 'usr-3', nombre: 'Luis Gómez', rol: 'cajero', comision_pct: 3 },
+        { id: 'usr-2', nombre: 'Ana Pérez', rol: 'cajero', comision_pct: 0 },
+        { id: 'usr-3', nombre: 'Luis Gómez', rol: 'cajero', comision_pct: 0 },
         { id: 'usr-4', nombre: 'Contador RD', rol: 'contador', comision_pct: 0 }
       ],
       productos: [
@@ -787,45 +764,18 @@
         btn.classList.toggle('active', btn.dataset.payMethod === method);
       });
       const total = calcTotales().total;
-      const ef = document.getElementById('payEfectivo');
-      const tj = document.getElementById('payTarjeta');
-      const tr = document.getElementById('payTransferencia');
-      const cr = document.getElementById('payCredito');
-
-      if (method === 'efectivo') {
-        ef.value = total.toFixed(2);
-        tj.value = '0';
-        tr.value = '0';
-        cr.value = '0';
-      } else if (method === 'tarjeta') {
-        ef.value = '0';
-        tj.value = total.toFixed(2);
-        tr.value = '0';
-        cr.value = '0';
-      } else if (method === 'transferencia') {
-        ef.value = '0';
-        tj.value = '0';
-        tr.value = total.toFixed(2);
-        cr.value = '0';
-      } else if (method === 'credito') {
-        ef.value = '0';
-        tj.value = '0';
-        tr.value = '0';
-        cr.value = total.toFixed(2);
-      }
-      updatePaymentSummary();
+      document.getElementById('payRecibido').value = total > 0 ? total.toFixed(2) : '0';
+      updateDevolver();
     }
 
-    function updatePaymentSummary() {
+    function updateDevolver() {
       const total = calcTotales().total;
-      const ef = Number(document.getElementById('payEfectivo').value) || 0;
-      const tj = Number(document.getElementById('payTarjeta').value) || 0;
-      const tr = Number(document.getElementById('payTransferencia').value) || 0;
-      const cr = Number(document.getElementById('payCredito').value) || 0;
-      const vl = Number(document.getElementById('payValeMonto').value) || 0;
-      const pagado = Number((ef + tj + tr + cr + vl).toFixed(2));
-      const cambio = ef > 0 ? Math.max(0, Number((pagado - total).toFixed(2))) : 0;
-      document.getElementById('sumCambio').textContent = `${fmt(pagado)} / ${fmt(cambio)}`;
+      const recibido = Number(document.getElementById('payRecibido').value) || 0;
+      const devolver = selectedPayMethod === 'efectivo'
+        ? Math.max(0, Number((recibido - total).toFixed(2)))
+        : 0;
+      document.getElementById('payDevolver').value = fmt(devolver);
+      return { recibido, devolver };
     }
 
     function renderContext() {
@@ -850,12 +800,8 @@
       cliSel.innerHTML = DB.clientes.map(c => `<option value="${c.id}">${c.nombre}${c.rnc_cedula ? ' ('+c.rnc_cedula+')' : ''}</option>`).join('');
 
       const vendSel = document.getElementById('posVendedor');
-      vendSel.innerHTML = DB.usuarios.map(u => `<option value="${u.id}">${u.nombre} (${u.comision_pct}%)</option>`).join('');
+      vendSel.innerHTML = DB.usuarios.map(u => `<option value="${u.id}">${u.nombre}</option>`).join('');
       vendSel.value = DB.ctx.usuario_id;
-
-      const valeSel = document.getElementById('payValeId');
-      const activos = DB.vales_tienda.filter(v => v.estado === 'activo' && v.saldo_disponible > 0);
-      valeSel.innerHTML = `<option value="">-- Sin vale --</option>` + activos.map(v => `<option value="${v.id}">${v.codigo} (Disp: ${fmt(v.saldo_disponible)})</option>`).join('');
 
       const trn = getTurnoAbierto();
       const pill = document.getElementById('turnoStatusPill');
@@ -899,7 +845,7 @@
       else DB.cart.push({ producto_id: prod.id, nombre: prod.nombre, precio_unitario: prod.precio_venta, itbis_aplicable: prod.itbis_aplicable, cantidad: 1 });
       saveDB();
       renderCart();
-      if (selectedPayMethod !== 'mixto') applyQuickPaymentMethod(selectedPayMethod);
+      applyQuickPaymentMethod(selectedPayMethod);
     }
 
     function calcTotales() {
@@ -914,9 +860,7 @@
       const subtotal = Number((bruto - desc).toFixed(2));
       const itbis = Number((itbisBruto * factor).toFixed(2));
       const total = Number((subtotal + itbis).toFixed(2));
-      const vend = DB.usuarios.find(u => u.id === document.getElementById('posVendedor').value);
-      const comision = Number((subtotal * ((vend?.comision_pct || 0) / 100)).toFixed(2));
-      return { bruto, desc, subtotal, itbis, total, comision };
+      return { bruto, desc, subtotal, itbis, total, comision: 0 };
     }
 
     function renderCart() {
@@ -947,8 +891,7 @@
       document.getElementById('sumDescuento').textContent = fmt(t.desc);
       document.getElementById('sumItbis').textContent = fmt(t.itbis);
       document.getElementById('sumTotal').textContent = fmt(t.total);
-      document.getElementById('sumComision').textContent = fmt(t.comision);
-      updatePaymentSummary();
+      updateDevolver();
     }
 
     function changeQty(idx, delta) {
@@ -956,14 +899,14 @@
       if (DB.cart[idx].cantidad <= 0) DB.cart.splice(idx, 1);
       saveDB();
       renderCart();
-      if (selectedPayMethod !== 'mixto') applyQuickPaymentMethod(selectedPayMethod);
+      applyQuickPaymentMethod(selectedPayMethod);
     }
 
     function removeCart(idx) {
       DB.cart.splice(idx, 1);
       saveDB();
       renderCart();
-      if (selectedPayMethod !== 'mixto') applyQuickPaymentMethod(selectedPayMethod);
+      applyQuickPaymentMethod(selectedPayMethod);
     }
 
     function cobrarVenta() {
@@ -976,32 +919,18 @@
       if (tipoEcf === 'E34' && !ncfMod) return toast('Indica el NCF modificado para la Nota de Crédito (E34).');
 
       const t = calcTotales();
-      const ef = Number(document.getElementById('payEfectivo').value) || 0;
-      const tj = Number(document.getElementById('payTarjeta').value) || 0;
-      const tr = Number(document.getElementById('payTransferencia').value) || 0;
-      const cr = Number(document.getElementById('payCredito').value) || 0;
-      const valeId = document.getElementById('payValeId').value;
-      let vl = Number(document.getElementById('payValeMonto').value) || 0;
+      const { recibido, devolver } = updateDevolver();
+      if (recibido < t.total) return toast(`Falta por cubrir: ${fmt(t.total - recibido)}`);
 
-      if (valeId && vl > 0) {
-        const vale = DB.vales_tienda.find(v => v.id === valeId);
-        if (!vale || vale.saldo_disponible < vl) return toast('Saldo insuficiente en el vale seleccionado.');
-        vale.saldo_disponible = Number((vale.saldo_disponible - vl).toFixed(2));
-        if (vale.saldo_disponible === 0) vale.estado = 'usado';
-      } else {
-        vl = 0;
-      }
-
-      const pagado = Number((ef + tj + tr + cr + vl).toFixed(2));
-      if (pagado < t.total) return toast(`Falta por cubrir: ${fmt(t.total - pagado)}`);
+      const pagos = {
+        efectivo: selectedPayMethod === 'efectivo' ? recibido : 0,
+        tarjeta: selectedPayMethod === 'tarjeta' ? recibido : 0,
+        transferencia: selectedPayMethod === 'transferencia' ? recibido : 0,
+        credito: 0,
+        vale: 0
+      };
 
       const cliId = document.getElementById('posCliente').value;
-      const cli = DB.clientes.find(c => c.id === cliId);
-      if (cr > 0 && cli) {
-        if (cli.saldo_cxc + cr > cli.limite_credito) return toast('Excede el límite de crédito del cliente.');
-        cli.saldo_cxc = Number((cli.saldo_cxc + cr).toFixed(2));
-      }
-
       const ncf = nextNcf(tipoEcf);
       const alm = getAlmacenActual();
       const ventaId = crypto.randomUUID ? crypto.randomUUID() : ('vta-' + Date.now());
@@ -1039,10 +968,10 @@
         descuento: t.desc,
         itbis: t.itbis,
         total: t.total,
-        comision_vendedor: t.comision,
+        comision_vendedor: 0,
         detalles,
-        pagos: { efectivo: ef, tarjeta: tj, transferencia: tr, credito: cr, vale: vl },
-        vale_id: valeId || null,
+        pagos,
+        vale_id: null,
         estado: 'completada',
         created_at: Date.now()
       };
@@ -1058,26 +987,24 @@
         });
       }
 
-      const cambio = ef > 0 ? Math.max(0, Number((pagado - t.total).toFixed(2))) : 0;
-      const netoEfectivo = Math.max(0, Number((ef - cambio).toFixed(2)));
-      trn.efectivo_esperado = Number((trn.efectivo_esperado + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
+      if (selectedPayMethod === 'efectivo') {
+        const netoEfectivo = Math.max(0, Number((recibido - devolver).toFixed(2)));
+        trn.efectivo_esperado = Number((trn.efectivo_esperado + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
+      }
 
       DB.ventas.unshift(venta);
       enqueueSync('ventas', venta);
-      audit('venta.emitir', `${ncf} por ${fmt(t.total)} (Cambio: ${fmt(cambio)})`);
+      audit('venta.emitir', `${ncf} por ${fmt(t.total)} (Devuelta: ${fmt(devolver)})`);
 
       DB.cart = [];
       document.getElementById('posDescuento').value = 0;
-      document.getElementById('payEfectivo').value = 0;
-      document.getElementById('payTarjeta').value = 0;
-      document.getElementById('payTransferencia').value = 0;
-      document.getElementById('payCredito').value = 0;
-      document.getElementById('payValeMonto').value = 0;
+      document.getElementById('payRecibido').value = 0;
+      document.getElementById('payDevolver').value = fmt(0);
       document.getElementById('posNcfMod').value = '';
 
       saveDB();
       renderAll();
-      toast(`Venta cobrada · ${ncf}${cambio > 0 ? ' · Cambio ' + fmt(cambio) : ''}`);
+      toast(`Venta cobrada · ${ncf}${devolver > 0 ? ' · Devolver ' + fmt(devolver) : ''}`);
     }
 
     function guardarCotizacion() {
@@ -1121,7 +1048,7 @@
       cot.estado = 'cobrada';
       saveDB();
       renderCart();
-      if (selectedPayMethod !== 'mixto') applyQuickPaymentMethod(selectedPayMethod);
+      applyQuickPaymentMethod(selectedPayMethod);
       toast(`Cotización ${cot.numero} cargada al ticket.`);
     }
 
@@ -1180,7 +1107,6 @@
       if (trn) {
         const ventasTurno = DB.ventas.filter(v => v.turno_id === trn.id && v.estado === 'completada');
         const totalVentas = ventasTurno.reduce((a, b) => a + b.total, 0);
-        const totalCom = ventasTurno.reduce((a, b) => a + b.comision_vendedor, 0);
         info.innerHTML = `
           <div><span class="pill ok">ABIERTO</span> · ID: <b>${trn.id}</b></div>
           <div style="margin-top:6px;">Fondo inicial: <b>${fmt(trn.fondo_inicial)}</b></div>
@@ -1188,7 +1114,6 @@
         `;
         cuadre.innerHTML = `
           <div>Ventas completadas en turno: <b>${ventasTurno.length}</b> (${fmt(totalVentas)})</div>
-          <div>Comisiones acumuladas: <b>${fmt(totalCom)}</b></div>
           <div class="muted" style="margin-top:6px;">Al cerrar turno se comparará el arqueo físico contra ${fmt(trn.efectivo_esperado)}.</div>
         `;
       } else {
@@ -1473,15 +1398,7 @@
       btn.addEventListener('click', () => applyQuickPaymentMethod(btn.dataset.payMethod));
     });
 
-    ['payEfectivo', 'payTarjeta', 'payTransferencia', 'payCredito', 'payValeMonto'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        selectedPayMethod = 'mixto';
-        document.querySelectorAll('.pay-chip').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.payMethod === 'mixto');
-        });
-        updatePaymentSummary();
-      });
-    });
+    document.getElementById('payRecibido').addEventListener('input', updateDevolver);
 
     document.getElementById('ctxSucursal').addEventListener('change', e => {
       DB.ctx.sucursal_id = e.target.value;
@@ -1509,7 +1426,7 @@
     document.getElementById('posCatFilter').addEventListener('change', renderCatalogo);
     document.getElementById('posDescuento').addEventListener('input', () => {
       renderCart();
-      if (selectedPayMethod !== 'mixto') applyQuickPaymentMethod(selectedPayMethod);
+      applyQuickPaymentMethod(selectedPayMethod);
     });
     document.getElementById('posVendedor').addEventListener('change', renderCart);
     document.getElementById('posTipoEcf').addEventListener('change', e => {
