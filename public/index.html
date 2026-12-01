@@ -162,7 +162,7 @@
       position: absolute;
       top: 42px;
       left: 0;
-      width: 245px;
+      width: 255px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -227,6 +227,13 @@
     .total-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 10px; }
     .total-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 13px; }
     .total-row.grand { font-size: 17px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; color: var(--accent); }
+    .verifon-box {
+      margin-top: 10px;
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: 10px;
+      padding: 10px;
+    }
     .denom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
     .denom-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--surface-2); }
     .denom-item label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
@@ -392,7 +399,7 @@
         Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.
       </div>
       <div style="margin-bottom:10px;">
-        <label class="muted">Usuario (Empleado)</label>
+        <label class="muted">Usuario</label>
         <select id="gateUserSelect" style="width:100%; margin-top:4px;"></select>
       </div>
       <div style="margin-bottom:10px;">
@@ -418,7 +425,7 @@
     <div class="ctx-bar">
       <span class="ctx-tag">Sucursal: <b id="hdrSucursalTxt">-</b></span>
       <span class="ctx-tag">Caja: <b id="hdrCajaTxt">-</b></span>
-      <span class="ctx-tag">Empleado: <b id="hdrEmpleadoTxt">-</b></span>
+      <span class="ctx-tag">Usuario: <b id="hdrEmpleadoTxt">-</b></span>
       <button type="button" class="secondary small" id="btnSwitchUserGate" title="Cambiar de usuario">Cambiar Usuario</button>
       <button type="button" class="secondary small" id="btnToggleOffline" title="Simular caída o regreso de internet">
         Red: <span id="netStatus">Online</span>
@@ -428,7 +435,7 @@
     </div>
   </header>
 
-  <!-- Cajón de navegación de tres barras -->
+  <!-- Cajón de navegación de tres barras (solo áreas operativas para empleados) -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="navDrawer">
     <div class="drawer-head">
@@ -439,7 +446,7 @@
       <button type="button" class="small secondary" id="btnCloseDrawer">✕</button>
     </div>
 
-    <div class="drawer-section">Área de Empleados</div>
+    <div class="drawer-section">Operación</div>
     <button type="button" class="nav-item-btn active" data-tab="cobros">
       <span>1. Cobros</span>
       <span class="muted mono">M1-M6</span>
@@ -451,12 +458,6 @@
     <button type="button" class="nav-item-btn" data-tab="historial">
       <span>3. Historial de Ventas</span>
       <span class="muted mono">NCF</span>
-    </button>
-
-    <div class="drawer-section">Control y Gestión</div>
-    <button type="button" class="nav-item-btn" data-tab="supervisor">
-      <span>4. Área de Supervisor</span>
-      <span class="pill warn" style="padding:2px 7px; font-size:10px;">PIN</span>
     </button>
   </aside>
 
@@ -573,6 +574,11 @@
             <div class="row-flex" id="posPaymentMethodsWrap"></div>
           </div>
 
+          <div class="verifon-box" id="verifonTicketBox" style="display:none;">
+            <label class="muted">Número de ticket del verifón (requerido para tarjeta)</label>
+            <input id="posVerifonTicket" placeholder="Ej. VF-884920" class="mono" style="width:100%; margin-top:4px;" />
+          </div>
+
           <div class="grid cols-2" style="margin-top:10px;">
             <div>
               <div class="row-flex" style="justify-content:space-between; margin-bottom:2px;">
@@ -657,7 +663,7 @@
       <div class="card">
         <h3>
           <span>Historial de Ventas</span>
-          <input id="histSearch" placeholder="Buscar por NCF, cliente, empresa o RNC..." style="width:240px;" />
+          <input id="histSearch" placeholder="Buscar por NCF, verifón, cliente o RNC..." style="width:240px;" />
         </h3>
         <table>
           <thead>
@@ -666,8 +672,8 @@
               <th>NCF</th>
               <th>Mesa</th>
               <th>Empleado</th>
-              <th>Cliente / Empresa</th>
-              <th>RNC</th>
+              <th>Pago / Verifón</th>
+              <th>Cliente / RNC</th>
               <th class="right">Total</th>
               <th>Estado</th>
               <th class="right">Ticket</th>
@@ -678,19 +684,19 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 4: ÁREA DE SUPERVISOR -->
+    <!-- SECCIÓN 4: ÁREA DE SUPERVISOR (ACCESO EXCLUSIVO SUPERVISOR) -->
     <section id="tab-supervisor" class="tab-panel" style="display:none;">
       <div class="card" id="supervisorLockCard">
         <h3>
-          <span>Acceso Restringido · Área de Supervisor</span>
-          <span class="pill warn">Supervisor</span>
+          <span>Acceso Restringido · Supervisor</span>
+          <span class="pill warn">Solo Supervisor</span>
         </h3>
         <p class="muted" style="margin-top:0;">
-          Ingresa la clave de supervisor para administrar ventas por empleado, copias de cierre, caja, productos y configuración.
+          Ingresa una credencial de supervisor para acceder a los controles de gestión.
         </p>
         <div class="row-flex">
           <select id="supUserSelect"></select>
-          <input type="password" id="supPinInput" placeholder="PIN supervisor (ej. 9999)" style="width:180px;" />
+          <input type="password" id="supPinInput" placeholder="PIN supervisor" style="width:180px;" />
           <button type="button" class="primary" id="btnUnlockSupervisor">Desbloquear Área</button>
         </div>
       </div>
@@ -703,17 +709,18 @@
               <button type="button" class="hamburger-btn" id="btnSupSubmenu" title="Secciones del supervisor">☰</button>
               <div class="sup-subdrawer" id="supSubdrawer">
                 <button type="button" class="sup-sub-btn active" data-supsec="ventas_emp">Ventas por Empleado</button>
+                <button type="button" class="sup-sub-btn" data-supsec="registro_facturas">Registro de Facturas</button>
                 <button type="button" class="sup-sub-btn" data-supsec="cierres_copia">Cierres de Turno (Copias)</button>
                 <button type="button" class="sup-sub-btn" data-supsec="caja_pagos">Caja y Métodos de Pago</button>
                 <button type="button" class="sup-sub-btn" data-supsec="empleados">Empleados</button>
-                <button type="button" class="sup-sub-btn" data-supsec="productos_kardex">Productos y Kardex</button>
+                <button type="button" class="sup-sub-btn" data-supsec="productos_kardex">Productos y Ajuste de Inventario</button>
                 <button type="button" class="sup-sub-btn" data-supsec="empresa_bienvenida">Empresa y Bienvenida</button>
                 <button type="button" class="sup-sub-btn" data-supsec="clientes_auditoria">Clientes y Auditoría</button>
               </div>
             </div>
             <div>
               <div style="font-weight:800; font-size:15px;" id="supActiveSectionTitle">Ventas por Empleado</div>
-              <div class="muted">Usa el botón ☰ para cambiar de área ordenadamente</div>
+              <div class="muted">Usa el botón ☰ para cambiar de sección</div>
             </div>
           </div>
           <button type="button" class="secondary small" id="btnLockSupervisor">Bloquear Área</button>
@@ -730,6 +737,7 @@
                   <th>Rol</th>
                   <th class="right">Ventas en Turno</th>
                   <th class="right">Monto en Turno</th>
+                  <th class="right">Pagos Tarjeta (Turno)</th>
                   <th class="right">Ventas Históricas</th>
                   <th class="right">Monto Histórico</th>
                 </tr>
@@ -739,7 +747,32 @@
           </div>
         </div>
 
-        <!-- Subárea 2: Cierres de Turno (Copia para Supervisor) -->
+        <!-- Subárea 2: Registro Exclusivo de Todas las Facturas Hechas -->
+        <div id="supsec-registro_facturas" class="sup-section" style="display:none;">
+          <div class="card">
+            <h3>
+              <span>Registro de Facturas Emitidas</span>
+              <input id="supFacturaSearch" placeholder="Buscar por NCF, verifón, cliente o RNC..." style="width:240px;" />
+            </h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Tipo</th>
+                  <th>NCF</th>
+                  <th>Empleado</th>
+                  <th>Cliente / RNC</th>
+                  <th>Verifón</th>
+                  <th class="right">Total</th>
+                  <th class="right">Factura</th>
+                </tr>
+              </thead>
+              <tbody id="supRegistroFacturasBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Subárea 3: Cierres de Turno (Copia para Supervisor) -->
         <div id="supsec-cierres_copia" class="sup-section" style="display:none;">
           <div class="card" style="margin-bottom:14px;">
             <h3><span>Contabilidad General</span></h3>
@@ -753,8 +786,8 @@
                 <div class="kpi-val mono" id="supTotalItbis">RD$ 0.00</div>
               </div>
               <div class="kpi-box">
-                <div class="muted">Ventas Emitidas</div>
-                <div class="kpi-val mono" id="supCantVentas">0</div>
+                <div class="muted">Cobros con Tarjeta</div>
+                <div class="kpi-val mono" id="supTotalTarjeta">0 · RD$ 0.00</div>
               </div>
             </div>
 
@@ -773,7 +806,7 @@
                   <th>Fecha / Hora</th>
                   <th>Empleado</th>
                   <th>Caja</th>
-                  <th class="right">Ventas</th>
+                  <th class="right">Ventas / Tarjeta</th>
                   <th class="right">Estado Caja</th>
                   <th class="right">Errores</th>
                   <th class="right">Ticket Cierre</th>
@@ -784,7 +817,7 @@
           </div>
         </div>
 
-        <!-- Subárea 3: Caja y Métodos de Pago -->
+        <!-- Subárea 4: Caja y Métodos de Pago -->
         <div id="supsec-caja_pagos" class="sup-section" style="display:none;">
           <div class="card">
             <h3><span>Operación en Caja y Métodos de Pago</span></h3>
@@ -802,9 +835,12 @@
             <div style="border-top:1px solid var(--border); padding-top:12px;">
               <label class="muted">Métodos de pago disponibles en caja</label>
               <div class="row-flex" style="margin-top:6px;">
-                <input id="newPayNombre" placeholder="Ej. Zelle, Transferencia Popular, Cheque" style="width:240px;" />
+                <input id="newPayNombre" placeholder="Ej. Tarjeta Visa/MC, Zelle, Transferencia" style="width:240px;" />
                 <label class="muted" style="display:inline-flex; align-items:center; gap:5px;">
                   <input type="checkbox" id="newPayEsEfectivo" /> Cuenta como efectivo
+                </label>
+                <label class="muted" style="display:inline-flex; align-items:center; gap:5px;">
+                  <input type="checkbox" id="newPayEsTarjeta" /> Requiere ticket de verifón (Tarjeta)
                 </label>
                 <button type="button" class="primary small" id="btnAddPayMethod">Agregar Método</button>
               </div>
@@ -822,7 +858,7 @@
           </div>
         </div>
 
-        <!-- Subárea 4: Empleados -->
+        <!-- Subárea 5: Empleados -->
         <div id="supsec-empleados" class="sup-section" style="display:none;">
           <div class="card">
             <h3><span>Empleados del Sistema</span></h3>
@@ -850,7 +886,7 @@
           </div>
         </div>
 
-        <!-- Subárea 5: Productos y Kardex -->
+        <!-- Subárea 6: Productos y Ajuste de Inventario -->
         <div id="supsec-productos_kardex" class="sup-section" style="display:none;">
           <div class="grid cols-2" style="margin-bottom:14px;">
             <div class="card">
@@ -874,7 +910,7 @@
             </div>
 
             <div class="card">
-              <h3><span>Movimiento Manual de Kardex</span></h3>
+              <h3><span>Ajuste de inventario</span></h3>
               <div class="grid cols-2">
                 <select id="kardexProdSelect"></select>
                 <select id="kardexTipoMov">
@@ -887,7 +923,7 @@
                 <input type="number" id="kardexCosto" placeholder="Costo unitario RD$" step="0.01" />
               </div>
               <input id="kardexNota" placeholder="Motivo o referencia..." style="width:100%; margin-top:8px;" />
-              <button type="button" class="primary" style="margin-top:10px;" id="btnRegistrarKardex">Registrar Movimiento</button>
+              <button type="button" class="primary" style="margin-top:10px;" id="btnRegistrarKardex">Registrar Ajuste</button>
             </div>
           </div>
 
@@ -909,7 +945,7 @@
           </div>
         </div>
 
-        <!-- Subárea 6: Empresa y Bienvenida -->
+        <!-- Subárea 7: Empresa y Bienvenida -->
         <div id="supsec-empresa_bienvenida" class="sup-section" style="display:none;">
           <div class="card">
             <h3><span>Empresa Cliente y Mensaje de Bienvenida</span></h3>
@@ -933,7 +969,7 @@
           </div>
         </div>
 
-        <!-- Subárea 7: Clientes y Auditoría -->
+        <!-- Subárea 8: Clientes y Auditoría -->
         <div id="supsec-clientes_auditoria" class="sup-section" style="display:none;">
           <div class="grid cols-2">
             <div class="card">
@@ -977,6 +1013,7 @@
       <div class="ticket-line"><span>ITBIS:</span><span class="mono" id="tkItbis"></span></div>
       <div class="ticket-total"><span>TOTAL:</span><span class="mono" id="tkTotal"></span></div>
       <div class="ticket-line"><span>Método:</span><span id="tkMetodo"></span></div>
+      <div class="ticket-line" id="tkVerifonRow" style="display:none;"><span>Ticket Verifón:</span><span class="mono" id="tkVerifon"></span></div>
       <div class="ticket-line"><span>Recibido:</span><span class="mono" id="tkRecibido"></span></div>
       <div class="ticket-line"><span>Devuelta:</span><span class="mono" id="tkDevuelta"></span></div>
       <div class="ticket-footer-brand" id="tkFooterBrand"></div>
@@ -999,6 +1036,7 @@
       <div class="ticket-line"><span>Monto inicial en caja:</span><span class="mono" id="ctkInicial"></span></div>
       <div class="ticket-line"><span>Efectivo esperado:</span><span class="mono" id="ctkEsperado"></span></div>
       <div class="ticket-line"><span>Efectivo contado:</span><span class="mono" id="ctkContado"></span></div>
+      <div class="ticket-line"><span>Pagos con tarjeta:</span><span class="mono" id="ctkTarjeta"></span></div>
       <div class="ticket-line"><span>Ventas del turno:</span><span class="mono" id="ctkVentas"></span></div>
       <div class="ticket-line"><span>Monto ventas turno:</span><span class="mono" id="ctkMontoVentas"></span></div>
       <div class="ticket-line"><span>Errores en turno:</span><span class="mono" id="ctkErroresCant"></span></div>
@@ -1015,17 +1053,18 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v5';
+    const STORAGE_KEY = 'breakpos.fase1.v6';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
     const MESAS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
     const SUP_SECTIONS = {
       ventas_emp: 'Ventas por Empleado',
+      registro_facturas: 'Registro de Facturas',
       cierres_copia: 'Cierres de Turno (Copias)',
       caja_pagos: 'Caja y Métodos de Pago',
       empleados: 'Empleados',
-      productos_kardex: 'Productos y Kardex',
+      productos_kardex: 'Productos y Ajuste de Inventario',
       empresa_bienvenida: 'Empresa y Bienvenida',
       clientes_auditoria: 'Clientes y Auditoría'
     };
@@ -1057,9 +1096,9 @@
         { id: 'alm-2', empresa_id: 'emp-1', sucursal_id: 'suc-2', codigo: 'A02', nombre: 'Almacén Plaza' }
       ],
       metodos_pago: [
-        { id: 'pm-efectivo', nombre: 'Efectivo', es_efectivo: true },
-        { id: 'pm-tarjeta', nombre: 'Tarjeta', es_efectivo: false },
-        { id: 'pm-transferencia', nombre: 'Transferencia', es_efectivo: false }
+        { id: 'pm-efectivo', nombre: 'Efectivo', es_efectivo: true, es_tarjeta: false },
+        { id: 'pm-tarjeta', nombre: 'Tarjeta', es_efectivo: false, es_tarjeta: true },
+        { id: 'pm-transferencia', nombre: 'Transferencia', es_efectivo: false, es_tarjeta: false }
       ],
       usuarios: [
         { id: 'usr-1', nombre: 'Carlos De la Rosa', rol: 'owner', pin: '9999', comision_pct: 0 },
@@ -1095,7 +1134,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v5', detalle: 'Entorno inicializado' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v6', detalle: 'Entorno inicializado' }
       ],
       ctx: { sucursal_id: 'suc-1', caja_id: 'caja-1', usuario_id: 'usr-2', mesa: 'M1' },
       cart: []
@@ -1110,9 +1149,9 @@
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.metodos_pago) || !parsed.metodos_pago.length) {
             parsed.metodos_pago = [
-              { id: 'pm-efectivo', nombre: 'Efectivo', es_efectivo: true },
-              { id: 'pm-tarjeta', nombre: 'Tarjeta', es_efectivo: false },
-              { id: 'pm-transferencia', nombre: 'Transferencia', es_efectivo: false }
+              { id: 'pm-efectivo', nombre: 'Efectivo', es_efectivo: true, es_tarjeta: false },
+              { id: 'pm-tarjeta', nombre: 'Tarjeta', es_efectivo: false, es_tarjeta: true },
+              { id: 'pm-transferencia', nombre: 'Transferencia', es_efectivo: false, es_tarjeta: false }
             ];
           }
           if (!Array.isArray(parsed.clientes) || !parsed.clientes.length) {
@@ -1220,6 +1259,16 @@
       toast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
     }
 
+    function isSupervisorRole(rol) {
+      return ['owner', 'contador'].includes(rol);
+    }
+
+    function esMetodoTarjeta(pm) {
+      if (!pm) return false;
+      if (typeof pm.es_tarjeta === 'boolean') return pm.es_tarjeta;
+      return (pm.nombre || '').toLowerCase().includes('tarjeta');
+    }
+
     function getTurnoAbierto(cajaId = DB.ctx.caja_id, usuarioId = null) {
       return DB.turnos_caja.find(t =>
         t.caja_id === cajaId &&
@@ -1261,8 +1310,8 @@
         if (errores.some(e => (e.motivo || '').toLowerCase().includes('insuficiente'))) {
           causas.push('hubo intentos de cobro con monto insuficiente registrados en errores');
         }
-        if (errores.some(e => (e.motivo || '').toLowerCase().includes('ncf') || (e.motivo || '').toLowerCase().includes('rnc'))) {
-          causas.push('se presentaron errores de facturación (RNC o NCF modificado)');
+        if (errores.some(e => (e.motivo || '').toLowerCase().includes('verifón') || (e.motivo || '').toLowerCase().includes('ncf') || (e.motivo || '').toLowerCase().includes('rnc'))) {
+          causas.push('se presentaron errores de registro o facturación en el turno');
         }
         causas.push('pudo haber devuelta entregada de más, un cobro en efectivo no registrado o un retiro/gasto sin anotar');
         return {
@@ -1326,6 +1375,8 @@
           diferencia: 0,
           conteo_ventas: 0,
           monto_ventas_turno: 0,
+          conteo_tarjeta: 0,
+          monto_tarjeta_turno: 0,
           errores: [],
           arqueo_json: null,
           abierto_at: Date.now(),
@@ -1344,9 +1395,22 @@
       pendingNextUserAfterClose = false;
       document.getElementById('gatePinInput').value = '';
       document.getElementById('gateMontoCajaInput').value = 0;
+
+      if (isSupervisorRole(usr.rol)) {
+        supervisorUnlocked = true;
+        saveDB();
+        renderAuthGate();
+        renderAll();
+        switchTab('supervisor');
+        toast(`Sesión de supervisor iniciada (${usr.nombre}).`);
+        return;
+      }
+
+      supervisorUnlocked = false;
       saveDB();
       renderAuthGate();
       renderAll();
+      switchTab('cobros');
       toast(`Turno activo para ${usr.nombre}.`);
     }
 
@@ -1365,6 +1429,11 @@
 
     function switchTab(tabName) {
       if (!sessionAuthenticated) return;
+      const usr = DB.usuarios.find(u => u.id === DB.ctx.usuario_id);
+      if (tabName === 'supervisor' && (!usr || !isSupervisorRole(usr.rol))) {
+        toast('Área exclusiva para supervisor.');
+        return;
+      }
       document.querySelectorAll('.nav-item-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
@@ -1447,7 +1516,22 @@
     }
 
     function getSelectedPaymentMethodObj() {
-      return DB.metodos_pago.find(m => m.id === selectedPayMethodId) || DB.metodos_pago[0] || { id: 'pm-efectivo', nombre: 'Efectivo', es_efectivo: true };
+      return DB.metodos_pago.find(m => m.id === selectedPayMethodId) || DB.metodos_pago[0] || { id: 'pm-efectivo', nombre: 'Efectivo', es_efectivo: true, es_tarjeta: false };
+    }
+
+    function updateVerifonVisibility() {
+      const pm = getSelectedPaymentMethodObj();
+      const box = document.getElementById('verifonTicketBox');
+      const isCard = esMetodoTarjeta(pm);
+      box.style.display = isCard ? 'block' : 'none';
+      if (isCard) {
+        const total = calcTotales().total;
+        const recInp = document.getElementById('payRecibido');
+        if (!Number(recInp.value) || Number(recInp.value) < total) {
+          recInp.value = total.toFixed(2);
+          updateDevolver();
+        }
+      }
     }
 
     function renderPaymentMethodChips() {
@@ -1462,6 +1546,7 @@
       wrap.innerHTML = DB.metodos_pago.map(m => `
         <button type="button" class="secondary small pay-chip ${m.id === selectedPayMethodId ? 'active' : ''}" onclick="selectPaymentMethod('${m.id}')">${m.nombre}</button>
       `).join('');
+      updateVerifonVisibility();
     }
 
     function selectPaymentMethod(methodId) {
@@ -1574,6 +1659,15 @@
       document.getElementById('tkItbis').textContent = fmt(venta.itbis);
       document.getElementById('tkTotal').textContent = fmt(venta.total);
       document.getElementById('tkMetodo').textContent = venta.metodo_pago_nombre || 'Efectivo';
+
+      const verRow = document.getElementById('tkVerifonRow');
+      if (venta.verifon_ticket) {
+        verRow.style.display = 'flex';
+        document.getElementById('tkVerifon').textContent = venta.verifon_ticket;
+      } else {
+        verRow.style.display = 'none';
+      }
+
       document.getElementById('tkRecibido').textContent = fmt(venta.recibido ?? 0);
       document.getElementById('tkDevuelta').textContent = fmt(venta.devuelta ?? 0);
       document.getElementById('tkFooterBrand').textContent = `Sistema desarrollado por ${DEVELOPER_BRAND}`;
@@ -1606,6 +1700,7 @@
       document.getElementById('ctkInicial').textContent = fmt(trn.fondo_inicial);
       document.getElementById('ctkEsperado').textContent = fmt(trn.efectivo_esperado);
       document.getElementById('ctkContado').textContent = fmt(trn.efectivo_contado);
+      document.getElementById('ctkTarjeta').textContent = `${Number(trn.conteo_tarjeta || 0)} (${fmt(trn.monto_tarjeta_turno || 0)})`;
       document.getElementById('ctkVentas').textContent = String(Number(trn.conteo_ventas || 0));
       document.getElementById('ctkMontoVentas').textContent = fmt(trn.monto_ventas_turno || 0);
       document.getElementById('ctkErroresCant').textContent = String(errores.length);
@@ -1670,7 +1765,7 @@
       const pill = document.getElementById('turnoStatusPill');
       if (trn) {
         pill.className = 'pill ok';
-        pill.textContent = `Turno abierto · Tus ventas: ${trn.conteo_ventas || 0}`;
+        pill.textContent = `Turno abierto · Ventas: ${trn.conteo_ventas || 0} · Tarjeta: ${trn.conteo_tarjeta || 0}`;
       } else {
         pill.className = 'pill danger';
         pill.textContent = 'Sin turno abierto';
@@ -1795,8 +1890,19 @@
         return toast('Indica el NCF modificado para la Nota de Crédito (E34).');
       }
 
-      const t = calcTotales();
       const { recibido, devolver, metodo } = updateDevolver();
+      const esTarjeta = esMetodoTarjeta(metodo);
+      const verifonTicket = document.getElementById('posVerifonTicket').value.trim();
+
+      if (esTarjeta && !verifonTicket) {
+        registrarErrorTurno(
+          'Ticket de verifón faltante',
+          `Seleccionó ${metodo.nombre} sin registrar el número de ticket del verifón.`
+        );
+        return toast('Ingresa el número de ticket del verifón para pagos con tarjeta.');
+      }
+
+      const t = calcTotales();
       if (recibido < t.total) {
         registrarErrorTurno(
           'Monto recibido insuficiente',
@@ -1854,6 +1960,8 @@
         total: t.total,
         metodo_pago_id: metodo.id,
         metodo_pago_nombre: metodo.nombre,
+        es_tarjeta: esTarjeta,
+        verifon_ticket: esTarjeta ? verifonTicket : '',
         recibido,
         devuelta: devolver,
         detalles,
@@ -1877,6 +1985,11 @@
         trn.efectivo_esperado = Number((trn.efectivo_esperado + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
       }
 
+      if (esTarjeta) {
+        trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + (esNotaCredito ? -1 : 1);
+        trn.monto_tarjeta_turno = Number(((trn.monto_tarjeta_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
+      }
+
       trn.conteo_ventas = Number(trn.conteo_ventas || 0) + (esNotaCredito ? -1 : 1);
       trn.monto_ventas_turno = Number(((trn.monto_ventas_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
 
@@ -1886,13 +1999,14 @@
 
       DB.ventas.unshift(venta);
       enqueueSync('ventas', venta);
-      audit('venta.emitir', `${ncf} · ${mesa} · ${metodo.nombre} por ${fmt(t.total)}`);
+      audit('venta.emitir', `${ncf} · ${mesa} · ${metodo.nombre}${esTarjeta ? ' (Verifón ' + verifonTicket + ')' : ''} por ${fmt(t.total)}`);
 
       DB.cart = [];
       document.getElementById('posDescuento').value = 0;
       document.getElementById('payRecibido').value = 0;
       document.getElementById('payDevolver').value = fmt(0);
       document.getElementById('posNcfMod').value = '';
+      document.getElementById('posVerifonTicket').value = '';
 
       saveDB();
       renderAll();
@@ -2047,12 +2161,15 @@
       const empTurno = DB.usuarios.find(u => u.id === trn.usuario_id);
       const conteo = Number(trn.conteo_ventas || 0);
       const montoTurno = Number(trn.monto_ventas_turno || 0);
+      const cantTarjeta = Number(trn.conteo_tarjeta || 0);
+      const montoTarjeta = Number(trn.monto_tarjeta_turno || 0);
       const errores = Array.isArray(trn.errores) ? trn.errores : [];
 
       box.innerHTML = `
         <div><span class="pill ok">TURNO ACTIVO</span> · Empleado: <b>${empTurno?.nombre || trn.usuario_id}</b></div>
         <div style="margin-top:6px;">Monto recibido en caja al abrir: <b class="mono">${fmt(trn.fondo_inicial)}</b></div>
         <div>Efectivo esperado en caja: <b class="mono">${fmt(trn.efectivo_esperado)}</b></div>
+        <div>Pagos con tarjeta en turno: <b class="mono">${cantTarjeta}</b> · Monto: <b class="mono">${fmt(montoTarjeta)}</b></div>
         <div>Ventas realizadas en tu turno: <b class="mono">${conteo}</b> · Monto: <b class="mono">${fmt(montoTurno)}</b></div>
       `;
 
@@ -2104,7 +2221,7 @@
       trn.diagnostico_explicacion = diag.explicacion;
 
       enqueueSync('turnos_caja', trn);
-      audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · ${diag.estadoCorto} · Errores: ${trn.errores.length}`);
+      audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · Tarjeta: ${Number(trn.conteo_tarjeta || 0)} (${fmt(trn.monto_tarjeta_turno || 0)}) · ${diag.estadoCorto}`);
       document.querySelectorAll('.denom-input').forEach(i => i.value = 0);
       document.getElementById('cierreObs').value = '';
       calcArqueo();
@@ -2125,9 +2242,10 @@
         const nom = (v.cliente_nombre || '').toLowerCase();
         const empCli = (v.cliente_empresa || '').toLowerCase();
         const rnc = (v.cliente_rnc || '').toLowerCase();
+        const verif = (v.verifon_ticket || '').toLowerCase();
         const cajero = (DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '').toLowerCase();
         const prodMatch = (v.detalles || []).some(d => (d.descripcion || '').toLowerCase().includes(q));
-        return (v.ncf || '').toLowerCase().includes(q) || nom.includes(q) || empCli.includes(q) || rnc.includes(q) || cajero.includes(q) || prodMatch;
+        return (v.ncf || '').toLowerCase().includes(q) || verif.includes(q) || nom.includes(q) || empCli.includes(q) || rnc.includes(q) || cajero.includes(q) || prodMatch;
       });
 
       const porProducto = new Map();
@@ -2172,17 +2290,19 @@
 
       tbody.innerHTML = list.map(v => {
         const nom = v.cliente_nombre || 'Consumidor Final';
-        const empCli = v.cliente_empresa || '';
         const rnc = v.cliente_rnc || '-';
         const cajero = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
+        const pagoTxt = v.verifon_ticket
+          ? `<b>${v.metodo_pago_nombre || 'Tarjeta'}</b><br><span class="muted mono">Verifón: ${v.verifon_ticket}</span>`
+          : `<b>${v.metodo_pago_nombre || 'Efectivo'}</b>`;
         return `
           <tr>
             <td class="muted mono">${new Date(v.created_at).toLocaleTimeString()}</td>
             <td class="mono"><b>${v.ncf}</b></td>
             <td class="mono">${v.mesa || 'M1'}</td>
             <td>${cajero}</td>
-            <td><b>${nom}</b>${empCli ? `<br><span class="muted">${empCli}</span>` : ''}</td>
-            <td class="mono">${rnc}</td>
+            <td>${pagoTxt}</td>
+            <td><b>${nom}</b>${rnc !== '-' ? `<br><span class="muted mono">${rnc}</span>` : ''}</td>
             <td class="right mono"><b>${fmt(v.total)}</b></td>
             <td><span class="pill ${v.estado === 'completada' ? 'ok' : 'danger'}">${v.estado}</span></td>
             <td class="right">
@@ -2196,7 +2316,7 @@
     function renderSupervisorArea() {
       const supSel = document.getElementById('supUserSelect');
       const prevSup = supSel.value;
-      const supervisors = DB.usuarios.filter(u => ['owner', 'contador'].includes(u.rol));
+      const supervisors = DB.usuarios.filter(u => isSupervisorRole(u.rol));
       const pool = supervisors.length ? supervisors : DB.usuarios;
       supSel.innerHTML = pool.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
       if (prevSup && pool.some(u => u.id === prevSup)) supSel.value = prevSup;
@@ -2211,6 +2331,8 @@
         const turnoAbiertoEmp = DB.turnos_caja.find(t => t.usuario_id === u.id && t.estado === 'abierto');
         const ventasTurno = turnoAbiertoEmp ? Number(turnoAbiertoEmp.conteo_ventas || 0) : 0;
         const montoTurno = turnoAbiertoEmp ? Number(turnoAbiertoEmp.monto_ventas_turno || 0) : 0;
+        const cantTarjeta = turnoAbiertoEmp ? Number(turnoAbiertoEmp.conteo_tarjeta || 0) : 0;
+        const montoTarjeta = turnoAbiertoEmp ? Number(turnoAbiertoEmp.monto_tarjeta_turno || 0) : 0;
 
         const ventasEmp = DB.ventas.filter(v => v.cajero_id === u.id && v.estado === 'completada');
         const cantHist = ventasEmp.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -1 : 1), 0);
@@ -2222,11 +2344,40 @@
             <td>${u.rol}</td>
             <td class="right mono"><b>${ventasTurno}</b></td>
             <td class="right mono">${fmt(montoTurno)}</td>
+            <td class="right mono">${cantTarjeta} (${fmt(montoTarjeta)})</td>
             <td class="right mono"><b>${cantHist}</b></td>
             <td class="right mono">${fmt(montoHist)}</td>
           </tr>
         `;
       }).join('');
+
+      const fq = (document.getElementById('supFacturaSearch')?.value || '').trim().toLowerCase();
+      const facturasList = DB.ventas.filter(v => {
+        if (!fq) return true;
+        return (v.ncf || '').toLowerCase().includes(fq) ||
+          (v.verifon_ticket || '').toLowerCase().includes(fq) ||
+          (v.cliente_nombre || '').toLowerCase().includes(fq) ||
+          (v.cliente_rnc || '').toLowerCase().includes(fq);
+      });
+      document.getElementById('supRegistroFacturasBody').innerHTML = facturasList.length
+        ? facturasList.map(v => {
+          const empNom = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
+          return `
+            <tr>
+              <td class="muted mono">${new Date(v.created_at).toLocaleString()}</td>
+              <td class="mono">${v.tipo_ecf || 'E32'}</td>
+              <td class="mono"><b>${v.ncf}</b></td>
+              <td>${empNom}</td>
+              <td><b>${v.cliente_nombre || 'Consumidor Final'}</b>${v.cliente_rnc ? `<br><span class="muted mono">RNC: ${v.cliente_rnc}</span>` : ''}</td>
+              <td class="mono">${v.verifon_ticket || '-'}</td>
+              <td class="right mono"><b>${fmt(v.total)}</b></td>
+              <td class="right">
+                <button type="button" class="small secondary" onclick="abrirTicketModal(DB.ventas.find(x => x.id === '${v.id}'))">Ver Factura</button>
+              </td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="8" class="muted">Sin facturas registradas</td></tr>`;
 
       const supSuc = document.getElementById('supSucursal');
       supSuc.innerHTML = DB.sucursales.map(s => `<option value="${s.id}">${s.codigo} - ${s.nombre}</option>`).join('');
@@ -2237,15 +2388,20 @@
       supCaja.innerHTML = cajasSuc.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
       supCaja.value = DB.ctx.caja_id;
 
-      document.getElementById('supPayMethodsBody').innerHTML = DB.metodos_pago.map(m => `
-        <tr>
-          <td><b>${m.nombre}</b></td>
-          <td><span class="pill ${m.es_efectivo ? 'ok' : 'warn'}">${m.es_efectivo ? 'Efectivo' : 'No efectivo'}</span></td>
-          <td class="right">
-            <button type="button" class="small danger" onclick="removePayMethod('${m.id}')">Retirar</button>
-          </td>
-        </tr>
-      `).join('');
+      document.getElementById('supPayMethodsBody').innerHTML = DB.metodos_pago.map(m => {
+        const isCard = esMetodoTarjeta(m);
+        const tipoTxt = m.es_efectivo ? 'Efectivo' : (isCard ? 'Tarjeta (Verifón)' : 'Otro');
+        const pillCls = m.es_efectivo ? 'ok' : (isCard ? 'warn' : 'ok');
+        return `
+          <tr>
+            <td><b>${m.nombre}</b></td>
+            <td><span class="pill ${pillCls}">${tipoTxt}</span></td>
+            <td class="right">
+              <button type="button" class="small danger" onclick="removePayMethod('${m.id}')">Retirar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
 
       const emp = DB.empresas[0] || { nombre_comercial: '', rnc: '' };
       const inpNom = document.getElementById('cfgEmpresaNombre');
@@ -2258,9 +2414,12 @@
       const completadas = DB.ventas.filter(v => v.estado === 'completada');
       const totalVentas = completadas.reduce((a, b) => a + Number(b.total || 0), 0);
       const totalItbis = completadas.reduce((a, b) => a + Number(b.itbis || 0), 0);
+      const tarjetasVentas = completadas.filter(v => v.es_tarjeta || esMetodoTarjeta({ nombre: v.metodo_pago_nombre }));
+      const montoTarjetas = tarjetasVentas.reduce((a, b) => a + Number(b.total || 0), 0);
+
       document.getElementById('supTotalVentas').textContent = fmt(totalVentas);
       document.getElementById('supTotalItbis').textContent = fmt(totalItbis);
-      document.getElementById('supCantVentas').textContent = String(completadas.length);
+      document.getElementById('supTotalTarjeta').textContent = `${tarjetasVentas.length} · ${fmt(montoTarjetas)}`;
 
       document.getElementById('ncfBody').innerHTML = DB.secuencias_ncf.map(s => `
         <tr><td class="mono"><b>${s.tipo_ecf}</b></td><td class="mono">${s.secuencia_actual}</td><td class="mono">${s.secuencia_limite}</td></tr>
@@ -2279,7 +2438,7 @@
               <td class="mono">${new Date(t.cerrado_at || Date.now()).toLocaleString()}</td>
               <td><b>${empNom}</b></td>
               <td>${cajNom}</td>
-              <td class="right mono"><b>${Number(t.conteo_ventas || 0)}</b> (${fmt(t.monto_ventas_turno || 0)})</td>
+              <td class="right mono"><b>${Number(t.conteo_ventas || 0)}</b> (${fmt(t.monto_ventas_turno || 0)}) · Tarjeta: ${Number(t.conteo_tarjeta || 0)}</td>
               <td class="right"><span class="pill ${pillCls}">${diag.estadoCorto}</span></td>
               <td class="right mono">${errCant}</td>
               <td class="right">
@@ -2383,7 +2542,9 @@
       const uid = document.getElementById('supUserSelect').value;
       const pin = document.getElementById('supPinInput').value.trim();
       const usr = DB.usuarios.find(u => u.id === uid);
-      if (!usr || (usr.pin || '9999') !== pin) return toast('PIN de supervisor incorrecto.');
+      if (!usr || !isSupervisorRole(usr.rol) || (usr.pin || '9999') !== pin) {
+        return toast('Credenciales de supervisor incorrectas.');
+      }
       supervisorUnlocked = true;
       document.getElementById('supPinInput').value = '';
       audit('supervisor.unlock', `Acceso a Área de Supervisor por ${usr.nombre}`);
@@ -2395,6 +2556,7 @@
     function lockSupervisor() {
       supervisorUnlocked = false;
       document.getElementById('supSubdrawer').classList.remove('open');
+      switchTab('cobros');
       renderSupervisorArea();
       toast('Área de Supervisor bloqueada.');
     }
@@ -2403,11 +2565,13 @@
       if (!supervisorUnlocked) return;
       const nombre = document.getElementById('newPayNombre').value.trim();
       const esEfectivo = document.getElementById('newPayEsEfectivo').checked;
+      const esTarjeta = document.getElementById('newPayEsTarjeta').checked;
       if (!nombre) return toast('Ingresa el nombre del método de pago.');
-      const pm = { id: 'pm-' + Date.now(), nombre, es_efectivo: esEfectivo };
+      const pm = { id: 'pm-' + Date.now(), nombre, es_efectivo: esEfectivo, es_tarjeta: esTarjeta };
       DB.metodos_pago.push(pm);
       document.getElementById('newPayNombre').value = '';
       document.getElementById('newPayEsEfectivo').checked = false;
+      document.getElementById('newPayEsTarjeta').checked = false;
       audit('pago.agregar', nombre);
       saveDB();
       renderAll();
@@ -2513,7 +2677,7 @@
       const cant = Number(document.getElementById('kardexCant').value) || 0;
       const costoRaw = document.getElementById('kardexCosto').value;
       const costo = costoRaw !== '' ? Number(costoRaw) : null;
-      const nota = document.getElementById('kardexNota').value.trim() || 'Ajuste manual';
+      const nota = document.getElementById('kardexNota').value.trim() || 'Ajuste de inventario';
       if (cant <= 0) return toast('Ingresa una cantidad mayor a 0.');
 
       moverKardex({
@@ -2524,12 +2688,12 @@
         costoUnitario: costo,
         ref: nota
       });
-      audit('kardex.mov', `${tipoMov} (${cant}) · ${nota}`);
+      audit('inventario.ajuste', `${tipoMov} (${cant}) · ${nota}`);
       document.getElementById('kardexCant').value = '';
       document.getElementById('kardexNota').value = '';
       saveDB();
       renderAll();
-      toast('Movimiento de kardex registrado.');
+      toast('Ajuste de inventario registrado.');
     }
 
     function guardarConfigEmpresa() {
@@ -2602,8 +2766,8 @@
     });
     document.getElementById('btnSwitchUserGate').addEventListener('click', () => {
       lockForNextUser(
-        'Cambio de Empleado · Abrir Turno',
-        'Selecciona el empleado, ingresa su contraseña y el monto en caja para abrir el turno.'
+        'Inicio de Sesión · Abrir Turno',
+        'Selecciona el usuario, ingresa su contraseña y el monto en caja.'
       );
     });
 
@@ -2642,6 +2806,7 @@
     document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
     document.getElementById('payRecibido').addEventListener('input', updateDevolver);
     document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
+    document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
 
     document.getElementById('posMesa').addEventListener('change', e => {
       DB.ctx.mesa = e.target.value;
