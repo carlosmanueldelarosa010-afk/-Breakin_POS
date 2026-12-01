@@ -3,37 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BreakPOS · Fase 1 (SiiF 3 RD)</title>
+  <title>BreakPOS · Tech Edition (SiiF 3 RD)</title>
   <style>
     :root {
-      --bg: #f3f6f4;
-      --surface: #ffffff;
-      --surface-2: #eef3f0;
-      --text: #15221b;
-      --muted: #55685e;
-      --border: #d5dfd9;
-      --primary: #0f766e;
-      --primary-ink: #ffffff;
-      --accent: #1d4ed8;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --ok: #15803d;
-      --ok-bg: #dcfce7;
+      --bg: #070d14;
+      --surface: #0d1722;
+      --surface-2: #132130;
+      --text: #e6f1ff;
+      --muted: #7f9bb3;
+      --border: #1e3246;
+      --primary: #06b6d4;
+      --primary-ink: #04131a;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.15);
       --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.08), transparent 45%), var(--bg);
       color: var(--text);
       line-height: 1.4;
     }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
     header {
-      background: var(--surface);
+      background: rgba(13, 23, 34, 0.92);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 10px 16px;
       position: sticky;
@@ -45,7 +47,11 @@
       align-items: center;
       justify-content: space-between;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      background: var(--primary); box-shadow: 0 0 10px var(--primary);
+    }
     .brand small { color: var(--muted); font-weight: 500; display: block; font-size: 11px; }
     .ctx-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input, button, textarea {
@@ -53,18 +59,24 @@
       border-radius: 8px;
       border: 1px solid var(--border);
       padding: 8px 10px;
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--text);
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
     }
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: transform .05s ease, opacity .15s ease;
+      transition: transform .05s ease, opacity .15s ease, border-color .15s ease;
     }
     button:active { transform: scale(0.98); }
     button.primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
-    button.secondary { background: var(--surface-2); }
-    button.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+    button.secondary { background: var(--surface-2); color: var(--text); }
+    button.secondary:hover { border-color: var(--primary); }
+    button.warn { background: var(--warn); color: #111827; border-color: var(--warn); }
     button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     button.small { padding: 5px 8px; font-size: 12px; }
     button.pay-chip.active {
@@ -75,10 +87,11 @@
     .pill {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid transparent;
     }
-    .pill.ok { background: var(--ok-bg); color: var(--ok); }
-    .pill.warn { background: var(--warn-bg); color: var(--warn); }
-    .pill.danger { background: var(--danger-bg); color: var(--danger); }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); border-color: rgba(16, 185, 129, 0.3); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(245, 158, 11, 0.3); }
+    .pill.danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
     nav {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -96,7 +109,7 @@
       color: var(--muted);
       white-space: nowrap;
     }
-    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--primary); font-weight: 700; }
     main { max-width: 1320px; margin: 16px auto; padding: 0 16px 40px; }
     .grid { display: grid; gap: 14px; }
     .cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
@@ -110,6 +123,19 @@
       padding: 14px;
       box-shadow: var(--shadow);
     }
+    .card.compact {
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .card.compact h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+    }
+    .card.compact th,
+    .card.compact td {
+      padding: 5px 6px;
+      font-size: 12px;
+    }
     .card h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
     .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .prod-card {
@@ -117,42 +143,74 @@
       border-radius: 10px;
       padding: 10px;
       text-align: left;
-      background: var(--surface);
+      background: var(--surface-2);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 6px;
     }
-    .prod-card:hover { border-color: var(--primary); background: #f8fcfb; }
+    .prod-card:hover { border-color: var(--primary); background: #17293c; }
     .prod-name { font-weight: 700; font-size: 13px; }
     .prod-meta { font-size: 11px; color: var(--muted); }
-    .prod-price { font-weight: 800; color: var(--primary); font-size: 14px; }
+    .prod-price { font-weight: 800; color: var(--accent); font-size: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
     th { color: var(--muted); font-size: 12px; background: var(--surface-2); }
     .right { text-align: right; }
-    .total-box { background: var(--surface-2); border-radius: 10px; padding: 10px; margin-top: 10px; }
+    .total-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 10px; }
     .total-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 13px; }
-    .total-row.grand { font-size: 17px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+    .total-row.grand { font-size: 17px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; color: var(--accent); }
     .denom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
     .denom-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--surface-2); }
     .denom-item label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
     .denom-item input { width: 100%; padding: 6px; }
     .denom-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .toast {
-      position: fixed; bottom: 16px; right: 16px; z-index: 50;
-      background: #111827; color: #fff; padding: 10px 14px; border-radius: 10px;
-      font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.22); display: none;
+      position: fixed; bottom: 16px; right: 16px; z-index: 60;
+      background: #020617; color: var(--text); border: 1px solid var(--primary);
+      padding: 10px 14px; border-radius: 10px;
+      font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.5); display: none;
     }
     .muted { color: var(--muted); font-size: 12px; }
     .row-flex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* Modal de ticket imprimible */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center; z-index: 70; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 380px; background: #ffffff; color: #0f172a;
+      border-radius: 12px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .ticket-header { text-align: center; border-bottom: 1px dashed #94a3b8; padding-bottom: 8px; margin-bottom: 10px; }
+    .ticket-line { display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0; }
+    .ticket-total { display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; border-top: 1px dashed #94a3b8; padding-top: 6px; margin-top: 8px; }
+    .ticket-footer-brand {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      text-align: center;
+      font-size: 9.5px;
+      color: #475569;
+      letter-spacing: 0.2px;
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #ticketModal, #ticketModal * { visibility: visible !important; }
+      #ticketModal { position: static !important; background: transparent !important; padding: 0 !important; display: block !important; }
+      .modal-card { box-shadow: none !important; max-width: 100% !important; border-radius: 0 !important; padding: 8px !important; }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
+      <span class="brand-dot"></span>
       <div>
-        BreakPOS · Fase 1
+        BreakPOS · Tech Edition
         <small id="empresaBanner">Cargando empresa...</small>
       </div>
     </div>
@@ -163,9 +221,10 @@
       <label class="muted">Caja:
         <select id="ctxCaja"></select>
       </label>
-      <label class="muted">Usuario/Rol:
+      <label class="muted">Empleado:
         <select id="ctxUsuario"></select>
       </label>
+      <span class="pill ok" id="sessionBadge">Sesión: Activa</span>
       <button class="secondary small" id="btnToggleOffline" title="Simular caída o regreso de internet">
         Red: <span id="netStatus">Online</span>
       </button>
@@ -175,21 +234,21 @@
   </header>
 
   <nav>
-    <button class="tab-btn active" data-tab="pos">1. POS y Cotizaciones</button>
+    <button class="tab-btn active" data-tab="pos">1. POS y Mesas</button>
     <button class="tab-btn" data-tab="turno">2. Turno y Arqueo</button>
     <button class="tab-btn" data-tab="inventario">3. Inventario y Kardex</button>
-    <button class="tab-btn" data-tab="vales">4. Clientes, Vales y NCF</button>
-    <button class="tab-btn" data-tab="auditoria">5. Ventas y Auditoría</button>
+    <button class="tab-btn" data-tab="vales">4. Clientes y NCF</button>
+    <button class="tab-btn" data-tab="auditoria">5. Ventas, Empresa y Auditoría</button>
   </nav>
 
   <main>
-    <!-- TAB 1: POS Y COTIZACIONES -->
+    <!-- TAB 1: POS Y COBRO PENDIENTE POR MESA -->
     <section id="tab-pos" class="tab-panel">
       <div class="pos-layout">
         <div class="card">
           <h3>
             <span>Catálogo de Productos</span>
-            <input id="posSearch" placeholder="Buscar por nombre, SKU o código..." style="width: 220px;" />
+            <input id="posSearch" placeholder="Buscar por nombre o SKU..." style="width: 220px;" />
           </h3>
           <div class="row-flex" style="margin-bottom:10px;">
             <select id="posCatFilter">
@@ -207,11 +266,21 @@
         <div class="card">
           <h3>
             <span>Ticket de Venta</span>
-            <select id="posTipoEcf">
-              <option value="E32">E32 · Consumo</option>
-              <option value="E31">E31 · Crédito Fiscal</option>
-              <option value="E34">E34 · Nota de Crédito</option>
-            </select>
+            <div class="row-flex">
+              <select id="posMesa" title="Mesa de atención">
+                <option value="M1">Mesa M1</option>
+                <option value="M2">Mesa M2</option>
+                <option value="M3">Mesa M3</option>
+                <option value="M4">Mesa M4</option>
+                <option value="M5">Mesa M5</option>
+                <option value="M6">Mesa M6</option>
+              </select>
+              <select id="posTipoEcf">
+                <option value="E32">E32 · Consumo</option>
+                <option value="E31">E31 · Crédito Fiscal</option>
+                <option value="E34">E34 · Nota de Crédito</option>
+              </select>
+            </div>
           </h3>
 
           <div class="grid cols-2" style="margin-bottom:10px;">
@@ -220,7 +289,7 @@
               <select id="posCliente" style="width:100%;"></select>
             </div>
             <div>
-              <label class="muted">Vendedor</label>
+              <label class="muted">Empleado en caja</label>
               <select id="posVendedor" style="width:100%;"></select>
             </div>
           </div>
@@ -250,10 +319,10 @@
           </div>
 
           <div class="total-box">
-            <div class="total-row"><span>Subtotal:</span><span id="sumSubtotal">RD$ 0.00</span></div>
-            <div class="total-row"><span>Descuento:</span><span id="sumDescuento">RD$ 0.00</span></div>
-            <div class="total-row"><span>ITBIS (18%):</span><span id="sumItbis">RD$ 0.00</span></div>
-            <div class="total-row grand"><span>Total a cobrar:</span><span id="sumTotal">RD$ 0.00</span></div>
+            <div class="total-row"><span>Subtotal:</span><span class="mono" id="sumSubtotal">RD$ 0.00</span></div>
+            <div class="total-row"><span>Descuento:</span><span class="mono" id="sumDescuento">RD$ 0.00</span></div>
+            <div class="total-row"><span>ITBIS (18%):</span><span class="mono" id="sumItbis">RD$ 0.00</span></div>
+            <div class="total-row grand"><span>Total a cobrar:</span><span class="mono" id="sumTotal">RD$ 0.00</span></div>
           </div>
 
           <div style="margin-top:10px;">
@@ -272,25 +341,28 @@
             </div>
             <div>
               <label class="muted">Monto a devolver RD$</label>
-              <input type="text" id="payDevolver" value="RD$ 0.00" readonly style="width:100%; background: var(--surface-2); font-weight: 700;" />
+              <input type="text" id="payDevolver" value="RD$ 0.00" readonly class="mono" style="width:100%; background: var(--bg); font-weight: 700;" />
             </div>
           </div>
 
           <div class="row-flex" style="margin-top:12px;">
-            <button class="secondary" id="btnGuardarCotizacion">Guardar Cotización</button>
+            <button class="secondary small" id="btnGuardarCotizacion">Cobro Pendiente</button>
             <button class="primary" style="flex:1;" id="btnCobrarVenta">Cobrar y Emitir NCF</button>
             <button class="secondary small" id="btnLimpiarCarrito">Limpiar</button>
           </div>
         </div>
       </div>
 
-      <div class="card" style="margin-top:16px;">
-        <h3><span>Cotizaciones Abiertas (Cobrables en Caja)</span></h3>
+      <div class="card compact" style="margin-top:12px;">
+        <h3>
+          <span>Cobro pendiente (Mesas M1 – M6)</span>
+          <span class="muted" id="mesasPendientesCount">0 mesas</span>
+        </h3>
         <table>
           <thead>
             <tr>
-              <th># Cotización</th>
-              <th>Cliente</th>
+              <th>Mesa</th>
+              <th>Detalle</th>
               <th class="right">Total</th>
               <th>Estado</th>
               <th class="right">Acción</th>
@@ -301,12 +373,29 @@
       </div>
     </section>
 
-    <!-- TAB 2: TURNO Y ARQUEO -->
+    <!-- TAB 2: TURNO, INICIO DE SESIÓN EMPLEADO Y ARQUEO -->
     <section id="tab-turno" class="tab-panel" style="display:none;">
       <div class="grid cols-2">
         <div class="card">
-          <h3><span>Estado del Turno Actual</span></h3>
+          <h3><span>Inicio de Sesión y Apertura de Turno</span></h3>
           <div id="turnoInfoBox" class="muted">Cargando...</div>
+
+          <div class="grid cols-2" style="margin-top:12px;">
+            <div>
+              <label class="muted">Empleado</label>
+              <select id="loginEmpleadoSelect" style="width:100%;"></select>
+            </div>
+            <div>
+              <label class="muted">PIN / Clave de acceso</label>
+              <input type="password" id="loginPinInput" placeholder="Ej. 1234" style="width:100%;" />
+            </div>
+          </div>
+
+          <div class="row-flex" style="margin-top:10px;">
+            <button class="secondary small" id="btnIniciarSesionEmp">Iniciar Sesión Empleado</button>
+            <span class="muted" id="empleadoAutenticadoTxt">Sin iniciar sesión para apertura</span>
+          </div>
+
           <div class="row-flex" style="margin-top:12px;">
             <label class="muted">Fondo inicial RD$:
               <input type="number" id="fondoInicialInput" value="2000" min="0" step="50" style="width:120px;" />
@@ -316,7 +405,7 @@
         </div>
 
         <div class="card">
-          <h3><span>Cuadre de Caja del Turno</span></h3>
+          <h3><span>Conteo de Ventas del Turno</span></h3>
           <div id="cuadreResumen"></div>
         </div>
       </div>
@@ -324,16 +413,34 @@
       <div class="card" style="margin-top:14px;">
         <h3>
           <span>Arqueo por Billete y Moneda (RD$)</span>
-          <span class="pill ok" id="arqueoTotalPill">Contado: RD$ 0.00</span>
+          <span class="pill ok mono" id="arqueoTotalPill">Contado: RD$ 0.00</span>
         </h3>
         <div class="denom-grid" id="denomGrid"></div>
         <div style="margin-top:12px;">
           <label class="muted">Observaciones de cierre</label>
-          <input id="cierreObs" placeholder="Ej. Sobrante en monedas o nota de entrega..." style="width:100%; margin-top:4px;" />
+          <input id="cierreObs" placeholder="Ej. Cierre normal de turno..." style="width:100%; margin-top:4px;" />
         </div>
         <div class="row-flex" style="margin-top:12px;">
-          <button class="warn" id="btnCerrarTurno">Cerrar Turno y Guardar Arqueo</button>
+          <button class="warn" id="btnCerrarTurno">Cerrar Turno, Guardar Conteo y Preparar Siguiente</button>
         </div>
+      </div>
+
+      <div class="card compact" style="margin-top:14px;">
+        <h3><span>Historial de Turnos Cerrados (Conteo Guardado)</span></h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Turno</th>
+              <th>Empleado</th>
+              <th class="right">Ventas Contadas</th>
+              <th class="right">Monto Ventas</th>
+              <th class="right">Esperado</th>
+              <th class="right">Contado</th>
+              <th class="right">Diferencia</th>
+            </tr>
+          </thead>
+          <tbody id="turnosHistorialBody"></tbody>
+        </table>
       </div>
     </section>
 
@@ -416,28 +523,16 @@
       </div>
     </section>
 
-    <!-- TAB 4: CLIENTES, VALES Y NCF -->
+    <!-- TAB 4: CLIENTES Y NCF -->
     <section id="tab-vales" class="tab-panel" style="display:none;">
-      <div class="grid cols-3">
+      <div class="grid cols-2">
         <div class="card">
-          <h3><span>Nuevo Vale de Tienda</span></h3>
-          <input id="valeCodigo" placeholder="Código (ej. VALE-102)" style="width:100%; margin-bottom:8px;" />
-          <input type="number" id="valeMonto" placeholder="Monto RD$" min="1" style="width:100%; margin-bottom:8px;" />
-          <button class="primary" id="btnCrearVale">Emitir Vale</button>
-          <table style="margin-top:10px;">
-            <thead><tr><th>Código</th><th class="right">Saldo</th><th>Estado</th></tr></thead>
-            <tbody id="valesBody"></tbody>
-          </table>
-        </div>
-
-        <div class="card">
-          <h3><span>Clientes y Crédito (CxC)</span></h3>
+          <h3><span>Clientes</span></h3>
           <input id="cliNombre" placeholder="Nombre o Razón Social" style="width:100%; margin-bottom:6px;" />
-          <input id="cliRnc" placeholder="RNC / Cédula" style="width:100%; margin-bottom:6px;" />
-          <input type="number" id="cliLimite" placeholder="Límite crédito RD$" value="5000" style="width:100%; margin-bottom:8px;" />
+          <input id="cliRnc" placeholder="RNC / Cédula" style="width:100%; margin-bottom:8px;" />
           <button class="primary" id="btnCrearCliente">Agregar Cliente</button>
           <table style="margin-top:10px;">
-            <thead><tr><th>Cliente</th><th>RNC/Céd.</th><th class="right">Saldo CxC</th></tr></thead>
+            <thead><tr><th>Cliente</th><th>RNC/Céd.</th></tr></thead>
             <tbody id="clientesBody"></tbody>
           </table>
         </div>
@@ -454,8 +549,37 @@
       </div>
     </section>
 
-    <!-- TAB 5: VENTAS Y AUDITORÍA -->
+    <!-- TAB 5: VENTAS, CONFIGURACIÓN DE EMPRESA Y AUDITORÍA -->
     <section id="tab-auditoria" class="tab-panel" style="display:none;">
+      <div class="card" style="margin-bottom:14px;">
+        <h3><span>Configuración de Empresa Cliente y Claves de Empleados</span></h3>
+        <div class="grid cols-2">
+          <div>
+            <label class="muted">Nombre comercial de la empresa cliente</label>
+            <input id="cfgEmpresaNombre" placeholder="Nombre de la empresa que usará el sistema" style="width:100%; margin-top:4px;" />
+          </div>
+          <div>
+            <label class="muted">RNC de la empresa cliente</label>
+            <input id="cfgEmpresaRnc" placeholder="RNC" style="width:100%; margin-top:4px;" />
+          </div>
+        </div>
+        <div class="row-flex" style="margin-top:10px;">
+          <button class="primary small" id="btnGuardarEmpresa">Guardar Nombre de Empresa</button>
+        </div>
+
+        <table style="margin-top:12px;">
+          <thead>
+            <tr>
+              <th>Empleado</th>
+              <th>Rol</th>
+              <th>PIN actual</th>
+              <th class="right">Cambiar PIN</th>
+            </tr>
+          </thead>
+          <tbody id="empleadosPinBody"></tbody>
+        </table>
+      </div>
+
       <div class="card">
         <h3><span>Ventas Emitidas</span></h3>
         <table>
@@ -463,6 +587,7 @@
             <tr>
               <th>NCF</th>
               <th>Tipo</th>
+              <th>Mesa</th>
               <th>Cliente</th>
               <th class="right">Total</th>
               <th>Sync</th>
@@ -486,18 +611,44 @@
     </section>
   </main>
 
+  <!-- Modal de Ticket Imprimible -->
+  <div class="modal-backdrop" id="ticketModal">
+    <div class="modal-card">
+      <div class="ticket-header">
+        <div id="tkEmpresaNombre" style="font-weight:800; font-size:15px;"></div>
+        <div id="tkEmpresaRnc" style="font-size:11px; color:#475569;"></div>
+        <div id="tkMeta" class="mono" style="font-size:11px; margin-top:4px;"></div>
+      </div>
+      <div id="tkItems"></div>
+      <div class="ticket-line"><span>Subtotal:</span><span class="mono" id="tkSubtotal"></span></div>
+      <div class="ticket-line"><span>ITBIS:</span><span class="mono" id="tkItbis"></span></div>
+      <div class="ticket-total"><span>TOTAL:</span><span class="mono" id="tkTotal"></span></div>
+      <div class="ticket-line"><span>Método:</span><span id="tkMetodo"></span></div>
+      <div class="ticket-line"><span>Recibido:</span><span class="mono" id="tkRecibido"></span></div>
+      <div class="ticket-line"><span>Devuelta:</span><span class="mono" id="tkDevuelta"></span></div>
+      <div class="ticket-footer-brand" id="tkFooterBrand"></div>
+      <div class="row-flex no-print" style="margin-top:12px; justify-content:flex-end;">
+        <button class="secondary small" onclick="cerrarTicketModal()">Cerrar</button>
+        <button class="primary small" onclick="window.print()">Imprimir Ticket</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     const STORAGE_KEY = 'breakpos.fase1.v1';
     const API_URL = '';
+    const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
+    const MESAS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
     let selectedPayMethod = 'efectivo';
+    let authenticatedEmployeeId = null;
 
     const seedData = () => ({
       online: true,
       syncQueue: [],
-      empresas: [{ id: 'emp-1', razon_social: 'Heladería Caribe SRL', nombre_comercial: 'Heladería Caribe', rnc: '131998877', moneda_base: 'DOP', itbis_porcentaje: 18 }],
+      empresas: [{ id: 'emp-1', razon_social: 'Empresa Cliente SRL', nombre_comercial: 'Empresa Cliente', rnc: '131998877', moneda_base: 'DOP', itbis_porcentaje: 18 }],
       sucursales: [
         { id: 'suc-1', empresa_id: 'emp-1', codigo: 'S01', nombre: 'Sucursal Principal' },
         { id: 'suc-2', empresa_id: 'emp-1', codigo: 'S02', nombre: 'Sucursal Plaza' }
@@ -512,10 +663,10 @@
         { id: 'alm-2', empresa_id: 'emp-1', sucursal_id: 'suc-2', codigo: 'A02', nombre: 'Almacén Plaza' }
       ],
       usuarios: [
-        { id: 'usr-1', nombre: 'Carlos De la Rosa', rol: 'owner', comision_pct: 0 },
-        { id: 'usr-2', nombre: 'Ana Pérez', rol: 'cajero', comision_pct: 0 },
-        { id: 'usr-3', nombre: 'Luis Gómez', rol: 'cajero', comision_pct: 0 },
-        { id: 'usr-4', nombre: 'Contador RD', rol: 'contador', comision_pct: 0 }
+        { id: 'usr-1', nombre: 'Carlos De la Rosa', rol: 'owner', pin: '1234', comision_pct: 0 },
+        { id: 'usr-2', nombre: 'Ana Pérez', rol: 'cajero', pin: '1234', comision_pct: 0 },
+        { id: 'usr-3', nombre: 'Luis Gómez', rol: 'cajero', pin: '1234', comision_pct: 0 },
+        { id: 'usr-4', nombre: 'Contador RD', rol: 'contador', pin: '1234', comision_pct: 0 }
       ],
       productos: [
         { id: 'p-1', sku: 'HEL-001', nombre: 'Vaso 2 Bolas', categoria: 'Helados', unidad: 'VASO', precio_venta: 180, costo_promedio: 65, itbis_aplicable: 1, punto_reorden: 15, activo: 1 },
@@ -537,6 +688,7 @@
           id: 'trn-1', empresa_id: 'emp-1', sucursal_id: 'suc-1', caja_id: 'caja-1',
           usuario_id: 'usr-2', estado: 'abierto', fondo_inicial: 2000,
           efectivo_esperado: 2000, efectivo_contado: 0, diferencia: 0,
+          conteo_ventas: 0, monto_ventas_turno: 0,
           arqueo_json: null, abierto_at: Date.now() - 3600000, cerrado_at: null
         }
       ],
@@ -544,26 +696,18 @@
         { id: 'cli-1', nombre: 'Consumidor Final', rnc_cedula: '', limite_credito: 0, saldo_cxc: 0 },
         { id: 'cli-2', nombre: 'Eventos Bávaro SRL', rnc_cedula: '130456789', limite_credito: 15000, saldo_cxc: 0 }
       ],
-      vales_tienda: [
-        { id: 'val-1', codigo: 'VALE-100', monto_inicial: 500, saldo_disponible: 500, estado: 'activo' }
-      ],
+      vales_tienda: [],
       secuencias_ncf: [
         { id: 'ncf-32', tipo_ecf: 'E32', secuencia_actual: 1, secuencia_limite: 50000 },
         { id: 'ncf-31', tipo_ecf: 'E31', secuencia_actual: 1, secuencia_limite: 5000 },
         { id: 'ncf-34', tipo_ecf: 'E34', secuencia_actual: 1, secuencia_limite: 5000 }
       ],
-      cotizaciones: [
-        {
-          id: 'cot-1', numero: 'COT-0001', cliente_id: 'cli-2', vendedor_id: 'usr-2',
-          subtotal: 2100, descuento: 0, itbis: 378, total: 2478, estado: 'abierta',
-          items: [{ producto_id: 'p-5', cantidad: 5, precio_unitario: 420 }]
-        }
-      ],
+      cotizaciones: [],
       ventas: [],
       auditoria: [
         { ts: Date.now(), usuario: 'Sistema', accion: 'init.fase1', detalle: 'Entorno inicializado con datos de prueba' }
       ],
-      ctx: { sucursal_id: 'suc-1', caja_id: 'caja-1', usuario_id: 'usr-2' },
+      ctx: { sucursal_id: 'suc-1', caja_id: 'caja-1', usuario_id: 'usr-2', mesa: 'M1' },
       cart: []
     });
 
@@ -572,7 +716,23 @@
     function loadDB() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.ctx) parsed.ctx = { sucursal_id: 'suc-1', caja_id: 'caja-1', usuario_id: 'usr-2', mesa: 'M1' };
+          if (!parsed.ctx.mesa) parsed.ctx.mesa = 'M1';
+          if (!Array.isArray(parsed.cotizaciones)) parsed.cotizaciones = [];
+          if (Array.isArray(parsed.usuarios)) {
+            parsed.usuarios = parsed.usuarios.map(u => ({ ...u, pin: u.pin || '1234' }));
+          }
+          if (Array.isArray(parsed.turnos_caja)) {
+            parsed.turnos_caja = parsed.turnos_caja.map(t => ({
+              ...t,
+              conteo_ventas: Number(t.conteo_ventas || 0),
+              monto_ventas_turno: Number(t.monto_ventas_turno || 0)
+            }));
+          }
+          return parsed;
+        }
       } catch (e) {}
       const d = seedData();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
@@ -608,12 +768,14 @@
         if (d.empresas?.length) DB.empresas = d.empresas;
         if (d.sucursales?.length) DB.sucursales = d.sucursales;
         if (d.cajas?.length) DB.cajas = d.cajas;
-        if (d.usuarios?.length) DB.usuarios = d.usuarios;
+        if (d.usuarios?.length) {
+          const pinMap = new Map(DB.usuarios.map(u => [u.id, u.pin || '1234']));
+          DB.usuarios = d.usuarios.map(u => ({ ...u, pin: pinMap.get(u.id) || u.pin || '1234' }));
+        }
         if (d.almacenes?.length) DB.almacenes = d.almacenes;
         if (d.productos?.length) DB.productos = d.productos;
         if (d.existencias?.length) DB.existencias = d.existencias;
         if (d.clientes?.length) DB.clientes = d.clientes;
-        if (d.vales_tienda?.length) DB.vales_tienda = d.vales_tienda;
         if (d.secuencias_ncf?.length) DB.secuencias_ncf = d.secuencias_ncf;
         if (d.turnos_caja?.length) {
           const abiertosIds = new Set(d.turnos_caja.map(t => t.id));
@@ -778,6 +940,33 @@
       return { recibido, devolver };
     }
 
+    function abrirTicketModal(venta) {
+      const emp = DB.empresas[0] || { nombre_comercial: 'Empresa Cliente', rnc: '' };
+      const cli = DB.clientes.find(c => c.id === venta.cliente_id);
+      document.getElementById('tkEmpresaNombre').textContent = emp.nombre_comercial || emp.razon_social;
+      document.getElementById('tkEmpresaRnc').textContent = emp.rnc ? `RNC: ${emp.rnc}` : '';
+      document.getElementById('tkMeta').textContent = `${venta.ncf} · Mesa ${venta.mesa || 'M1'} · ${new Date(venta.created_at).toLocaleString()}`;
+      document.getElementById('tkItems').innerHTML = (venta.detalles || []).map(d => `
+        <div class="ticket-line">
+          <span>${d.cantidad} x ${d.descripcion}</span>
+          <span class="mono">${fmt(d.total_linea)}</span>
+        </div>
+      `).join('') + (cli ? `<div class="ticket-line" style="color:#475569;"><span>Cliente:</span><span>${cli.nombre}</span></div>` : '');
+      document.getElementById('tkSubtotal').textContent = fmt(venta.subtotal);
+      document.getElementById('tkItbis').textContent = fmt(venta.itbis);
+      document.getElementById('tkTotal').textContent = fmt(venta.total);
+      const metodoLabel = venta.pagos?.tarjeta > 0 ? 'Tarjeta' : (venta.pagos?.transferencia > 0 ? 'Transferencia' : 'Efectivo');
+      document.getElementById('tkMetodo').textContent = metodoLabel;
+      document.getElementById('tkRecibido').textContent = fmt(venta.recibido ?? venta.total);
+      document.getElementById('tkDevuelta').textContent = fmt(venta.devuelta ?? 0);
+      document.getElementById('tkFooterBrand').textContent = `Sistema desarrollado por ${DEVELOPER_BRAND}`;
+      document.getElementById('ticketModal').style.display = 'flex';
+    }
+
+    function cerrarTicketModal() {
+      document.getElementById('ticketModal').style.display = 'none';
+    }
+
     function renderContext() {
       const emp = DB.empresas[0];
       document.getElementById('empresaBanner').textContent = `${emp.nombre_comercial} · RNC ${emp.rnc}`;
@@ -796,6 +985,15 @@
       usrSel.innerHTML = DB.usuarios.map(u => `<option value="${u.id}">${u.nombre} [${u.rol}]</option>`).join('');
       usrSel.value = DB.ctx.usuario_id;
 
+      const usrActual = DB.usuarios.find(u => u.id === DB.ctx.usuario_id);
+      const sessBadge = document.getElementById('sessionBadge');
+      const authOk = authenticatedEmployeeId === DB.ctx.usuario_id;
+      sessBadge.textContent = authOk ? `Sesión: ${usrActual?.nombre || 'Empleado'}` : `Empleado: ${usrActual?.nombre || ''}`;
+      sessBadge.className = 'pill ' + (authOk ? 'ok' : 'warn');
+
+      const mesaSel = document.getElementById('posMesa');
+      mesaSel.value = MESAS.includes(DB.ctx.mesa) ? DB.ctx.mesa : 'M1';
+
       const cliSel = document.getElementById('posCliente');
       cliSel.innerHTML = DB.clientes.map(c => `<option value="${c.id}">${c.nombre}${c.rnc_cedula ? ' ('+c.rnc_cedula+')' : ''}</option>`).join('');
 
@@ -807,7 +1005,7 @@
       const pill = document.getElementById('turnoStatusPill');
       if (trn) {
         pill.className = 'pill ok';
-        pill.textContent = `Turno abierto · Fondo ${fmt(trn.fondo_inicial)}`;
+        pill.textContent = `Turno abierto · Ventas: ${trn.conteo_ventas || 0} · Fondo ${fmt(trn.fondo_inicial)}`;
       } else {
         pill.className = 'pill danger';
         pill.textContent = 'Sin turno abierto en esta caja';
@@ -831,7 +1029,7 @@
               <div class="prod-name">${p.nombre}</div>
               <div class="prod-meta">${p.sku} · Stock: <b>${stock}</b> ${p.unidad}</div>
             </div>
-            <div class="prod-price">${fmt(p.precio_venta)}</div>
+            <div class="prod-price mono">${fmt(p.precio_venta)}</div>
           </button>
         `;
       }).join('');
@@ -873,14 +1071,14 @@
           const tax = it.itbis_aplicable ? sub * 0.18 : 0;
           return `
             <tr>
-              <td><b>${it.nombre}</b><br><span class="muted">${fmt(it.precio_unitario)}</span></td>
+              <td><b>${it.nombre}</b><br><span class="muted mono">${fmt(it.precio_unitario)}</span></td>
               <td class="right">
                 <button class="small secondary" onclick="changeQty(${idx}, -1)">-</button>
-                <b>${it.cantidad}</b>
+                <b class="mono">${it.cantidad}</b>
                 <button class="small secondary" onclick="changeQty(${idx}, 1)">+</button>
               </td>
-              <td class="right">${fmt(tax)}</td>
-              <td class="right"><b>${fmt(sub + tax)}</b></td>
+              <td class="right mono">${fmt(tax)}</td>
+              <td class="right mono"><b>${fmt(sub + tax)}</b></td>
               <td class="right"><button class="small danger" onclick="removeCart(${idx})">x</button></td>
             </tr>
           `;
@@ -911,7 +1109,7 @@
 
     function cobrarVenta() {
       const trn = getTurnoAbierto();
-      if (!trn) return toast('Abre un turno en la pestaña "2. Turno y Arqueo" antes de cobrar.');
+      if (!trn) return toast('Inicia sesión y abre un turno en "2. Turno y Arqueo" antes de cobrar.');
       if (!DB.cart.length) return toast('El ticket está vacío.');
 
       const tipoEcf = document.getElementById('posTipoEcf').value;
@@ -931,6 +1129,7 @@
       };
 
       const cliId = document.getElementById('posCliente').value;
+      const mesa = document.getElementById('posMesa').value || 'M1';
       const ncf = nextNcf(tipoEcf);
       const alm = getAlmacenActual();
       const ventaId = crypto.randomUUID ? crypto.randomUUID() : ('vta-' + Date.now());
@@ -961,6 +1160,7 @@
         cajero_id: DB.ctx.usuario_id,
         vendedor_id: document.getElementById('posVendedor').value,
         cliente_id: cliId,
+        mesa,
         tipo_ecf: tipoEcf,
         ncf,
         ncf_modificado: tipoEcf === 'E34' ? ncfMod : null,
@@ -968,6 +1168,8 @@
         descuento: t.desc,
         itbis: t.itbis,
         total: t.total,
+        recibido,
+        devuelta: devolver,
         comision_vendedor: 0,
         detalles,
         pagos,
@@ -992,9 +1194,17 @@
         trn.efectivo_esperado = Number((trn.efectivo_esperado + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
       }
 
+      // Actualizar conteo de ventas del turno actual
+      trn.conteo_ventas = Number(trn.conteo_ventas || 0) + (esNotaCredito ? -1 : 1);
+      trn.monto_ventas_turno = Number(((trn.monto_ventas_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
+
+      DB.cotizaciones.forEach(c => {
+        if (c.mesa === mesa && c.estado === 'abierta') c.estado = 'cobrada';
+      });
+
       DB.ventas.unshift(venta);
       enqueueSync('ventas', venta);
-      audit('venta.emitir', `${ncf} por ${fmt(t.total)} (Devuelta: ${fmt(devolver)})`);
+      audit('venta.emitir', `${ncf} · ${mesa} por ${fmt(t.total)} (Devuelta: ${fmt(devolver)})`);
 
       DB.cart = [];
       document.getElementById('posDescuento').value = 0;
@@ -1004,37 +1214,58 @@
 
       saveDB();
       renderAll();
-      toast(`Venta cobrada · ${ncf}${devolver > 0 ? ' · Devolver ' + fmt(devolver) : ''}`);
+      abrirTicketModal(venta);
+      toast(`Venta cobrada (${mesa}) · ${ncf}`);
     }
 
     function guardarCotizacion() {
-      if (!DB.cart.length) return toast('Agrega productos para guardar cotización.');
+      if (!DB.cart.length) return toast('Agrega productos para guardar cobro pendiente.');
+      const mesa = document.getElementById('posMesa').value || 'M1';
+      if (!MESAS.includes(mesa)) return toast('Selecciona una mesa válida (M1 a M6).');
       const t = calcTotales();
-      const num = 'COT-' + String(DB.cotizaciones.length + 1).padStart(4, '0');
-      const cot = {
-        id: 'cot-' + Date.now(),
-        numero: num,
-        cliente_id: document.getElementById('posCliente').value,
-        vendedor_id: document.getElementById('posVendedor').value,
-        subtotal: t.subtotal,
-        descuento: t.desc,
-        itbis: t.itbis,
-        total: t.total,
-        estado: 'abierta',
-        items: DB.cart.map(i => ({ producto_id: i.producto_id, cantidad: i.cantidad, precio_unitario: i.precio_unitario }))
-      };
-      DB.cotizaciones.unshift(cot);
-      enqueueSync('cotizaciones', cot);
-      audit('cotizacion.crear', `${num} por ${fmt(t.total)}`);
+      const existente = DB.cotizaciones.find(c => c.mesa === mesa && c.estado === 'abierta');
+
+      if (existente) {
+        existente.cliente_id = document.getElementById('posCliente').value;
+        existente.vendedor_id = document.getElementById('posVendedor').value;
+        existente.subtotal = t.subtotal;
+        existente.descuento = t.desc;
+        existente.itbis = t.itbis;
+        existente.total = t.total;
+        existente.items = DB.cart.map(i => ({ producto_id: i.producto_id, cantidad: i.cantidad, precio_unitario: i.precio_unitario }));
+        audit('mesa.actualizar', `${mesa} · ${fmt(t.total)}`);
+      } else {
+        const cot = {
+          id: 'mesa-' + mesa + '-' + Date.now(),
+          mesa,
+          numero: mesa,
+          cliente_id: document.getElementById('posCliente').value,
+          vendedor_id: document.getElementById('posVendedor').value,
+          subtotal: t.subtotal,
+          descuento: t.desc,
+          itbis: t.itbis,
+          total: t.total,
+          estado: 'abierta',
+          items: DB.cart.map(i => ({ producto_id: i.producto_id, cantidad: i.cantidad, precio_unitario: i.precio_unitario }))
+        };
+        DB.cotizaciones.unshift(cot);
+        audit('mesa.pendiente', `${mesa} · ${fmt(t.total)}`);
+      }
+
       DB.cart = [];
+      document.getElementById('posDescuento').value = 0;
+      document.getElementById('payRecibido').value = 0;
+      document.getElementById('payDevolver').value = fmt(0);
       saveDB();
       renderAll();
-      toast(`Cotización ${num} guardada.`);
+      toast(`Cobro pendiente guardado en ${mesa}.`);
     }
 
     function cargarCotizacion(cotId) {
       const cot = DB.cotizaciones.find(c => c.id === cotId);
       if (!cot) return;
+      DB.ctx.mesa = cot.mesa || 'M1';
+      document.getElementById('posMesa').value = DB.ctx.mesa;
       DB.cart = cot.items.map(i => {
         const p = DB.productos.find(x => x.id === i.producto_id);
         return {
@@ -1045,29 +1276,46 @@
           cantidad: i.cantidad
         };
       });
-      cot.estado = 'cobrada';
       saveDB();
       renderCart();
       applyQuickPaymentMethod(selectedPayMethod);
-      toast(`Cotización ${cot.numero} cargada al ticket.`);
+      toast(`Cobro de ${DB.ctx.mesa} cargado en caja.`);
+    }
+
+    function liberarMesa(cotId) {
+      const idx = DB.cotizaciones.findIndex(c => c.id === cotId);
+      if (idx === -1) return;
+      const mesa = DB.cotizaciones[idx].mesa || 'Mesa';
+      DB.cotizaciones.splice(idx, 1);
+      saveDB();
+      renderCotizaciones();
+      toast(`${mesa} liberada.`);
     }
 
     function renderCotizaciones() {
       const tbody = document.getElementById('cotizacionesBody');
-      if (!DB.cotizaciones.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="muted">Sin cotizaciones</td></tr>`;
+      const abiertas = DB.cotizaciones.filter(c => c.estado === 'abierta');
+      const countEl = document.getElementById('mesasPendientesCount');
+      if (countEl) countEl.textContent = `${abiertas.length} de ${MESAS.length} mesas`;
+
+      if (!abiertas.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">Sin cobros pendientes en M1 – M6</td></tr>`;
         return;
       }
-      tbody.innerHTML = DB.cotizaciones.map(c => {
-        const cli = DB.clientes.find(x => x.id === c.cliente_id);
+      tbody.innerHTML = abiertas.map(c => {
+        const resumen = (c.items || []).map(i => {
+          const p = DB.productos.find(x => x.id === i.producto_id);
+          return `${p ? p.nombre : i.producto_id} x${i.cantidad}`;
+        }).join(', ');
         return `
           <tr>
-            <td><b>${c.numero}</b></td>
-            <td>${cli ? cli.nombre : '-'}</td>
-            <td class="right">${fmt(c.total)}</td>
-            <td><span class="pill ${c.estado === 'abierta' ? 'warn' : 'ok'}">${c.estado}</span></td>
+            <td class="mono"><b>${c.mesa || c.numero}</b></td>
+            <td class="muted">${resumen || '-'}</td>
+            <td class="right mono"><b>${fmt(c.total)}</b></td>
+            <td><span class="pill warn">pendiente</span></td>
             <td class="right">
-              ${c.estado === 'abierta' ? `<button class="small primary" onclick="cargarCotizacion('${c.id}')">Pasar a Caja</button>` : ''}
+              <button class="small primary" onclick="cargarCotizacion('${c.id}')">Cobrar</button>
+              <button class="small secondary" onclick="liberarMesa('${c.id}')">Liberar</button>
             </td>
           </tr>
         `;
@@ -1078,9 +1326,9 @@
       const wrap = document.getElementById('denomGrid');
       wrap.innerHTML = DENOMS.map(d => `
         <div class="denom-item">
-          <label>RD$ ${d}</label>
-          <input type="number" min="0" step="1" value="0" data-denom="${d}" class="denom-input" oninput="calcArqueo()" />
-          <div class="denom-sub" id="dsub-${d}">RD$ 0.00</div>
+          <label class="mono">RD$ ${d}</label>
+          <input type="number" min="0" step="1" value="0" data-denom="${d}" class="denom-input mono" oninput="calcArqueo()" />
+          <div class="denom-sub mono" id="dsub-${d}">RD$ 0.00</div>
         </div>
       `).join('');
       calcArqueo();
@@ -1101,51 +1349,105 @@
     }
 
     function renderTurno() {
+      const loginSel = document.getElementById('loginEmpleadoSelect');
+      loginSel.innerHTML = DB.usuarios.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
+      loginSel.value = DB.ctx.usuario_id;
+
+      const empAuth = DB.usuarios.find(u => u.id === authenticatedEmployeeId);
+      document.getElementById('empleadoAutenticadoTxt').textContent = empAuth
+        ? `Sesión iniciada: ${empAuth.nombre}`
+        : 'Inicia sesión con tu PIN para abrir turno';
+
       const trn = getTurnoAbierto();
       const info = document.getElementById('turnoInfoBox');
       const cuadre = document.getElementById('cuadreResumen');
       if (trn) {
-        const ventasTurno = DB.ventas.filter(v => v.turno_id === trn.id && v.estado === 'completada');
-        const totalVentas = ventasTurno.reduce((a, b) => a + b.total, 0);
+        const empTurno = DB.usuarios.find(u => u.id === trn.usuario_id);
+        const conteo = Number(trn.conteo_ventas || 0);
+        const montoTurno = Number(trn.monto_ventas_turno || 0);
         info.innerHTML = `
-          <div><span class="pill ok">ABIERTO</span> · ID: <b>${trn.id}</b></div>
-          <div style="margin-top:6px;">Fondo inicial: <b>${fmt(trn.fondo_inicial)}</b></div>
-          <div>Efectivo esperado en caja: <b>${fmt(trn.efectivo_esperado)}</b></div>
+          <div><span class="pill ok">ABIERTO</span> · ID: <b class="mono">${trn.id}</b> · Responsable: <b>${empTurno?.nombre || trn.usuario_id}</b></div>
+          <div style="margin-top:6px;">Fondo inicial: <b class="mono">${fmt(trn.fondo_inicial)}</b></div>
+          <div>Efectivo esperado en caja: <b class="mono">${fmt(trn.efectivo_esperado)}</b></div>
         `;
         cuadre.innerHTML = `
-          <div>Ventas completadas en turno: <b>${ventasTurno.length}</b> (${fmt(totalVentas)})</div>
-          <div class="muted" style="margin-top:6px;">Al cerrar turno se comparará el arqueo físico contra ${fmt(trn.efectivo_esperado)}.</div>
+          <div style="font-size:15px;">Ventas contadas en turno: <b class="mono">${conteo}</b></div>
+          <div style="font-size:15px; margin-top:4px;">Monto acumulado en turno: <b class="mono">${fmt(montoTurno)}</b></div>
+          <div class="muted" style="margin-top:8px;">Al cerrar este turno se guardará este conteo en el historial y el próximo turno iniciará en 0.</div>
         `;
       } else {
-        info.innerHTML = `<span class="pill danger">CERRADO</span> · No hay turno activo en la caja seleccionada.`;
-        cuadre.innerHTML = `<div class="muted">Abre un turno para registrar ventas y realizar arqueo.</div>`;
+        info.innerHTML = `<span class="pill danger">CERRADO</span> · No hay turno activo en esta caja.`;
+        cuadre.innerHTML = `<div class="muted">Inicia sesión con tu PIN y abre un turno para comenzar el conteo de ventas.</div>`;
       }
+
+      const cerrados = DB.turnos_caja.filter(t => t.estado === 'cerrado');
+      const hBody = document.getElementById('turnosHistorialBody');
+      if (!cerrados.length) {
+        hBody.innerHTML = `<tr><td colspan="7" class="muted">Aún no hay turnos cerrados</td></tr>`;
+      } else {
+        hBody.innerHTML = cerrados.map(t => {
+          const u = DB.usuarios.find(x => x.id === t.usuario_id);
+          return `
+            <tr>
+              <td class="mono">${t.id}</td>
+              <td>${u ? u.nombre : t.usuario_id}</td>
+              <td class="right mono"><b>${Number(t.conteo_ventas || 0)}</b></td>
+              <td class="right mono">${fmt(t.monto_ventas_turno || 0)}</td>
+              <td class="right mono">${fmt(t.efectivo_esperado)}</td>
+              <td class="right mono">${fmt(t.efectivo_contado)}</td>
+              <td class="right mono">${fmt(t.diferencia)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function iniciarSesionEmpleado() {
+      const empId = document.getElementById('loginEmpleadoSelect').value;
+      const pin = document.getElementById('loginPinInput').value.trim();
+      const usr = DB.usuarios.find(u => u.id === empId);
+      if (!usr) return toast('Empleado no encontrado.');
+      if ((usr.pin || '1234') !== pin) return toast('PIN incorrecto.');
+
+      authenticatedEmployeeId = usr.id;
+      DB.ctx.usuario_id = usr.id;
+      document.getElementById('loginPinInput').value = '';
+      audit('empleado.login', `Inicio de sesión de ${usr.nombre}`);
+      saveDB();
+      renderAll();
+      toast(`Sesión iniciada como ${usr.nombre}.`);
     }
 
     function abrirTurno() {
       if (getTurnoAbierto()) return toast('Ya existe un turno abierto en esta caja.');
+      const empId = document.getElementById('loginEmpleadoSelect').value || DB.ctx.usuario_id;
+      if (authenticatedEmployeeId !== empId) {
+        return toast('Primero inicia sesión con el PIN del empleado para abrir el turno.');
+      }
       const fondo = Math.max(0, Number(document.getElementById('fondoInicialInput').value) || 0);
       const trn = {
         id: 'trn-' + Date.now(),
         empresa_id: 'emp-1',
         sucursal_id: DB.ctx.sucursal_id,
         caja_id: DB.ctx.caja_id,
-        usuario_id: DB.ctx.usuario_id,
+        usuario_id: empId,
         estado: 'abierto',
         fondo_inicial: fondo,
         efectivo_esperado: fondo,
         efectivo_contado: 0,
         diferencia: 0,
+        conteo_ventas: 0,
+        monto_ventas_turno: 0,
         arqueo_json: null,
         abierto_at: Date.now(),
         cerrado_at: null
       };
       DB.turnos_caja.unshift(trn);
       enqueueSync('turnos_caja', trn);
-      audit('turno.abrir', `Turno ${trn.id} con fondo ${fmt(fondo)}`);
+      audit('turno.abrir', `Turno ${trn.id} por ${DB.usuarios.find(u => u.id === empId)?.nombre || empId} · Fondo ${fmt(fondo)}`);
       saveDB();
       renderAll();
-      toast('Turno abierto correctamente.');
+      toast('Turno abierto con conteo de ventas en 0.');
     }
 
     function cerrarTurno() {
@@ -1157,21 +1459,26 @@
       });
       const contado = calcArqueo();
       const dif = Number((contado - trn.efectivo_esperado).toFixed(2));
+      const conteoFinal = Number(trn.conteo_ventas || 0);
+      const montoFinal = Number(trn.monto_ventas_turno || 0);
+
       trn.estado = 'cerrado';
       trn.efectivo_contado = contado;
       trn.diferencia = dif;
+      trn.conteo_ventas = conteoFinal;
+      trn.monto_ventas_turno = montoFinal;
       trn.arqueo_json = arqueo;
       trn.observaciones = document.getElementById('cierreObs').value.trim();
       trn.cerrado_at = Date.now();
 
       enqueueSync('turnos_caja', trn);
-      audit('turno.cerrar', `Esperado ${fmt(trn.efectivo_esperado)} · Contado ${fmt(contado)} · Dif ${fmt(dif)}`);
+      audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · Esperado ${fmt(trn.efectivo_esperado)} · Contado ${fmt(contado)} · Dif ${fmt(dif)}`);
       document.querySelectorAll('.denom-input').forEach(i => i.value = 0);
       document.getElementById('cierreObs').value = '';
       calcArqueo();
       saveDB();
       renderAll();
-      toast(`Turno cerrado. Diferencia: ${fmt(dif)}`);
+      toast(`Turno cerrado. Se guardaron ${conteoFinal} ventas para el historial.`);
     }
 
     function renderInventario() {
@@ -1184,13 +1491,13 @@
         const bajo = st <= p.punto_reorden;
         return `
           <tr>
-            <td>${p.sku}</td>
+            <td class="mono">${p.sku}</td>
             <td><b>${p.nombre}</b></td>
             <td>${p.categoria}</td>
-            <td class="right"><b>${st}</b> ${p.unidad}</td>
-            <td class="right">${p.punto_reorden}</td>
-            <td class="right">${fmt(p.costo_promedio)}</td>
-            <td class="right">${fmt(p.precio_venta)}</td>
+            <td class="right mono"><b>${st}</b> ${p.unidad}</td>
+            <td class="right mono">${p.punto_reorden}</td>
+            <td class="right mono">${fmt(p.costo_promedio)}</td>
+            <td class="right mono">${fmt(p.precio_venta)}</td>
             <td><span class="pill ${bajo ? 'danger' : 'ok'}">${bajo ? 'Reordenar' : 'OK'}</span></td>
           </tr>
         `;
@@ -1204,12 +1511,12 @@
           const p = DB.productos.find(x => x.id === m.producto_id);
           return `
             <tr>
-              <td class="muted">${new Date(m.created_at).toLocaleTimeString()}</td>
+              <td class="muted mono">${new Date(m.created_at).toLocaleTimeString()}</td>
               <td>${p ? p.nombre : m.producto_id}</td>
-              <td>${m.tipo_mov}</td>
-              <td class="right"><b>${m.cantidad > 0 ? '+' + m.cantidad : m.cantidad}</b></td>
-              <td class="right">${m.saldo_cantidad}</td>
-              <td class="right">${fmt(m.saldo_costo_prom)}</td>
+              <td class="mono">${m.tipo_mov}</td>
+              <td class="right mono"><b>${m.cantidad > 0 ? '+' + m.cantidad : m.cantidad}</b></td>
+              <td class="right mono">${m.saldo_cantidad}</td>
+              <td class="right mono">${fmt(m.saldo_costo_prom)}</td>
               <td class="muted">${m.referencia}</td>
             </tr>
           `;
@@ -1280,40 +1587,20 @@
     }
 
     function renderValesClientesNcf() {
-      document.getElementById('valesBody').innerHTML = DB.vales_tienda.map(v => `
-        <tr><td><b>${v.codigo}</b></td><td class="right">${fmt(v.saldo_disponible)}</td><td>${v.estado}</td></tr>
-      `).join('');
-
       document.getElementById('clientesBody').innerHTML = DB.clientes.map(c => `
-        <tr><td>${c.nombre}</td><td class="muted">${c.rnc_cedula || '-'}</td><td class="right">${fmt(c.saldo_cxc)}</td></tr>
+        <tr><td>${c.nombre}</td><td class="muted mono">${c.rnc_cedula || '-'}</td></tr>
       `).join('');
 
       document.getElementById('ncfBody').innerHTML = DB.secuencias_ncf.map(s => `
-        <tr><td><b>${s.tipo_ecf}</b></td><td>${s.secuencia_actual}</td><td>${s.secuencia_limite}</td></tr>
+        <tr><td class="mono"><b>${s.tipo_ecf}</b></td><td class="mono">${s.secuencia_actual}</td><td class="mono">${s.secuencia_limite}</td></tr>
       `).join('');
-    }
-
-    function crearVale() {
-      const codigo = document.getElementById('valeCodigo').value.trim();
-      const monto = Number(document.getElementById('valeMonto').value) || 0;
-      if (!codigo || monto <= 0) return toast('Indica código y monto del vale.');
-      const vale = { id: 'val-' + Date.now(), codigo, monto_inicial: monto, saldo_disponible: monto, estado: 'activo' };
-      DB.vales_tienda.unshift(vale);
-      enqueueSync('vales_tienda', vale);
-      audit('vale.crear', `${codigo} por ${fmt(monto)}`);
-      document.getElementById('valeCodigo').value = '';
-      document.getElementById('valeMonto').value = '';
-      saveDB();
-      renderAll();
-      toast('Vale emitido.');
     }
 
     function crearCliente() {
       const nombre = document.getElementById('cliNombre').value.trim();
       const rnc = document.getElementById('cliRnc').value.trim();
-      const limite = Number(document.getElementById('cliLimite').value) || 0;
       if (!nombre) return toast('Ingresa el nombre del cliente.');
-      const cli = { id: 'cli-' + Date.now(), nombre, rnc_cedula: rnc, limite_credito: limite, saldo_cxc: 0 };
+      const cli = { id: 'cli-' + Date.now(), nombre, rnc_cedula: rnc, limite_credito: 0, saldo_cxc: 0 };
       DB.clientes.unshift(cli);
       enqueueSync('clientes', cli);
       audit('cliente.crear', nombre);
@@ -1324,13 +1611,44 @@
       toast('Cliente agregado.');
     }
 
+    function guardarConfigEmpresa() {
+      const nombre = document.getElementById('cfgEmpresaNombre').value.trim();
+      const rnc = document.getElementById('cfgEmpresaRnc').value.trim();
+      if (!nombre) return toast('Ingresa el nombre de la empresa cliente.');
+      DB.empresas[0].nombre_comercial = nombre;
+      DB.empresas[0].razon_social = nombre;
+      if (rnc) DB.empresas[0].rnc = rnc;
+      audit('empresa.config', `Nombre actualizado a: ${nombre}`);
+      saveDB();
+      renderAll();
+      toast('Nombre de la empresa actualizado.');
+    }
+
+    function cambiarPinEmpleado(userId) {
+      const inp = document.getElementById('pin-edit-' + userId);
+      const nuevoPin = inp ? inp.value.trim() : '';
+      if (!nuevoPin || nuevoPin.length < 4) return toast('El PIN debe tener al menos 4 caracteres.');
+      const usr = DB.usuarios.find(u => u.id === userId);
+      if (!usr) return;
+      usr.pin = nuevoPin;
+      if (inp) inp.value = '';
+      audit('empleado.pin', `PIN actualizado para ${usr.nombre}`);
+      saveDB();
+      renderAuditoriaYConfig();
+      toast(`PIN actualizado para ${usr.nombre}.`);
+    }
+
     function anularVenta(ventaId) {
       const v = DB.ventas.find(x => x.id === ventaId);
       if (!v || v.estado === 'anulada') return;
       v.estado = 'anulada';
       const trn = DB.turnos_caja.find(t => t.id === v.turno_id);
-      if (trn && v.pagos.efectivo > 0) {
-        trn.efectivo_esperado = Number((trn.efectivo_esperado - v.pagos.efectivo).toFixed(2));
+      if (trn) {
+        if (v.pagos?.efectivo > 0) {
+          trn.efectivo_esperado = Number((trn.efectivo_esperado - v.pagos.efectivo).toFixed(2));
+        }
+        trn.conteo_ventas = Math.max(0, Number(trn.conteo_ventas || 0) - 1);
+        trn.monto_ventas_turno = Math.max(0, Number(((trn.monto_ventas_turno || 0) - v.total).toFixed(2)));
       }
       enqueueSync('ventas', v);
       audit('venta.anular', `Anulada ${v.ncf} (${fmt(v.total)})`);
@@ -1339,24 +1657,47 @@
       toast(`Venta ${v.ncf} anulada (sin borrar historial).`);
     }
 
+    function renderAuditoriaYConfig() {
+      const emp = DB.empresas[0] || { nombre_comercial: '', rnc: '' };
+      const inpNom = document.getElementById('cfgEmpresaNombre');
+      const inpRnc = document.getElementById('cfgEmpresaRnc');
+      if (inpNom && document.activeElement !== inpNom) inpNom.value = emp.nombre_comercial || '';
+      if (inpRnc && document.activeElement !== inpRnc) inpRnc.value = emp.rnc || '';
+
+      document.getElementById('empleadosPinBody').innerHTML = DB.usuarios.map(u => `
+        <tr>
+          <td><b>${u.nombre}</b></td>
+          <td>${u.rol}</td>
+          <td class="mono">${u.pin || '1234'}</td>
+          <td class="right">
+            <input type="password" id="pin-edit-${u.id}" placeholder="Nuevo PIN" style="width:110px; padding:4px 8px;" />
+            <button class="small secondary" onclick="cambiarPinEmpleado('${u.id}')">Guardar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
     function renderVentas() {
+      renderAuditoriaYConfig();
       const pendingIds = new Set(DB.syncQueue.filter(q => q.col === 'ventas').map(q => q.id));
       const tbody = document.getElementById('ventasBody');
       if (!DB.ventas.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="muted">Aún no se han emitido ventas</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="muted">Aún no se han emitido ventas</td></tr>`;
       } else {
         tbody.innerHTML = DB.ventas.map(v => {
           const cli = DB.clientes.find(c => c.id === v.cliente_id);
           const isPend = pendingIds.has(v.id);
           return `
             <tr>
-              <td><b>${v.ncf}</b></td>
-              <td>${v.tipo_ecf}</td>
+              <td class="mono"><b>${v.ncf}</b></td>
+              <td class="mono">${v.tipo_ecf}</td>
+              <td class="mono">${v.mesa || 'M1'}</td>
               <td>${cli ? cli.nombre : '-'}</td>
-              <td class="right"><b>${fmt(v.total)}</b></td>
+              <td class="right mono"><b>${fmt(v.total)}</b></td>
               <td><span class="pill ${isPend ? 'warn' : 'ok'}">${isPend ? 'Pendiente' : 'Sincronizado'}</span></td>
               <td><span class="pill ${v.estado === 'completada' ? 'ok' : 'danger'}">${v.estado}</span></td>
               <td class="right">
+                <button class="small secondary" onclick="abrirTicketModal(DB.ventas.find(x => x.id === '${v.id}'))">Ticket</button>
                 ${v.estado === 'completada' ? `<button class="small danger" onclick="anularVenta('${v.id}')">Anular</button>` : ''}
               </td>
             </tr>
@@ -1366,9 +1707,9 @@
 
       document.getElementById('auditBody').innerHTML = DB.auditoria.slice(0, 40).map(a => `
         <tr>
-          <td class="muted">${new Date(a.ts).toLocaleTimeString()}</td>
+          <td class="muted mono">${new Date(a.ts).toLocaleTimeString()}</td>
           <td>${a.usuario}</td>
-          <td><b>${a.accion}</b></td>
+          <td class="mono"><b>${a.accion}</b></td>
           <td>${a.detalle}</td>
         </tr>
       `).join('');
@@ -1400,6 +1741,11 @@
 
     document.getElementById('payRecibido').addEventListener('input', updateDevolver);
 
+    document.getElementById('posMesa').addEventListener('change', e => {
+      DB.ctx.mesa = e.target.value;
+      saveDB();
+    });
+
     document.getElementById('ctxSucursal').addEventListener('change', e => {
       DB.ctx.sucursal_id = e.target.value;
       saveDB();
@@ -1415,6 +1761,8 @@
       saveDB();
       renderAll();
     });
+    document.getElementById('btnIniciarSesionEmp').addEventListener('click', iniciarSesionEmpleado);
+    document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarConfigEmpresa);
     document.getElementById('btnToggleOffline').addEventListener('click', () => {
       DB.online = !DB.online;
       saveDB();
@@ -1444,7 +1792,6 @@
     document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
     document.getElementById('btnCrearProducto').addEventListener('click', crearProducto);
     document.getElementById('btnRegistrarKardex').addEventListener('click', registrarKardexManual);
-    document.getElementById('btnCrearVale').addEventListener('click', crearVale);
     document.getElementById('btnCrearCliente').addEventListener('click', crearCliente);
 
     renderDenoms();
