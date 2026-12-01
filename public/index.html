@@ -214,6 +214,40 @@
     }
     .mesas-pop.open { display: block; }
     .inline-edit-inp { width: 82px; padding: 4px 6px; font-size: 12px; }
+    .prod-summary-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .prod-summary-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .prod-summary-chip b { color: var(--accent); }
+
+    /* Bloqueo de sesión obligatorio */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 18, 0.96);
+      backdrop-filter: blur(8px);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
 
     /* Modal de ticket imprimible */
     .modal-backdrop {
@@ -251,6 +285,25 @@
   </style>
 </head>
 <body>
+  <!-- Pantalla de acceso obligatorio al iniciar o al cerrar turno -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div style="font-size:18px; font-weight:800;" id="authGateTitle">Inicio de Sesión Obligatorio</div>
+      <div class="muted" id="authGateSubtitle" style="margin-top:4px; margin-bottom:14px;">
+        Ingresa tu usuario y contraseña (PIN) para operar el sistema.
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="muted">Usuario (Empleado)</label>
+        <select id="gateUserSelect" style="width:100%; margin-top:4px;"></select>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="muted">Contraseña / PIN</label>
+        <input type="password" id="gatePinInput" placeholder="Ingresa tu contraseña o PIN" style="width:100%; margin-top:4px;" />
+      </div>
+      <button type="button" class="primary" style="width:100%;" id="btnGateLogin">Ingresar al Sistema</button>
+    </div>
+  </div>
+
   <header>
     <div class="brand-wrap">
       <button type="button" class="hamburger-btn" id="btnOpenDrawer" title="Abrir menú de navegación">☰</button>
@@ -263,6 +316,7 @@
       <span class="ctx-tag">Sucursal: <b id="hdrSucursalTxt">-</b></span>
       <span class="ctx-tag">Caja: <b id="hdrCajaTxt">-</b></span>
       <span class="ctx-tag">Empleado: <b id="hdrEmpleadoTxt">-</b></span>
+      <button type="button" class="secondary small" id="btnSwitchUserGate" title="Cambiar de usuario">Cambiar Usuario</button>
       <button type="button" class="secondary small" id="btnToggleOffline" title="Simular caída o regreso de internet">
         Red: <span id="netStatus">Online</span>
       </button>
@@ -283,29 +337,33 @@
     </div>
 
     <div class="drawer-section">Área de Empleados</div>
-    <button type="button" class="nav-item-btn active" data-tab="pos">
-      <span>1. POS y Mesas</span>
+    <button type="button" class="nav-item-btn active" data-tab="cobros">
+      <span>1. Cobros</span>
       <span class="muted mono">M1-M6</span>
     </button>
     <button type="button" class="nav-item-btn" data-tab="turno">
-      <span>2. Turno y Arqueo</span>
+      <span>2. Turno</span>
       <span class="muted mono">Caja</span>
     </button>
+    <button type="button" class="nav-item-btn" data-tab="arqueo">
+      <span>3. Arqueo</span>
+      <span class="muted mono">RD$</span>
+    </button>
     <button type="button" class="nav-item-btn" data-tab="historial">
-      <span>3. Historial de Ventas</span>
+      <span>4. Historial de Ventas</span>
       <span class="muted mono">NCF</span>
     </button>
 
     <div class="drawer-section">Control y Gestión</div>
     <button type="button" class="nav-item-btn" data-tab="supervisor">
-      <span>4. Área de Supervisor</span>
+      <span>5. Área de Supervisor</span>
       <span class="pill warn" style="padding:2px 7px; font-size:10px;">PIN</span>
     </button>
   </aside>
 
   <main>
-    <!-- SECCIÓN 1: POS Y MESAS (EMPLEADO) -->
-    <section id="tab-pos" class="tab-panel">
+    <!-- SECCIÓN 1: COBROS -->
+    <section id="tab-cobros" class="tab-panel">
       <div class="pos-layout">
         <div class="card">
           <h3>
@@ -365,14 +423,14 @@
           </div>
 
           <div style="margin-bottom:8px; margin-top:8px;">
-            <label class="muted">Cliente</label>
+            <label class="muted">Cliente guardado</label>
             <select id="posCliente" style="width:100%;"></select>
           </div>
 
           <div class="grid cols-2" id="creditoFiscalFields" style="display:none; margin-bottom:8px;">
             <div>
-              <label class="muted">Empresa del cliente</label>
-              <input id="posClienteEmpresa" placeholder="Nombre empresa cliente" style="width:100%;" />
+              <label class="muted">Nombre / Empresa del cliente</label>
+              <input id="posClienteEmpresa" placeholder="Nombre o empresa cliente" style="width:100%;" />
             </div>
             <div>
               <label class="muted">RNC del cliente</label>
@@ -436,34 +494,22 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 2: TURNO Y ARQUEO (EMPLEADO) -->
+    <!-- SECCIÓN 2: TURNO -->
     <section id="tab-turno" class="tab-panel" style="display:none;">
       <div class="grid cols-2">
         <div class="card">
-          <h3><span>Inicio de Sesión y Apertura de Turno</span></h3>
+          <h3><span>Apertura y Cierre de Turno</span></h3>
           <div id="turnoInfoBox" class="muted">Cargando...</div>
 
-          <div class="grid cols-2" style="margin-top:12px;">
-            <div>
-              <label class="muted">Empleado</label>
-              <select id="loginEmpleadoSelect" style="width:100%;"></select>
-            </div>
-            <div>
-              <label class="muted">PIN del empleado</label>
-              <input type="password" id="loginPinInput" placeholder="Ej. 1234" style="width:100%;" />
-            </div>
-          </div>
-
-          <div class="row-flex" style="margin-top:10px;">
-            <button type="button" class="secondary small" id="btnIniciarSesionEmp">Iniciar Sesión</button>
-            <span class="muted" id="empleadoAutenticadoTxt">Sin iniciar sesión</span>
-          </div>
-
-          <div class="row-flex" style="margin-top:12px;">
+          <div class="row-flex" style="margin-top:14px;">
             <label class="muted">Fondo inicial RD$:
               <input type="number" id="fondoInicialInput" value="2000" min="0" step="50" style="width:120px;" />
             </label>
             <button type="button" class="primary" id="btnAbrirTurno">Abrir Turno</button>
+          </div>
+
+          <div class="row-flex" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <button type="button" class="warn" id="btnCerrarTurnoDesdeTurno">Cerrar Turno y Pedir Siguiente Usuario</button>
           </div>
         </div>
 
@@ -472,25 +518,52 @@
           <div id="cuadreResumen"></div>
         </div>
       </div>
+    </section>
 
-      <div class="card" style="margin-top:14px;">
+    <!-- SECCIÓN 3: ARQUEO -->
+    <section id="tab-arqueo" class="tab-panel" style="display:none;">
+      <div class="card">
         <h3>
           <span>Arqueo por Billete y Moneda (RD$)</span>
           <span class="pill ok mono" id="arqueoTotalPill">Contado: RD$ 0.00</span>
         </h3>
+        <div id="arqueoRefBox" class="muted" style="margin-bottom:10px;"></div>
         <div class="denom-grid" id="denomGrid"></div>
         <div style="margin-top:12px;">
-          <label class="muted">Observaciones de cierre</label>
-          <input id="cierreObs" placeholder="Ej. Cierre normal de turno..." style="width:100%; margin-top:4px;" />
+          <label class="muted">Observaciones de arqueo / cierre</label>
+          <input id="cierreObs" placeholder="Ej. Arqueo conforme al cierre de turno..." style="width:100%; margin-top:4px;" />
         </div>
         <div class="row-flex" style="margin-top:12px;">
-          <button type="button" class="warn" id="btnCerrarTurno">Cerrar Turno y Guardar Conteo</button>
+          <button type="button" class="primary small" id="btnGuardarArqueo">Guardar Arqueo</button>
+          <button type="button" class="warn small" id="btnCerrarTurnoDesdeArqueo">Cerrar Turno con Este Arqueo</button>
         </div>
       </div>
     </section>
 
-    <!-- SECCIÓN 3: HISTORIAL DE VENTAS (EMPLEADO) -->
+    <!-- SECCIÓN 4: HISTORIAL DE VENTAS -->
     <section id="tab-historial" class="tab-panel" style="display:none;">
+      <div class="card" style="margin-bottom:14px;">
+        <h3>
+          <span>Total Vendido por Producto</span>
+          <span class="pill ok mono" id="histMontoTotalPill">Monto Total: RD$ 0.00</span>
+        </h3>
+        <div class="prod-summary-chips" id="histProductoResumen"></div>
+        <div class="grid cols-3">
+          <div class="kpi-box">
+            <div class="muted">Unidades Totales Vendidas</div>
+            <div class="kpi-val mono" id="histUnidadesTotal">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="muted">Transacciones</div>
+            <div class="kpi-val mono" id="histCantVentas">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="muted">Monto Total Vendido</div>
+            <div class="kpi-val mono" id="histMontoTotalBox">RD$ 0.00</div>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <h3>
           <span>Historial de Ventas</span>
@@ -514,7 +587,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 4: ÁREA DE SUPERVISOR -->
+    <!-- SECCIÓN 5: ÁREA DE SUPERVISOR -->
     <section id="tab-supervisor" class="tab-panel" style="display:none;">
       <div class="card" id="supervisorLockCard">
         <h3>
@@ -622,7 +695,7 @@
               <option value="contador">contador</option>
               <option value="owner">owner</option>
             </select>
-            <input id="newEmpPin" placeholder="PIN (ej. 1234)" class="mono" style="width:120px;" />
+            <input id="newEmpPin" placeholder="Contraseña / PIN" class="mono" style="width:140px;" />
             <button type="button" class="primary small" id="btnAddEmpleado">Agregar Empleado</button>
           </div>
           <table>
@@ -630,7 +703,7 @@
               <tr>
                 <th>Empleado</th>
                 <th>Rol</th>
-                <th>PIN</th>
+                <th>Contraseña / PIN</th>
                 <th class="right">Acción</th>
               </tr>
             </thead>
@@ -713,7 +786,7 @@
 
         <div class="grid cols-2">
           <div class="card">
-            <h3><span>Clientes para Crédito Fiscal</span></h3>
+            <h3><span>Clientes Guardados (RNC / Crédito Fiscal)</span></h3>
             <input id="cliNombre" placeholder="Nombre cliente" style="width:100%; margin-bottom:6px;" />
             <input id="cliEmpresa" placeholder="Empresa del cliente" style="width:100%; margin-bottom:6px;" />
             <input id="cliRnc" placeholder="RNC / Cédula" class="mono" style="width:100%; margin-bottom:8px;" />
@@ -765,14 +838,16 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v2';
+    const STORAGE_KEY = 'breakpos.fase1.v3';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
     const MESAS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
 
     let selectedPayMethodId = 'pm-efectivo';
-    let authenticatedEmployeeId = null;
+    let sessionAuthenticated = false;
+    let gateReasonTitle = 'Inicio de Sesión Obligatorio';
+    let gateReasonSubtitle = 'Ingresa tu usuario y contraseña (PIN) para operar el sistema.';
     let supervisorUnlocked = false;
 
     const seedData = () => ({
@@ -839,7 +914,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v2', detalle: 'Entorno inicializado' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v3', detalle: 'Entorno inicializado' }
       ],
       ctx: { sucursal_id: 'suc-1', caja_id: 'caja-1', usuario_id: 'usr-2', mesa: 'M1' },
       cart: []
@@ -858,6 +933,9 @@
               { id: 'pm-tarjeta', nombre: 'Tarjeta', es_efectivo: false },
               { id: 'pm-transferencia', nombre: 'Transferencia', es_efectivo: false }
             ];
+          }
+          if (!Array.isArray(parsed.clientes) || !parsed.clientes.length) {
+            parsed.clientes = [{ id: 'cli-1', nombre: 'Consumidor Final', empresa_cliente: '', rnc_cedula: '' }];
           }
           return parsed;
         }
@@ -958,12 +1036,53 @@
       toast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
     }
 
+    function renderAuthGate(title = gateReasonTitle, subtitle = gateReasonSubtitle) {
+      gateReasonTitle = title;
+      gateReasonSubtitle = subtitle;
+      const gate = document.getElementById('authGate');
+      const sel = document.getElementById('gateUserSelect');
+      const prev = sel.value;
+      sel.innerHTML = DB.usuarios.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
+      if (prev && DB.usuarios.some(u => u.id === prev)) sel.value = prev;
+      else if (DB.usuarios.some(u => u.id === DB.ctx.usuario_id)) sel.value = DB.ctx.usuario_id;
+
+      document.getElementById('authGateTitle').textContent = title;
+      document.getElementById('authGateSubtitle').textContent = subtitle;
+      gate.style.display = sessionAuthenticated ? 'none' : 'flex';
+    }
+
+    function submitGateLogin() {
+      const uid = document.getElementById('gateUserSelect').value;
+      const pin = document.getElementById('gatePinInput').value.trim();
+      const usr = DB.usuarios.find(u => u.id === uid);
+      if (!usr) return toast('Usuario no encontrado.');
+      if ((usr.pin || '1234') !== pin) return toast('Usuario o contraseña incorrectos.');
+
+      DB.ctx.usuario_id = usr.id;
+      sessionAuthenticated = true;
+      document.getElementById('gatePinInput').value = '';
+      audit('sesion.login', `Ingreso de ${usr.nombre}`);
+      saveDB();
+      renderAuthGate();
+      renderAll();
+      toast(`Bienvenido/a, ${usr.nombre}.`);
+    }
+
+    function lockForNextUser(title, subtitle) {
+      sessionAuthenticated = false;
+      supervisorUnlocked = false;
+      setDrawer(false);
+      renderAuthGate(title, subtitle);
+    }
+
     function setDrawer(open) {
+      if (!sessionAuthenticated) return;
       document.getElementById('navDrawer').classList.toggle('open', open);
       document.getElementById('drawerBackdrop').classList.toggle('open', open);
     }
 
     function switchTab(tabName) {
+      if (!sessionAuthenticated) return;
       document.querySelectorAll('.nav-item-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
@@ -1084,8 +1203,41 @@
       const cliId = document.getElementById('posCliente').value;
       const cli = DB.clientes.find(c => c.id === cliId);
       if (!cli) return;
-      document.getElementById('posClienteEmpresa').value = cli.empresa_cliente || '';
+      document.getElementById('posClienteEmpresa').value = cli.empresa_cliente || (cli.id !== 'cli-1' ? cli.nombre : '');
       document.getElementById('posClienteRnc').value = cli.rnc_cedula || '';
+    }
+
+    function guardarClienteConRncSiAplica(cliIdSeleccionado, empresaTexto, rncTexto) {
+      const rncLimpio = (rncTexto || '').trim();
+      const empresaLimpia = (empresaTexto || '').trim();
+      if (!rncLimpio) return cliIdSeleccionado;
+
+      let existente = DB.clientes.find(c => c.rnc_cedula && c.rnc_cedula.trim() === rncLimpio);
+      if (!existente && cliIdSeleccionado && cliIdSeleccionado !== 'cli-1') {
+        existente = DB.clientes.find(c => c.id === cliIdSeleccionado);
+      }
+
+      if (existente) {
+        if (empresaLimpia) {
+          existente.empresa_cliente = empresaLimpia;
+          if (!existente.nombre || existente.nombre === 'Consumidor Final') existente.nombre = empresaLimpia;
+        }
+        existente.rnc_cedula = rncLimpio;
+        enqueueSync('clientes', existente);
+        return existente.id;
+      }
+
+      const nombreCliente = empresaLimpia || `Cliente RNC ${rncLimpio}`;
+      const nuevoCli = {
+        id: 'cli-' + Date.now(),
+        nombre: nombreCliente,
+        empresa_cliente: empresaLimpia,
+        rnc_cedula: rncLimpio
+      };
+      DB.clientes.unshift(nuevoCli);
+      enqueueSync('clientes', nuevoCli);
+      audit('cliente.guardar_rnc', `${nombreCliente} · RNC ${rncLimpio}`);
+      return nuevoCli.id;
     }
 
     function abrirTicketModal(venta) {
@@ -1147,7 +1299,7 @@
 
       const cliSel = document.getElementById('posCliente');
       const prevCli = cliSel.value;
-      cliSel.innerHTML = DB.clientes.map(c => `<option value="${c.id}">${c.nombre}${c.empresa_cliente ? ' · ' + c.empresa_cliente : ''}</option>`).join('');
+      cliSel.innerHTML = DB.clientes.map(c => `<option value="${c.id}">${c.nombre}${c.rnc_cedula ? ' · RNC ' + c.rnc_cedula : ''}</option>`).join('');
       if (prevCli && DB.clientes.some(c => c.id === prevCli)) cliSel.value = prevCli;
       else if (!cliSel.value && DB.clientes[0]) cliSel.value = DB.clientes[0].id;
 
@@ -1257,7 +1409,7 @@
 
     function cobrarVenta() {
       const trn = getTurnoAbierto();
-      if (!trn) return toast('Inicia sesión y abre un turno en "2. Turno y Arqueo" antes de cobrar.');
+      if (!trn) return toast('Abre un turno en "2. Turno" antes de cobrar.');
       if (!DB.cart.length) return toast('El ticket está vacío.');
 
       const tipoEcf = document.getElementById('posTipoEcf').value;
@@ -1272,7 +1424,10 @@
       const { recibido, devolver, metodo } = updateDevolver();
       if (recibido < t.total) return toast(`Falta por cubrir: ${fmt(t.total - recibido)}`);
 
-      const cliId = document.getElementById('posCliente').value;
+      let cliId = document.getElementById('posCliente').value;
+      if (tipoEcf === 'E31' && cliRnc) {
+        cliId = guardarClienteConRncSiAplica(cliId, cliEmpresa, cliRnc);
+      }
       const cliObj = DB.clientes.find(c => c.id === cliId);
       const mesa = document.getElementById('posMesa').value || 'M1';
       const ncf = nextNcf(tipoEcf);
@@ -1305,7 +1460,7 @@
         cajero_id: DB.ctx.usuario_id,
         vendedor_id: DB.ctx.usuario_id,
         cliente_id: cliId,
-        cliente_nombre: cliObj ? cliObj.nombre : 'Consumidor Final',
+        cliente_nombre: cliObj ? cliObj.nombre : (cliEmpresa || 'Consumidor Final'),
         cliente_empresa: cliEmpresa,
         cliente_rnc: cliRnc,
         mesa,
@@ -1360,6 +1515,7 @@
 
       saveDB();
       renderAll();
+      document.getElementById('posCliente').value = cliId;
       abrirTicketModal(venta);
       toast(`Venta cobrada (${mesa}) · ${ncf}`);
     }
@@ -1495,18 +1651,11 @@
     }
 
     function renderTurno() {
-      const loginSel = document.getElementById('loginEmpleadoSelect');
-      loginSel.innerHTML = DB.usuarios.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
-      if (DB.usuarios.some(u => u.id === DB.ctx.usuario_id)) loginSel.value = DB.ctx.usuario_id;
-
-      const empAuth = DB.usuarios.find(u => u.id === authenticatedEmployeeId);
-      document.getElementById('empleadoAutenticadoTxt').textContent = empAuth
-        ? `Sesión iniciada: ${empAuth.nombre}`
-        : 'Inicia sesión con tu PIN para abrir turno';
-
       const trn = getTurnoAbierto();
       const info = document.getElementById('turnoInfoBox');
       const cuadre = document.getElementById('cuadreResumen');
+      const arqRef = document.getElementById('arqueoRefBox');
+
       if (trn) {
         const empTurno = DB.usuarios.find(u => u.id === trn.usuario_id);
         const conteo = Number(trn.conteo_ventas || 0);
@@ -1519,43 +1668,29 @@
         cuadre.innerHTML = `
           <div style="font-size:15px;">Ventas del turno actual: <b class="mono">${conteo}</b></div>
           <div style="font-size:15px; margin-top:4px;">Monto acumulado en turno: <b class="mono">${fmt(montoTurno)}</b></div>
-          <div class="muted" style="margin-top:8px;">Al cerrar turno se guarda este conteo y el próximo turno inicia en 0.</div>
+          <div class="muted" style="margin-top:8px;">Al cerrar turno se guarda este conteo y se solicita el usuario y contraseña del siguiente empleado.</div>
         `;
+        if (arqRef) {
+          arqRef.innerHTML = `Turno activo: <b class="mono">${trn.id}</b> · Efectivo esperado en caja: <b class="mono">${fmt(trn.efectivo_esperado)}</b>`;
+        }
       } else {
         info.innerHTML = `<span class="pill danger">CERRADO</span> · No hay turno activo en esta caja.`;
-        cuadre.innerHTML = `<div class="muted">Inicia sesión con tu PIN y abre un turno para iniciar el conteo.</div>`;
+        cuadre.innerHTML = `<div class="muted">Abre un turno para iniciar el conteo de ventas.</div>`;
+        if (arqRef) {
+          arqRef.innerHTML = `<span class="muted">No hay turno abierto en esta caja.</span>`;
+        }
       }
-    }
-
-    function iniciarSesionEmpleado() {
-      const empId = document.getElementById('loginEmpleadoSelect').value;
-      const pin = document.getElementById('loginPinInput').value.trim();
-      const usr = DB.usuarios.find(u => u.id === empId);
-      if (!usr) return toast('Empleado no encontrado.');
-      if ((usr.pin || '1234') !== pin) return toast('PIN incorrecto.');
-
-      authenticatedEmployeeId = usr.id;
-      DB.ctx.usuario_id = usr.id;
-      document.getElementById('loginPinInput').value = '';
-      audit('empleado.login', `Sesión iniciada por ${usr.nombre}`);
-      saveDB();
-      renderAll();
-      toast(`Sesión iniciada como ${usr.nombre}.`);
     }
 
     function abrirTurno() {
       if (getTurnoAbierto()) return toast('Ya existe un turno abierto en esta caja.');
-      const empId = document.getElementById('loginEmpleadoSelect').value || DB.ctx.usuario_id;
-      if (authenticatedEmployeeId !== empId) {
-        return toast('Primero inicia sesión con el PIN del empleado para abrir el turno.');
-      }
       const fondo = Math.max(0, Number(document.getElementById('fondoInicialInput').value) || 0);
       const trn = {
         id: 'trn-' + Date.now(),
         empresa_id: 'emp-1',
         sucursal_id: DB.ctx.sucursal_id,
         caja_id: DB.ctx.caja_id,
-        usuario_id: empId,
+        usuario_id: DB.ctx.usuario_id,
         estado: 'abierto',
         fondo_inicial: fondo,
         efectivo_esperado: fondo,
@@ -1569,10 +1704,28 @@
       };
       DB.turnos_caja.unshift(trn);
       enqueueSync('turnos_caja', trn);
-      audit('turno.abrir', `Turno ${trn.id} por ${DB.usuarios.find(u => u.id === empId)?.nombre || empId} · Fondo ${fmt(fondo)}`);
+      audit('turno.abrir', `Turno ${trn.id} · Fondo ${fmt(fondo)}`);
       saveDB();
       renderAll();
       toast('Turno abierto con conteo en 0.');
+    }
+
+    function guardarArqueoActual() {
+      const trn = getTurnoAbierto();
+      if (!trn) return toast('No hay turno abierto para registrar arqueo.');
+      const arqueo = {};
+      document.querySelectorAll('.denom-input').forEach(inp => {
+        arqueo[inp.dataset.denom] = Math.max(0, Number(inp.value) || 0);
+      });
+      const contado = calcArqueo();
+      const dif = Number((contado - trn.efectivo_esperado).toFixed(2));
+      trn.efectivo_contado = contado;
+      trn.diferencia = dif;
+      trn.arqueo_json = arqueo;
+      trn.observaciones = document.getElementById('cierreObs').value.trim();
+      audit('arqueo.guardar', `Contado ${fmt(contado)} · Dif ${fmt(dif)}`);
+      saveDB();
+      toast('Arqueo guardado.');
     }
 
     function cerrarTurno() {
@@ -1604,18 +1757,60 @@
       saveDB();
       renderAll();
       toast(`Turno cerrado. Se guardaron ${conteoFinal} ventas.`);
+      lockForNextUser(
+        'Turno Cerrado · Acceso Siguiente Empleado',
+        'El empleado que recibe el turno debe ingresar su usuario y contraseña (PIN).'
+      );
     }
 
     function renderHistorialVentas() {
       const q = (document.getElementById('histSearch')?.value || '').trim().toLowerCase();
       const tbody = document.getElementById('historialVentasBody');
+      const chipsWrap = document.getElementById('histProductoResumen');
+
       const list = DB.ventas.filter(v => {
         if (!q) return true;
         const nom = (v.cliente_nombre || '').toLowerCase();
         const empCli = (v.cliente_empresa || '').toLowerCase();
         const rnc = (v.cliente_rnc || '').toLowerCase();
-        return (v.ncf || '').toLowerCase().includes(q) || nom.includes(q) || empCli.includes(q) || rnc.includes(q);
+        const prodMatch = (v.detalles || []).some(d => (d.descripcion || '').toLowerCase().includes(q));
+        return (v.ncf || '').toLowerCase().includes(q) || nom.includes(q) || empCli.includes(q) || rnc.includes(q) || prodMatch;
       });
+
+      const porProducto = new Map();
+      let unidadesTotales = 0;
+      let montoTotal = 0;
+
+      for (const v of list) {
+        const signo = v.tipo_ecf === 'E34' ? -1 : 1;
+        if (v.estado === 'completada') {
+          montoTotal = Number((montoTotal + signo * Number(v.total || 0)).toFixed(2));
+        }
+        for (const d of (v.detalles || [])) {
+          const cant = signo * Number(d.cantidad || 0);
+          const imp = signo * Number(d.total_linea || 0);
+          unidadesTotales += cant;
+          const prev = porProducto.get(d.descripcion) || { nombre: d.descripcion, cantidad: 0, monto: 0 };
+          prev.cantidad += cant;
+          prev.monto = Number((prev.monto + imp).toFixed(2));
+          porProducto.set(d.descripcion, prev);
+        }
+      }
+
+      document.getElementById('histUnidadesTotal').textContent = String(unidadesTotales);
+      document.getElementById('histCantVentas').textContent = String(list.length);
+      document.getElementById('histMontoTotalBox').textContent = fmt(montoTotal);
+      document.getElementById('histMontoTotalPill').textContent = `Monto Total: ${fmt(montoTotal)}`;
+
+      const prodArr = Array.from(porProducto.values());
+      chipsWrap.innerHTML = prodArr.length
+        ? prodArr.map(p => `
+          <div class="prod-summary-chip">
+            <span><b>${p.cantidad}</b> ${p.nombre}</span>
+            <span class="mono muted">${fmt(p.monto)}</span>
+          </div>
+        `).join('')
+        : `<span class="muted">Sin productos vendidos en las ventas mostradas.</span>`;
 
       if (!list.length) {
         tbody.innerHTML = `<tr><td colspan="8" class="muted">No hay ventas en el historial</td></tr>`;
@@ -1733,8 +1928,8 @@
           <td>${u.rol}</td>
           <td class="mono">${u.pin || '1234'}</td>
           <td class="right">
-            <input type="password" id="pin-edit-${u.id}" placeholder="Nuevo PIN" style="width:95px; padding:4px 8px;" />
-            <button type="button" class="small secondary" onclick="cambiarPinEmpleado('${u.id}')">PIN</button>
+            <input type="password" id="pin-edit-${u.id}" placeholder="Nueva clave" style="width:95px; padding:4px 8px;" />
+            <button type="button" class="small secondary" onclick="cambiarPinEmpleado('${u.id}')">Clave</button>
             ${DB.usuarios.length > 1 ? `<button type="button" class="small danger" onclick="retirarEmpleado('${u.id}')">Retirar</button>` : ''}
           </td>
         </tr>
@@ -1962,15 +2157,15 @@
       if (!supervisorUnlocked) return;
       const inp = document.getElementById('pin-edit-' + userId);
       const nuevoPin = inp ? inp.value.trim() : '';
-      if (!nuevoPin || nuevoPin.length < 4) return toast('El PIN debe tener al menos 4 caracteres.');
+      if (!nuevoPin || nuevoPin.length < 4) return toast('La clave debe tener al menos 4 caracteres.');
       const usr = DB.usuarios.find(u => u.id === userId);
       if (!usr) return;
       usr.pin = nuevoPin;
       if (inp) inp.value = '';
-      audit('empleado.pin', `PIN actualizado para ${usr.nombre}`);
+      audit('empleado.pin', `Clave actualizada para ${usr.nombre}`);
       saveDB();
       renderSupervisorArea();
-      toast(`PIN actualizado para ${usr.nombre}.`);
+      toast(`Clave actualizada para ${usr.nombre}.`);
     }
 
     function crearCliente() {
@@ -1978,17 +2173,21 @@
       const nombre = document.getElementById('cliNombre').value.trim();
       const empresaCliente = document.getElementById('cliEmpresa').value.trim();
       const rnc = document.getElementById('cliRnc').value.trim();
-      if (!nombre) return toast('Ingresa el nombre del cliente.');
-      const cli = { id: 'cli-' + Date.now(), nombre, empresa_cliente: empresaCliente, rnc_cedula: rnc };
-      DB.clientes.unshift(cli);
-      enqueueSync('clientes', cli);
-      audit('cliente.crear', `${nombre}${rnc ? ' · RNC ' + rnc : ''}`);
+      if (!nombre && !empresaCliente && !rnc) return toast('Completa los datos del cliente.');
+      const cliId = guardarClienteConRncSiAplica('cli-1', empresaCliente || nombre, rnc);
+      if (!rnc) {
+        const cli = { id: 'cli-' + Date.now(), nombre: nombre || empresaCliente, empresa_cliente: empresaCliente, rnc_cedula: '' };
+        DB.clientes.unshift(cli);
+        enqueueSync('clientes', cli);
+      }
+      audit('cliente.crear', `${nombre || empresaCliente}${rnc ? ' · RNC ' + rnc : ''}`);
       document.getElementById('cliNombre').value = '';
       document.getElementById('cliEmpresa').value = '';
       document.getElementById('cliRnc').value = '';
       saveDB();
       renderAll();
-      toast('Cliente agregado.');
+      if (cliId) document.getElementById('posCliente').value = cliId;
+      toast('Cliente guardado.');
     }
 
     function renderAll() {
@@ -2000,6 +2199,17 @@
       renderHistorialVentas();
       renderSupervisorArea();
     }
+
+    document.getElementById('btnGateLogin').addEventListener('click', submitGateLogin);
+    document.getElementById('gatePinInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') submitGateLogin();
+    });
+    document.getElementById('btnSwitchUserGate').addEventListener('click', () => {
+      lockForNextUser(
+        'Cambio de Usuario',
+        'Selecciona el usuario e ingresa su contraseña (PIN) para continuar.'
+      );
+    });
 
     document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
     document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
@@ -2046,7 +2256,6 @@
 
     document.getElementById('btnAddPayMethod').addEventListener('click', addPayMethod);
     document.getElementById('btnAddEmpleado').addEventListener('click', addEmpleado);
-    document.getElementById('btnIniciarSesionEmp').addEventListener('click', iniciarSesionEmpleado);
     document.getElementById('btnUnlockSupervisor').addEventListener('click', unlockSupervisor);
     document.getElementById('btnLockSupervisor').addEventListener('click', lockSupervisor);
     document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarConfigEmpresa);
@@ -2069,7 +2278,9 @@
     document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
     document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesaPendiente);
     document.getElementById('btnAbrirTurno').addEventListener('click', abrirTurno);
-    document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
+    document.getElementById('btnGuardarArqueo').addEventListener('click', guardarArqueoActual);
+    document.getElementById('btnCerrarTurnoDesdeTurno').addEventListener('click', cerrarTurno);
+    document.getElementById('btnCerrarTurnoDesdeArqueo').addEventListener('click', cerrarTurno);
     document.getElementById('btnCrearProducto').addEventListener('click', crearProducto);
     document.getElementById('btnRegistrarKardex').addEventListener('click', registrarKardexManual);
     document.getElementById('btnCrearCliente').addEventListener('click', crearCliente);
@@ -2077,6 +2288,7 @@
     renderDenoms();
     renderAll();
     updateEcfVisibility();
+    renderAuthGate();
   </script>
 </body>
 </html>
