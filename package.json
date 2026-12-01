@@ -1,0 +1,8 @@
+{
+  "name": "breakin-pos",
+  "private": true,
+  "version": "1.0.0",
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}
