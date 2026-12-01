@@ -226,8 +226,24 @@
       align-items: center;
     }
     .prod-summary-chip b { color: var(--accent); }
+    .error-list-box {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .error-item {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .error-item:last-child { border-bottom: none; }
 
-    /* Bloqueo de sesión obligatorio */
+    /* Bloqueo de sesión y apertura de turno */
     .auth-gate {
       position: fixed;
       inset: 0;
@@ -241,12 +257,27 @@
     }
     .auth-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
       box-shadow: var(--shadow);
+    }
+    .gate-welcome {
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .fixed-dev-small {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+      user-select: none;
     }
 
     /* Modal de ticket imprimible */
@@ -285,22 +316,30 @@
   </style>
 </head>
 <body>
-  <!-- Pantalla de acceso obligatorio al iniciar o al cerrar turno -->
+  <!-- Pantalla de inicio de sesión y apertura de turno -->
   <div class="auth-gate" id="authGate">
     <div class="auth-card">
-      <div style="font-size:18px; font-weight:800;" id="authGateTitle">Inicio de Sesión Obligatorio</div>
-      <div class="muted" id="authGateSubtitle" style="margin-top:4px; margin-bottom:14px;">
-        Ingresa tu usuario y contraseña (PIN) para operar el sistema.
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+        <div style="font-size:18px; font-weight:800;" id="authGateTitle">Inicio de Sesión</div>
+        <span class="fixed-dev-small" id="fixedDevLabel">Breaking Technology Company</span>
+      </div>
+      <div class="gate-welcome" id="gateWelcomeBanner">¡Bienvenido! Listo para iniciar operación.</div>
+      <div class="muted" id="authGateSubtitle" style="margin-bottom:12px;">
+        Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.
       </div>
       <div style="margin-bottom:10px;">
         <label class="muted">Usuario (Empleado)</label>
         <select id="gateUserSelect" style="width:100%; margin-top:4px;"></select>
       </div>
-      <div style="margin-bottom:14px;">
+      <div style="margin-bottom:10px;">
         <label class="muted">Contraseña / PIN</label>
         <input type="password" id="gatePinInput" placeholder="Ingresa tu contraseña o PIN" style="width:100%; margin-top:4px;" />
       </div>
-      <button type="button" class="primary" style="width:100%;" id="btnGateLogin">Ingresar al Sistema</button>
+      <div style="margin-bottom:14px;">
+        <label class="muted">Monto recibido en caja RD$</label>
+        <input type="number" id="gateMontoCajaInput" value="0" min="0" step="50" class="mono" style="width:100%; margin-top:4px;" />
+      </div>
+      <button type="button" class="primary" style="width:100%;" id="btnGateOpenShift">Abrir Turno</button>
     </div>
   </div>
 
@@ -341,22 +380,18 @@
       <span>1. Cobros</span>
       <span class="muted mono">M1-M6</span>
     </button>
-    <button type="button" class="nav-item-btn" data-tab="turno">
-      <span>2. Turno</span>
-      <span class="muted mono">Caja</span>
-    </button>
-    <button type="button" class="nav-item-btn" data-tab="arqueo">
-      <span>3. Arqueo</span>
+    <button type="button" class="nav-item-btn" data-tab="cierre_turno">
+      <span>2. Cierre de Turno</span>
       <span class="muted mono">RD$</span>
     </button>
     <button type="button" class="nav-item-btn" data-tab="historial">
-      <span>4. Historial de Ventas</span>
+      <span>3. Historial de Ventas</span>
       <span class="muted mono">NCF</span>
     </button>
 
     <div class="drawer-section">Control y Gestión</div>
     <button type="button" class="nav-item-btn" data-tab="supervisor">
-      <span>5. Área de Supervisor</span>
+      <span>4. Área de Supervisor</span>
       <span class="pill warn" style="padding:2px 7px; font-size:10px;">PIN</span>
     </button>
   </aside>
@@ -494,53 +529,41 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 2: TURNO -->
-    <section id="tab-turno" class="tab-panel" style="display:none;">
-      <div class="grid cols-2">
+    <!-- SECCIÓN 2: CIERRE DE TURNO -->
+    <section id="tab-cierre_turno" class="tab-panel" style="display:none;">
+      <div class="grid cols-2" style="margin-bottom:14px;">
         <div class="card">
-          <h3><span>Apertura y Cierre de Turno</span></h3>
-          <div id="turnoInfoBox" class="muted">Cargando...</div>
-
-          <div class="row-flex" style="margin-top:14px;">
-            <label class="muted">Fondo inicial RD$:
-              <input type="number" id="fondoInicialInput" value="2000" min="0" step="50" style="width:120px;" />
-            </label>
-            <button type="button" class="primary" id="btnAbrirTurno">Abrir Turno</button>
-          </div>
-
-          <div class="row-flex" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-            <button type="button" class="warn" id="btnCerrarTurnoDesdeTurno">Cerrar Turno y Pedir Siguiente Usuario</button>
-          </div>
+          <h3><span>Resumen de Tu Turno</span></h3>
+          <div id="cierreTurnoResumenBox" class="muted">Cargando...</div>
         </div>
 
         <div class="card">
-          <h3><span>Conteo de Ventas del Turno</span></h3>
-          <div id="cuadreResumen"></div>
+          <h3>
+            <span>Errores Detectados en el Turno</span>
+            <span class="pill danger mono" id="turnoErrorCountPill">Errores: 0</span>
+          </h3>
+          <div class="muted">Aquí puedes revisar si cometiste algún error durante el turno y cuál fue.</div>
+          <div class="error-list-box" id="turnoErroresList"></div>
         </div>
       </div>
-    </section>
 
-    <!-- SECCIÓN 3: ARQUEO -->
-    <section id="tab-arqueo" class="tab-panel" style="display:none;">
       <div class="card">
         <h3>
-          <span>Arqueo por Billete y Moneda (RD$)</span>
+          <span>Cierre de Turno · Conteo por Billete y Moneda (RD$)</span>
           <span class="pill ok mono" id="arqueoTotalPill">Contado: RD$ 0.00</span>
         </h3>
-        <div id="arqueoRefBox" class="muted" style="margin-bottom:10px;"></div>
         <div class="denom-grid" id="denomGrid"></div>
         <div style="margin-top:12px;">
-          <label class="muted">Observaciones de arqueo / cierre</label>
-          <input id="cierreObs" placeholder="Ej. Arqueo conforme al cierre de turno..." style="width:100%; margin-top:4px;" />
+          <label class="muted">Observaciones de cierre de turno</label>
+          <input id="cierreObs" placeholder="Ej. Cierre conforme..." style="width:100%; margin-top:4px;" />
         </div>
         <div class="row-flex" style="margin-top:12px;">
-          <button type="button" class="primary small" id="btnGuardarArqueo">Guardar Arqueo</button>
-          <button type="button" class="warn small" id="btnCerrarTurnoDesdeArqueo">Cerrar Turno con Este Arqueo</button>
+          <button type="button" class="warn" id="btnCerrarTurno">Cerrar Turno</button>
         </div>
       </div>
     </section>
 
-    <!-- SECCIÓN 4: HISTORIAL DE VENTAS -->
+    <!-- SECCIÓN 3: HISTORIAL DE VENTAS -->
     <section id="tab-historial" class="tab-panel" style="display:none;">
       <div class="card" style="margin-bottom:14px;">
         <h3>
@@ -575,6 +598,7 @@
               <th>Hora</th>
               <th>NCF</th>
               <th>Mesa</th>
+              <th>Empleado</th>
               <th>Cliente / Empresa</th>
               <th>RNC</th>
               <th class="right">Total</th>
@@ -587,7 +611,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 5: ÁREA DE SUPERVISOR -->
+    <!-- SECCIÓN 4: ÁREA DE SUPERVISOR -->
     <section id="tab-supervisor" class="tab-panel" style="display:none;">
       <div class="card" id="supervisorLockCard">
         <h3>
@@ -595,7 +619,7 @@
           <span class="pill warn">Supervisor</span>
         </h3>
         <p class="muted" style="margin-top:0;">
-          Ingresa la clave de supervisor para administrar sucursal, caja, empleados, productos, métodos de pago, contabilidad y empresa.
+          Ingresa la clave de supervisor para administrar sucursal, caja, empleados, productos, métodos de pago, bienvenida y ventas por empleado.
         </p>
         <div class="row-flex">
           <select id="supUserSelect"></select>
@@ -605,11 +629,30 @@
       </div>
 
       <div id="supervisorWorkspace" style="display:none;">
+        <!-- Ventas por Empleado en Turno y General -->
         <div class="card" style="margin-bottom:14px;">
           <h3>
-            <span>Operación en Caja y Métodos de Pago</span>
+            <span>Ventas por Empleado</span>
             <button type="button" class="secondary small" id="btnLockSupervisor">Bloquear Área</button>
           </h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Rol</th>
+                <th class="right">Ventas en Turno</th>
+                <th class="right">Monto en Turno</th>
+                <th class="right">Ventas Históricas</th>
+                <th class="right">Monto Histórico</th>
+              </tr>
+            </thead>
+            <tbody id="supVentasPorEmpleadoBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Operación en Caja y Métodos de Pago -->
+        <div class="card" style="margin-bottom:14px;">
+          <h3><span>Operación en Caja y Métodos de Pago</span></h3>
 
           <div class="grid cols-2" style="margin-bottom:12px;">
             <div>
@@ -644,6 +687,7 @@
           </div>
         </div>
 
+        <!-- Contabilidad y Cierre de Turnos -->
         <div class="card" style="margin-bottom:14px;">
           <h3><span>Contabilidad y Cierre de Turnos</span></h3>
           <div class="grid cols-3" style="margin-bottom:12px;">
@@ -686,6 +730,7 @@
           </div>
         </div>
 
+        <!-- Empleados del Sistema -->
         <div class="card" style="margin-bottom:14px;">
           <h3><span>Empleados del Sistema</span></h3>
           <div class="row-flex" style="margin-bottom:10px;">
@@ -711,6 +756,7 @@
           </table>
         </div>
 
+        <!-- Agregar Producto y Kardex -->
         <div class="grid cols-2" style="margin-bottom:14px;">
           <div class="card">
             <h3><span>Agregar Producto</span></h3>
@@ -767,8 +813,9 @@
           </table>
         </div>
 
+        <!-- Empresa Cliente y Mensaje de Bienvenida -->
         <div class="card" style="margin-bottom:14px;">
-          <h3><span>Empresa Cliente</span></h3>
+          <h3><span>Empresa Cliente y Mensaje de Bienvenida</span></h3>
           <div class="grid cols-2">
             <div>
               <label class="muted">Nombre de la empresa que usará el sistema</label>
@@ -779,8 +826,12 @@
               <input id="cfgEmpresaRnc" placeholder="RNC" class="mono" style="width:100%; margin-top:4px;" />
             </div>
           </div>
+          <div style="margin-top:10px;">
+            <label class="muted">Mensaje de bienvenida en inicio de sesión</label>
+            <input id="cfgWelcomeMsg" placeholder="Ej. ¡Bienvenido al turno! Revisa tu caja antes de cobrar." style="width:100%; margin-top:4px;" />
+          </div>
           <div class="row-flex" style="margin-top:10px;">
-            <button type="button" class="primary small" id="btnGuardarEmpresa">Guardar Empresa</button>
+            <button type="button" class="primary small" id="btnGuardarEmpresa">Guardar Configuración</button>
           </div>
         </div>
 
@@ -838,7 +889,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v3';
+    const STORAGE_KEY = 'breakpos.fase1.v4';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -846,13 +897,14 @@
 
     let selectedPayMethodId = 'pm-efectivo';
     let sessionAuthenticated = false;
-    let gateReasonTitle = 'Inicio de Sesión Obligatorio';
-    let gateReasonSubtitle = 'Ingresa tu usuario y contraseña (PIN) para operar el sistema.';
+    let gateReasonTitle = 'Inicio de Sesión y Apertura de Turno';
+    let gateReasonSubtitle = 'Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.';
     let supervisorUnlocked = false;
 
     const seedData = () => ({
       online: true,
       syncQueue: [],
+      welcome_message: '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.',
       empresas: [{ id: 'emp-1', razon_social: 'Empresa Cliente SRL', nombre_comercial: 'Empresa Cliente', rnc: '131998877', moneda_base: 'DOP', itbis_porcentaje: 18 }],
       sucursales: [
         { id: 'suc-1', empresa_id: 'emp-1', codigo: 'S01', nombre: 'Sucursal Principal' },
@@ -893,15 +945,7 @@
         { almacen_id: 'alm-1', producto_id: 'p-5', cantidad: 4 }
       ],
       kardex_movimientos: [],
-      turnos_caja: [
-        {
-          id: 'trn-1', empresa_id: 'emp-1', sucursal_id: 'suc-1', caja_id: 'caja-1',
-          usuario_id: 'usr-2', estado: 'abierto', fondo_inicial: 2000,
-          efectivo_esperado: 2000, efectivo_contado: 0, diferencia: 0,
-          conteo_ventas: 0, monto_ventas_turno: 0,
-          arqueo_json: null, abierto_at: Date.now() - 3600000, cerrado_at: null
-        }
-      ],
+      turnos_caja: [],
       clientes: [
         { id: 'cli-1', nombre: 'Consumidor Final', empresa_cliente: '', rnc_cedula: '' },
         { id: 'cli-2', nombre: 'Eventos Bávaro', empresa_cliente: 'Eventos Bávaro SRL', rnc_cedula: '130456789' }
@@ -914,7 +958,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v3', detalle: 'Entorno inicializado' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v4', detalle: 'Entorno inicializado' }
       ],
       ctx: { sucursal_id: 'suc-1', caja_id: 'caja-1', usuario_id: 'usr-2', mesa: 'M1' },
       cart: []
@@ -936,6 +980,9 @@
           }
           if (!Array.isArray(parsed.clientes) || !parsed.clientes.length) {
             parsed.clientes = [{ id: 'cli-1', nombre: 'Consumidor Final', empresa_cliente: '', rnc_cedula: '' }];
+          }
+          if (!parsed.welcome_message) {
+            parsed.welcome_message = '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.';
           }
           return parsed;
         }
@@ -1036,6 +1083,27 @@
       toast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
     }
 
+    function getTurnoAbierto(cajaId = DB.ctx.caja_id, usuarioId = null) {
+      return DB.turnos_caja.find(t =>
+        t.caja_id === cajaId &&
+        t.estado === 'abierto' &&
+        (!usuarioId || t.usuario_id === usuarioId)
+      ) || null;
+    }
+
+    function registrarErrorTurno(motivo, detalle) {
+      const trn = getTurnoAbierto();
+      if (!trn) return;
+      if (!Array.isArray(trn.errores)) trn.errores = [];
+      trn.errores.unshift({
+        ts: Date.now(),
+        motivo,
+        detalle
+      });
+      saveDB();
+      renderCierreTurno();
+    }
+
     function renderAuthGate(title = gateReasonTitle, subtitle = gateReasonSubtitle) {
       gateReasonTitle = title;
       gateReasonSubtitle = subtitle;
@@ -1046,26 +1114,64 @@
       if (prev && DB.usuarios.some(u => u.id === prev)) sel.value = prev;
       else if (DB.usuarios.some(u => u.id === DB.ctx.usuario_id)) sel.value = DB.ctx.usuario_id;
 
+      document.getElementById('fixedDevLabel').textContent = DEVELOPER_BRAND;
+      document.getElementById('gateWelcomeBanner').textContent = DB.welcome_message || '¡Bienvenido al sistema!';
       document.getElementById('authGateTitle').textContent = title;
       document.getElementById('authGateSubtitle').textContent = subtitle;
       gate.style.display = sessionAuthenticated ? 'none' : 'flex';
     }
 
-    function submitGateLogin() {
+    function submitGateOpenShift() {
       const uid = document.getElementById('gateUserSelect').value;
       const pin = document.getElementById('gatePinInput').value.trim();
+      const montoCaja = Number(document.getElementById('gateMontoCajaInput').value);
       const usr = DB.usuarios.find(u => u.id === uid);
+
       if (!usr) return toast('Usuario no encontrado.');
       if ((usr.pin || '1234') !== pin) return toast('Usuario o contraseña incorrectos.');
+      if (isNaN(montoCaja) || montoCaja < 0) return toast('Ingresa un monto válido en caja.');
 
       DB.ctx.usuario_id = usr.id;
+      let trn = getTurnoAbierto(DB.ctx.caja_id, usr.id);
+      if (!trn) {
+        const turnoCajaAbierto = getTurnoAbierto(DB.ctx.caja_id);
+        if (turnoCajaAbierto && turnoCajaAbierto.usuario_id !== usr.id) {
+          return toast('Hay un turno abierto por otro empleado en esta caja. Ciérralo primero.');
+        }
+        trn = {
+          id: 'trn-' + Date.now(),
+          empresa_id: 'emp-1',
+          sucursal_id: DB.ctx.sucursal_id,
+          caja_id: DB.ctx.caja_id,
+          usuario_id: usr.id,
+          estado: 'abierto',
+          fondo_inicial: montoCaja,
+          efectivo_esperado: montoCaja,
+          efectivo_contado: 0,
+          diferencia: 0,
+          conteo_ventas: 0,
+          monto_ventas_turno: 0,
+          errores: [],
+          arqueo_json: null,
+          abierto_at: Date.now(),
+          cerrado_at: null
+        };
+        DB.turnos_caja.unshift(trn);
+        enqueueSync('turnos_caja', trn);
+        audit('turno.abrir', `Turno abierto por ${usr.nombre} · Monto en caja ${fmt(montoCaja)}`);
+      } else if (montoCaja > 0) {
+        trn.fondo_inicial = montoCaja;
+        trn.efectivo_esperado = montoCaja;
+        audit('turno.actualizar_caja', `Monto inicial actualizado a ${fmt(montoCaja)}`);
+      }
+
       sessionAuthenticated = true;
       document.getElementById('gatePinInput').value = '';
-      audit('sesion.login', `Ingreso de ${usr.nombre}`);
+      document.getElementById('gateMontoCajaInput').value = 0;
       saveDB();
       renderAuthGate();
       renderAll();
-      toast(`Bienvenido/a, ${usr.nombre}.`);
+      toast(`Turno activo para ${usr.nombre}.`);
     }
 
     function lockForNextUser(title, subtitle) {
@@ -1141,10 +1247,6 @@
       DB.kardex_movimientos.unshift(mov);
       enqueueSync('kardex_movimientos', mov);
       enqueueSync('existencias', { id: `${almacenId}_${productoId}`, ...ex });
-    }
-
-    function getTurnoAbierto() {
-      return DB.turnos_caja.find(t => t.caja_id === DB.ctx.caja_id && t.estado === 'abierto') || null;
     }
 
     function nextNcf(tipo) {
@@ -1282,6 +1384,7 @@
     function renderContext() {
       const emp = DB.empresas[0];
       document.getElementById('empresaHeaderTitle').textContent = emp.nombre_comercial || emp.razon_social || 'Empresa Cliente';
+      document.getElementById('gateWelcomeBanner').textContent = DB.welcome_message || '¡Bienvenido al sistema!';
 
       const suc = DB.sucursales.find(s => s.id === DB.ctx.sucursal_id) || DB.sucursales[0];
       DB.ctx.sucursal_id = suc?.id || '';
@@ -1307,7 +1410,7 @@
       const pill = document.getElementById('turnoStatusPill');
       if (trn) {
         pill.className = 'pill ok';
-        pill.textContent = `Turno abierto · Ventas: ${trn.conteo_ventas || 0}`;
+        pill.textContent = `Turno abierto · Tus ventas: ${trn.conteo_ventas || 0}`;
       } else {
         pill.className = 'pill danger';
         pill.textContent = 'Sin turno abierto';
@@ -1409,20 +1512,38 @@
 
     function cobrarVenta() {
       const trn = getTurnoAbierto();
-      if (!trn) return toast('Abre un turno en "2. Turno" antes de cobrar.');
-      if (!DB.cart.length) return toast('El ticket está vacío.');
+      if (!trn) {
+        toast('No hay turno abierto.');
+        return;
+      }
+      if (!DB.cart.length) {
+        registrarErrorTurno('Ticket vacío', 'Intentó cobrar sin productos agregados en el ticket.');
+        return toast('El ticket está vacío.');
+      }
 
       const tipoEcf = document.getElementById('posTipoEcf').value;
       const ncfMod = document.getElementById('posNcfMod').value.trim();
       const cliRnc = tipoEcf === 'E31' ? document.getElementById('posClienteRnc').value.trim() : '';
       const cliEmpresa = tipoEcf === 'E31' ? document.getElementById('posClienteEmpresa').value.trim() : '';
 
-      if (tipoEcf === 'E31' && !cliRnc) return toast('Ingresa el RNC del cliente para Crédito Fiscal (E31).');
-      if (tipoEcf === 'E34' && !ncfMod) return toast('Indica el NCF modificado para la Nota de Crédito (E34).');
+      if (tipoEcf === 'E31' && !cliRnc) {
+        registrarErrorTurno('RNC faltante en Crédito Fiscal', 'Seleccionó E31 sin ingresar el RNC del cliente.');
+        return toast('Ingresa el RNC del cliente para Crédito Fiscal (E31).');
+      }
+      if (tipoEcf === 'E34' && !ncfMod) {
+        registrarErrorTurno('NCF modificado faltante', 'Seleccionó E34 sin indicar el NCF a modificar.');
+        return toast('Indica el NCF modificado para la Nota de Crédito (E34).');
+      }
 
       const t = calcTotales();
       const { recibido, devolver, metodo } = updateDevolver();
-      if (recibido < t.total) return toast(`Falta por cubrir: ${fmt(t.total - recibido)}`);
+      if (recibido < t.total) {
+        registrarErrorTurno(
+          'Monto recibido insuficiente',
+          `Total ${fmt(t.total)} · Recibido ${fmt(recibido)} · Faltante ${fmt(t.total - recibido)}.`
+        );
+        return toast(`Falta por cubrir: ${fmt(t.total - recibido)}`);
+      }
 
       let cliId = document.getElementById('posCliente').value;
       if (tipoEcf === 'E31' && cliRnc) {
@@ -1650,82 +1771,43 @@
       return total;
     }
 
-    function renderTurno() {
+    function renderCierreTurno() {
       const trn = getTurnoAbierto();
-      const info = document.getElementById('turnoInfoBox');
-      const cuadre = document.getElementById('cuadreResumen');
-      const arqRef = document.getElementById('arqueoRefBox');
+      const box = document.getElementById('cierreTurnoResumenBox');
+      const errList = document.getElementById('turnoErroresList');
+      const errPill = document.getElementById('turnoErrorCountPill');
 
-      if (trn) {
-        const empTurno = DB.usuarios.find(u => u.id === trn.usuario_id);
-        const conteo = Number(trn.conteo_ventas || 0);
-        const montoTurno = Number(trn.monto_ventas_turno || 0);
-        info.innerHTML = `
-          <div><span class="pill ok">ABIERTO</span> · ID: <b class="mono">${trn.id}</b> · Empleado: <b>${empTurno?.nombre || trn.usuario_id}</b></div>
-          <div style="margin-top:6px;">Fondo inicial: <b class="mono">${fmt(trn.fondo_inicial)}</b></div>
-          <div>Efectivo esperado en caja: <b class="mono">${fmt(trn.efectivo_esperado)}</b></div>
-        `;
-        cuadre.innerHTML = `
-          <div style="font-size:15px;">Ventas del turno actual: <b class="mono">${conteo}</b></div>
-          <div style="font-size:15px; margin-top:4px;">Monto acumulado en turno: <b class="mono">${fmt(montoTurno)}</b></div>
-          <div class="muted" style="margin-top:8px;">Al cerrar turno se guarda este conteo y se solicita el usuario y contraseña del siguiente empleado.</div>
-        `;
-        if (arqRef) {
-          arqRef.innerHTML = `Turno activo: <b class="mono">${trn.id}</b> · Efectivo esperado en caja: <b class="mono">${fmt(trn.efectivo_esperado)}</b>`;
-        }
-      } else {
-        info.innerHTML = `<span class="pill danger">CERRADO</span> · No hay turno activo en esta caja.`;
-        cuadre.innerHTML = `<div class="muted">Abre un turno para iniciar el conteo de ventas.</div>`;
-        if (arqRef) {
-          arqRef.innerHTML = `<span class="muted">No hay turno abierto en esta caja.</span>`;
-        }
+      if (!trn) {
+        box.innerHTML = `<span class="pill danger">SIN TURNO ABIERTO</span> · Abre un turno desde el inicio de sesión.`;
+        errPill.textContent = 'Errores: 0';
+        errList.innerHTML = `<div class="muted">Sin turno activo.</div>`;
+        return;
       }
-    }
 
-    function abrirTurno() {
-      if (getTurnoAbierto()) return toast('Ya existe un turno abierto en esta caja.');
-      const fondo = Math.max(0, Number(document.getElementById('fondoInicialInput').value) || 0);
-      const trn = {
-        id: 'trn-' + Date.now(),
-        empresa_id: 'emp-1',
-        sucursal_id: DB.ctx.sucursal_id,
-        caja_id: DB.ctx.caja_id,
-        usuario_id: DB.ctx.usuario_id,
-        estado: 'abierto',
-        fondo_inicial: fondo,
-        efectivo_esperado: fondo,
-        efectivo_contado: 0,
-        diferencia: 0,
-        conteo_ventas: 0,
-        monto_ventas_turno: 0,
-        arqueo_json: null,
-        abierto_at: Date.now(),
-        cerrado_at: null
-      };
-      DB.turnos_caja.unshift(trn);
-      enqueueSync('turnos_caja', trn);
-      audit('turno.abrir', `Turno ${trn.id} · Fondo ${fmt(fondo)}`);
-      saveDB();
-      renderAll();
-      toast('Turno abierto con conteo en 0.');
-    }
+      const empTurno = DB.usuarios.find(u => u.id === trn.usuario_id);
+      const conteo = Number(trn.conteo_ventas || 0);
+      const montoTurno = Number(trn.monto_ventas_turno || 0);
+      const errores = Array.isArray(trn.errores) ? trn.errores : [];
 
-    function guardarArqueoActual() {
-      const trn = getTurnoAbierto();
-      if (!trn) return toast('No hay turno abierto para registrar arqueo.');
-      const arqueo = {};
-      document.querySelectorAll('.denom-input').forEach(inp => {
-        arqueo[inp.dataset.denom] = Math.max(0, Number(inp.value) || 0);
-      });
-      const contado = calcArqueo();
-      const dif = Number((contado - trn.efectivo_esperado).toFixed(2));
-      trn.efectivo_contado = contado;
-      trn.diferencia = dif;
-      trn.arqueo_json = arqueo;
-      trn.observaciones = document.getElementById('cierreObs').value.trim();
-      audit('arqueo.guardar', `Contado ${fmt(contado)} · Dif ${fmt(dif)}`);
-      saveDB();
-      toast('Arqueo guardado.');
+      box.innerHTML = `
+        <div><span class="pill ok">TURNO ACTIVO</span> · Empleado: <b>${empTurno?.nombre || trn.usuario_id}</b></div>
+        <div style="margin-top:6px;">Monto recibido en caja al abrir: <b class="mono">${fmt(trn.fondo_inicial)}</b></div>
+        <div>Efectivo esperado en caja: <b class="mono">${fmt(trn.efectivo_esperado)}</b></div>
+        <div>Ventas realizadas en tu turno: <b class="mono">${conteo}</b> · Monto: <b class="mono">${fmt(montoTurno)}</b></div>
+      `;
+
+      errPill.textContent = `Errores: ${errores.length}`;
+      errList.innerHTML = errores.length
+        ? errores.map(e => `
+          <div class="error-item">
+            <div>
+              <b style="color:var(--danger);">${e.motivo}</b>
+              <div class="muted">${e.detalle}</div>
+            </div>
+            <span class="muted mono">${new Date(e.ts).toLocaleTimeString()}</span>
+          </div>
+        `).join('')
+        : `<div class="muted">No se registraron errores en este turno.</div>`;
     }
 
     function cerrarTurno() {
@@ -1740,6 +1822,15 @@
       const conteoFinal = Number(trn.conteo_ventas || 0);
       const montoFinal = Number(trn.monto_ventas_turno || 0);
 
+      if (!Array.isArray(trn.errores)) trn.errores = [];
+      if (dif !== 0) {
+        trn.errores.unshift({
+          ts: Date.now(),
+          motivo: 'Diferencia en cierre de caja',
+          detalle: `Contado ${fmt(contado)} vs Esperado ${fmt(trn.efectivo_esperado)} (Diferencia ${fmt(dif)}).`
+        });
+      }
+
       trn.estado = 'cerrado';
       trn.efectivo_contado = contado;
       trn.diferencia = dif;
@@ -1750,7 +1841,7 @@
       trn.cerrado_at = Date.now();
 
       enqueueSync('turnos_caja', trn);
-      audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · Dif ${fmt(dif)}`);
+      audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · Dif ${fmt(dif)} · Errores: ${trn.errores.length}`);
       document.querySelectorAll('.denom-input').forEach(i => i.value = 0);
       document.getElementById('cierreObs').value = '';
       calcArqueo();
@@ -1758,8 +1849,8 @@
       renderAll();
       toast(`Turno cerrado. Se guardaron ${conteoFinal} ventas.`);
       lockForNextUser(
-        'Turno Cerrado · Acceso Siguiente Empleado',
-        'El empleado que recibe el turno debe ingresar su usuario y contraseña (PIN).'
+        'Turno Cerrado · Abrir Siguiente Turno',
+        'El empleado que recibe debe ingresar su usuario, contraseña y monto en caja para abrir turno.'
       );
     }
 
@@ -1773,8 +1864,9 @@
         const nom = (v.cliente_nombre || '').toLowerCase();
         const empCli = (v.cliente_empresa || '').toLowerCase();
         const rnc = (v.cliente_rnc || '').toLowerCase();
+        const cajero = (DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '').toLowerCase();
         const prodMatch = (v.detalles || []).some(d => (d.descripcion || '').toLowerCase().includes(q));
-        return (v.ncf || '').toLowerCase().includes(q) || nom.includes(q) || empCli.includes(q) || rnc.includes(q) || prodMatch;
+        return (v.ncf || '').toLowerCase().includes(q) || nom.includes(q) || empCli.includes(q) || rnc.includes(q) || cajero.includes(q) || prodMatch;
       });
 
       const porProducto = new Map();
@@ -1813,7 +1905,7 @@
         : `<span class="muted">Sin productos vendidos en las ventas mostradas.</span>`;
 
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="muted">No hay ventas en el historial</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="muted">No hay ventas en el historial</td></tr>`;
         return;
       }
 
@@ -1821,11 +1913,13 @@
         const nom = v.cliente_nombre || 'Consumidor Final';
         const empCli = v.cliente_empresa || '';
         const rnc = v.cliente_rnc || '-';
+        const cajero = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
         return `
           <tr>
             <td class="muted mono">${new Date(v.created_at).toLocaleTimeString()}</td>
             <td class="mono"><b>${v.ncf}</b></td>
             <td class="mono">${v.mesa || 'M1'}</td>
+            <td>${cajero}</td>
             <td><b>${nom}</b>${empCli ? `<br><span class="muted">${empCli}</span>` : ''}</td>
             <td class="mono">${rnc}</td>
             <td class="right mono"><b>${fmt(v.total)}</b></td>
@@ -1850,6 +1944,27 @@
       document.getElementById('supervisorWorkspace').style.display = supervisorUnlocked ? 'block' : 'none';
       if (!supervisorUnlocked) return;
 
+      document.getElementById('supVentasPorEmpleadoBody').innerHTML = DB.usuarios.map(u => {
+        const turnoAbiertoEmp = DB.turnos_caja.find(t => t.usuario_id === u.id && t.estado === 'abierto');
+        const ventasTurno = turnoAbiertoEmp ? Number(turnoAbiertoEmp.conteo_ventas || 0) : 0;
+        const montoTurno = turnoAbiertoEmp ? Number(turnoAbiertoEmp.monto_ventas_turno || 0) : 0;
+
+        const ventasEmp = DB.ventas.filter(v => v.cajero_id === u.id && v.estado === 'completada');
+        const cantHist = ventasEmp.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -1 : 1), 0);
+        const montoHist = ventasEmp.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -Number(v.total || 0) : Number(v.total || 0)), 0);
+
+        return `
+          <tr>
+            <td><b>${u.nombre}</b></td>
+            <td>${u.rol}</td>
+            <td class="right mono"><b>${ventasTurno}</b></td>
+            <td class="right mono">${fmt(montoTurno)}</td>
+            <td class="right mono"><b>${cantHist}</b></td>
+            <td class="right mono">${fmt(montoHist)}</td>
+          </tr>
+        `;
+      }).join('');
+
       const supSuc = document.getElementById('supSucursal');
       supSuc.innerHTML = DB.sucursales.map(s => `<option value="${s.id}">${s.codigo} - ${s.nombre}</option>`).join('');
       supSuc.value = DB.ctx.sucursal_id;
@@ -1872,8 +1987,10 @@
       const emp = DB.empresas[0] || { nombre_comercial: '', rnc: '' };
       const inpNom = document.getElementById('cfgEmpresaNombre');
       const inpRnc = document.getElementById('cfgEmpresaRnc');
+      const inpWel = document.getElementById('cfgWelcomeMsg');
       if (inpNom && document.activeElement !== inpNom) inpNom.value = emp.nombre_comercial || '';
       if (inpRnc && document.activeElement !== inpRnc) inpRnc.value = emp.rnc || '';
+      if (inpWel && document.activeElement !== inpWel) inpWel.value = DB.welcome_message || '';
 
       const completadas = DB.ventas.filter(v => v.estado === 'completada');
       const totalVentas = completadas.reduce((a, b) => a + Number(b.total || 0), 0);
@@ -2143,14 +2260,17 @@
       if (!supervisorUnlocked) return;
       const nombre = document.getElementById('cfgEmpresaNombre').value.trim();
       const rnc = document.getElementById('cfgEmpresaRnc').value.trim();
+      const welcome = document.getElementById('cfgWelcomeMsg').value.trim();
       if (!nombre) return toast('Ingresa el nombre de la empresa que usará el sistema.');
       DB.empresas[0].nombre_comercial = nombre;
       DB.empresas[0].razon_social = nombre;
       if (rnc) DB.empresas[0].rnc = rnc;
-      audit('empresa.config', `Empresa actualizada: ${nombre}`);
+      if (welcome) DB.welcome_message = welcome;
+      audit('empresa.config', `Configuración actualizada: ${nombre}`);
       saveDB();
       renderAll();
-      toast('Nombre de la empresa actualizado.');
+      renderAuthGate();
+      toast('Configuración guardada.');
     }
 
     function cambiarPinEmpleado(userId) {
@@ -2195,19 +2315,19 @@
       renderCatalogo();
       renderCart();
       renderMesasPendientes();
-      renderTurno();
+      renderCierreTurno();
       renderHistorialVentas();
       renderSupervisorArea();
     }
 
-    document.getElementById('btnGateLogin').addEventListener('click', submitGateLogin);
+    document.getElementById('btnGateOpenShift').addEventListener('click', submitGateOpenShift);
     document.getElementById('gatePinInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') submitGateLogin();
+      if (e.key === 'Enter') submitGateOpenShift();
     });
     document.getElementById('btnSwitchUserGate').addEventListener('click', () => {
       lockForNextUser(
-        'Cambio de Usuario',
-        'Selecciona el usuario e ingresa su contraseña (PIN) para continuar.'
+        'Cambio de Empleado · Abrir Turno',
+        'Selecciona el empleado, ingresa su contraseña y el monto en caja para abrir el turno.'
       );
     });
 
@@ -2277,10 +2397,7 @@
     });
     document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
     document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesaPendiente);
-    document.getElementById('btnAbrirTurno').addEventListener('click', abrirTurno);
-    document.getElementById('btnGuardarArqueo').addEventListener('click', guardarArqueoActual);
-    document.getElementById('btnCerrarTurnoDesdeTurno').addEventListener('click', cerrarTurno);
-    document.getElementById('btnCerrarTurnoDesdeArqueo').addEventListener('click', cerrarTurno);
+    document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
     document.getElementById('btnCrearProducto').addEventListener('click', crearProducto);
     document.getElementById('btnRegistrarKardex').addEventListener('click', registrarKardexManual);
     document.getElementById('btnCrearCliente').addEventListener('click', crearCliente);
