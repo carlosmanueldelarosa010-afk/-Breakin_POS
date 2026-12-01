@@ -116,7 +116,7 @@
     .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(245, 158, 11, 0.3); }
     .pill.danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
 
-    /* Cajón de navegación de tres barras */
+    /* Cajón principal de navegación */
     .drawer-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65);
       display: none; z-index: 50;
@@ -144,6 +144,49 @@
     .nav-item-btn.active {
       background: rgba(6, 182, 212, 0.12);
       border-color: rgba(6, 182, 212, 0.4);
+      color: var(--accent);
+    }
+
+    /* Submenú de tres rayas dentro del Área de Supervisor */
+    .sup-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .sup-menu-wrap { position: relative; }
+    .sup-subdrawer {
+      position: absolute;
+      top: 42px;
+      left: 0;
+      width: 245px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sup-subdrawer.open { display: flex; }
+    .sup-sub-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .sup-sub-btn:hover { background: var(--surface-2); border-color: var(--border); }
+    .sup-sub-btn.active {
+      background: rgba(6, 182, 212, 0.14);
+      border-color: rgba(6, 182, 212, 0.45);
       color: var(--accent);
     }
 
@@ -280,14 +323,15 @@
       user-select: none;
     }
 
-    /* Modal de ticket imprimible */
+    /* Modales imprimibles */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
       display: none; align-items: center; justify-content: center; z-index: 70; padding: 16px;
     }
     .modal-card {
-      width: 100%; max-width: 380px; background: #ffffff; color: #0f172a;
+      width: 100%; max-width: 410px; background: #ffffff; color: #0f172a;
       border-radius: 12px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      max-height: 92vh; overflow-y: auto;
     }
     .ticket-header { text-align: center; border-bottom: 1px dashed #94a3b8; padding-bottom: 8px; margin-bottom: 10px; }
     .ticket-cli-box {
@@ -296,6 +340,14 @@
     }
     .ticket-line { display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0; }
     .ticket-total { display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; border-top: 1px dashed #94a3b8; padding-top: 6px; margin-top: 8px; }
+    .cierre-status-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-size: 11.5px;
+    }
     .ticket-footer-brand {
       margin-top: 12px;
       padding-top: 8px;
@@ -308,9 +360,21 @@
 
     @media print {
       body * { visibility: hidden !important; }
-      #ticketModal, #ticketModal * { visibility: visible !important; }
-      #ticketModal { position: static !important; background: transparent !important; padding: 0 !important; display: block !important; }
-      .modal-card { box-shadow: none !important; max-width: 100% !important; border-radius: 0 !important; padding: 8px !important; }
+      .printing-modal, .printing-modal * { visibility: visible !important; }
+      .printing-modal {
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .printing-modal .modal-card {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border-radius: 0 !important;
+        padding: 8px !important;
+      }
       .no-print { display: none !important; }
     }
   </style>
@@ -511,7 +575,10 @@
 
           <div class="grid cols-2" style="margin-top:10px;">
             <div>
-              <label class="muted">Monto recibido RD$</label>
+              <div class="row-flex" style="justify-content:space-between; margin-bottom:2px;">
+                <label class="muted">Monto recibido RD$</label>
+                <button type="button" class="small secondary" id="btnMontoExacto">Monto exacto</button>
+              </div>
               <input type="number" id="payRecibido" value="0" min="0" step="0.01" style="width:100%;" />
             </div>
             <div>
@@ -558,7 +625,7 @@
           <input id="cierreObs" placeholder="Ej. Cierre conforme..." style="width:100%; margin-top:4px;" />
         </div>
         <div class="row-flex" style="margin-top:12px;">
-          <button type="button" class="warn" id="btnCerrarTurno">Cerrar Turno</button>
+          <button type="button" class="warn" id="btnCerrarTurno">Cerrar e Imprimir Ticket de Cierre</button>
         </div>
       </div>
     </section>
@@ -619,7 +686,7 @@
           <span class="pill warn">Supervisor</span>
         </h3>
         <p class="muted" style="margin-top:0;">
-          Ingresa la clave de supervisor para administrar sucursal, caja, empleados, productos, métodos de pago, bienvenida y ventas por empleado.
+          Ingresa la clave de supervisor para administrar ventas por empleado, copias de cierre, caja, productos y configuración.
         </p>
         <div class="row-flex">
           <select id="supUserSelect"></select>
@@ -629,240 +696,274 @@
       </div>
 
       <div id="supervisorWorkspace" style="display:none;">
-        <!-- Ventas por Empleado en Turno y General -->
-        <div class="card" style="margin-bottom:14px;">
-          <h3>
-            <span>Ventas por Empleado</span>
-            <button type="button" class="secondary small" id="btnLockSupervisor">Bloquear Área</button>
-          </h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Empleado</th>
-                <th>Rol</th>
-                <th class="right">Ventas en Turno</th>
-                <th class="right">Monto en Turno</th>
-                <th class="right">Ventas Históricas</th>
-                <th class="right">Monto Histórico</th>
-              </tr>
-            </thead>
-            <tbody id="supVentasPorEmpleadoBody"></tbody>
-          </table>
-        </div>
-
-        <!-- Operación en Caja y Métodos de Pago -->
-        <div class="card" style="margin-bottom:14px;">
-          <h3><span>Operación en Caja y Métodos de Pago</span></h3>
-
-          <div class="grid cols-2" style="margin-bottom:12px;">
-            <div>
-              <label class="muted">Sucursal activa</label>
-              <select id="supSucursal" style="width:100%; margin-top:4px;"></select>
+        <!-- Barra superior con menú de tres rayas para separar áreas del supervisor -->
+        <div class="sup-top-bar card">
+          <div class="row-flex">
+            <div class="sup-menu-wrap">
+              <button type="button" class="hamburger-btn" id="btnSupSubmenu" title="Secciones del supervisor">☰</button>
+              <div class="sup-subdrawer" id="supSubdrawer">
+                <button type="button" class="sup-sub-btn active" data-supsec="ventas_emp">Ventas por Empleado</button>
+                <button type="button" class="sup-sub-btn" data-supsec="cierres_copia">Cierres de Turno (Copias)</button>
+                <button type="button" class="sup-sub-btn" data-supsec="caja_pagos">Caja y Métodos de Pago</button>
+                <button type="button" class="sup-sub-btn" data-supsec="empleados">Empleados</button>
+                <button type="button" class="sup-sub-btn" data-supsec="productos_kardex">Productos y Kardex</button>
+                <button type="button" class="sup-sub-btn" data-supsec="empresa_bienvenida">Empresa y Bienvenida</button>
+                <button type="button" class="sup-sub-btn" data-supsec="clientes_auditoria">Clientes y Auditoría</button>
+              </div>
             </div>
             <div>
-              <label class="muted">Caja activa</label>
-              <select id="supCaja" style="width:100%; margin-top:4px;"></select>
+              <div style="font-weight:800; font-size:15px;" id="supActiveSectionTitle">Ventas por Empleado</div>
+              <div class="muted">Usa el botón ☰ para cambiar de área ordenadamente</div>
             </div>
           </div>
+          <button type="button" class="secondary small" id="btnLockSupervisor">Bloquear Área</button>
+        </div>
 
-          <div style="border-top:1px solid var(--border); padding-top:12px;">
-            <label class="muted">Métodos de pago disponibles en caja</label>
-            <div class="row-flex" style="margin-top:6px;">
-              <input id="newPayNombre" placeholder="Ej. Zelle, Transferencia Popular, Cheque" style="width:240px;" />
-              <label class="muted" style="display:inline-flex; align-items:center; gap:5px;">
-                <input type="checkbox" id="newPayEsEfectivo" /> Cuenta como efectivo
-              </label>
-              <button type="button" class="primary small" id="btnAddPayMethod">Agregar Método</button>
-            </div>
-            <table style="margin-top:10px;">
+        <!-- Subárea 1: Ventas por Empleado -->
+        <div id="supsec-ventas_emp" class="sup-section">
+          <div class="card">
+            <h3><span>Ventas por Empleado</span></h3>
+            <table>
               <thead>
                 <tr>
-                  <th>Método de Pago</th>
-                  <th>Tipo</th>
+                  <th>Empleado</th>
+                  <th>Rol</th>
+                  <th class="right">Ventas en Turno</th>
+                  <th class="right">Monto en Turno</th>
+                  <th class="right">Ventas Históricas</th>
+                  <th class="right">Monto Histórico</th>
+                </tr>
+              </thead>
+              <tbody id="supVentasPorEmpleadoBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Subárea 2: Cierres de Turno (Copia para Supervisor) -->
+        <div id="supsec-cierres_copia" class="sup-section" style="display:none;">
+          <div class="card" style="margin-bottom:14px;">
+            <h3><span>Contabilidad General</span></h3>
+            <div class="grid cols-3" style="margin-bottom:12px;">
+              <div class="kpi-box">
+                <div class="muted">Ventas Netas (Completadas)</div>
+                <div class="kpi-val mono" id="supTotalVentas">RD$ 0.00</div>
+              </div>
+              <div class="kpi-box">
+                <div class="muted">ITBIS Recaudado (18%)</div>
+                <div class="kpi-val mono" id="supTotalItbis">RD$ 0.00</div>
+              </div>
+              <div class="kpi-box">
+                <div class="muted">Ventas Emitidas</div>
+                <div class="kpi-val mono" id="supCantVentas">0</div>
+              </div>
+            </div>
+
+            <div class="muted" style="margin-bottom:6px;">Secuencias NCF / e-CF</div>
+            <table>
+              <thead><tr><th>Tipo</th><th>Actual</th><th>Límite</th></tr></thead>
+              <tbody id="ncfBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3><span>Copias de Cierre de Turno (Supervisor)</span></h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Empleado</th>
+                  <th>Caja</th>
+                  <th class="right">Ventas</th>
+                  <th class="right">Estado Caja</th>
+                  <th class="right">Errores</th>
+                  <th class="right">Ticket Cierre</th>
+                </tr>
+              </thead>
+              <tbody id="turnosHistorialBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Subárea 3: Caja y Métodos de Pago -->
+        <div id="supsec-caja_pagos" class="sup-section" style="display:none;">
+          <div class="card">
+            <h3><span>Operación en Caja y Métodos de Pago</span></h3>
+            <div class="grid cols-2" style="margin-bottom:12px;">
+              <div>
+                <label class="muted">Sucursal activa</label>
+                <select id="supSucursal" style="width:100%; margin-top:4px;"></select>
+              </div>
+              <div>
+                <label class="muted">Caja activa</label>
+                <select id="supCaja" style="width:100%; margin-top:4px;"></select>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--border); padding-top:12px;">
+              <label class="muted">Métodos de pago disponibles en caja</label>
+              <div class="row-flex" style="margin-top:6px;">
+                <input id="newPayNombre" placeholder="Ej. Zelle, Transferencia Popular, Cheque" style="width:240px;" />
+                <label class="muted" style="display:inline-flex; align-items:center; gap:5px;">
+                  <input type="checkbox" id="newPayEsEfectivo" /> Cuenta como efectivo
+                </label>
+                <button type="button" class="primary small" id="btnAddPayMethod">Agregar Método</button>
+              </div>
+              <table style="margin-top:10px;">
+                <thead>
+                  <tr>
+                    <th>Método de Pago</th>
+                    <th>Tipo</th>
+                    <th class="right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="supPayMethodsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subárea 4: Empleados -->
+        <div id="supsec-empleados" class="sup-section" style="display:none;">
+          <div class="card">
+            <h3><span>Empleados del Sistema</span></h3>
+            <div class="row-flex" style="margin-bottom:10px;">
+              <input id="newEmpNombre" placeholder="Nombre del empleado" style="width:200px;" />
+              <select id="newEmpRol">
+                <option value="cajero">cajero</option>
+                <option value="contador">contador</option>
+                <option value="owner">owner</option>
+              </select>
+              <input id="newEmpPin" placeholder="Contraseña / PIN" class="mono" style="width:140px;" />
+              <button type="button" class="primary small" id="btnAddEmpleado">Agregar Empleado</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Empleado</th>
+                  <th>Rol</th>
+                  <th>Contraseña / PIN</th>
                   <th class="right">Acción</th>
                 </tr>
               </thead>
-              <tbody id="supPayMethodsBody"></tbody>
+              <tbody id="empleadosPinBody"></tbody>
             </table>
           </div>
         </div>
 
-        <!-- Contabilidad y Cierre de Turnos -->
-        <div class="card" style="margin-bottom:14px;">
-          <h3><span>Contabilidad y Cierre de Turnos</span></h3>
-          <div class="grid cols-3" style="margin-bottom:12px;">
-            <div class="kpi-box">
-              <div class="muted">Ventas Netas (Completadas)</div>
-              <div class="kpi-val mono" id="supTotalVentas">RD$ 0.00</div>
+        <!-- Subárea 5: Productos y Kardex -->
+        <div id="supsec-productos_kardex" class="sup-section" style="display:none;">
+          <div class="grid cols-2" style="margin-bottom:14px;">
+            <div class="card">
+              <h3><span>Agregar Producto</span></h3>
+              <div class="grid cols-2">
+                <input id="newProdSku" placeholder="SKU (ej. HEL-005)" />
+                <input id="newProdNombre" placeholder="Nombre del producto" />
+                <select id="newProdCat">
+                  <option value="Helados">Helados</option>
+                  <option value="Sundaes">Sundaes</option>
+                  <option value="Toppings">Toppings</option>
+                  <option value="Llevar">Llevar</option>
+                </select>
+                <input id="newProdUnidad" placeholder="Unidad (VASO, CONO, OZ)" value="VASO" />
+                <input type="number" id="newProdPrecio" placeholder="Precio venta RD$" step="0.01" />
+                <input type="number" id="newProdCosto" placeholder="Costo prom. RD$" step="0.01" />
+                <input type="number" id="newProdStock" placeholder="Stock inicial" value="20" step="1" />
+                <input type="number" id="newProdReorden" placeholder="Punto reorden" value="5" step="1" />
+              </div>
+              <button type="button" class="primary" style="margin-top:10px;" id="btnCrearProducto">Guardar Producto</button>
             </div>
-            <div class="kpi-box">
-              <div class="muted">ITBIS Recaudado (18%)</div>
-              <div class="kpi-val mono" id="supTotalItbis">RD$ 0.00</div>
-            </div>
-            <div class="kpi-box">
-              <div class="muted">Ventas Emitidas</div>
-              <div class="kpi-val mono" id="supCantVentas">0</div>
-            </div>
-          </div>
 
-          <div class="grid cols-2">
-            <div>
-              <div class="muted" style="margin-bottom:6px;">Secuencias NCF / e-CF</div>
-              <table>
-                <thead><tr><th>Tipo</th><th>Actual</th><th>Límite</th></tr></thead>
-                <tbody id="ncfBody"></tbody>
-              </table>
+            <div class="card">
+              <h3><span>Movimiento Manual de Kardex</span></h3>
+              <div class="grid cols-2">
+                <select id="kardexProdSelect"></select>
+                <select id="kardexTipoMov">
+                  <option value="entrada_compra">Entrada por compra</option>
+                  <option value="ajuste_positivo">Ajuste positivo (+)</option>
+                  <option value="ajuste_negativo">Ajuste negativo (-)</option>
+                  <option value="merma">Merma / Derretido</option>
+                </select>
+                <input type="number" id="kardexCant" placeholder="Cantidad" min="0.01" step="0.01" />
+                <input type="number" id="kardexCosto" placeholder="Costo unitario RD$" step="0.01" />
+              </div>
+              <input id="kardexNota" placeholder="Motivo o referencia..." style="width:100%; margin-top:8px;" />
+              <button type="button" class="primary" style="margin-top:10px;" id="btnRegistrarKardex">Registrar Movimiento</button>
             </div>
-            <div>
-              <div class="muted" style="margin-bottom:6px;">Historial de Turnos Cerrados</div>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Turno</th>
-                    <th class="right">Ventas</th>
-                    <th class="right">Monto</th>
-                    <th class="right">Diferencia</th>
-                  </tr>
-                </thead>
-                <tbody id="turnosHistorialBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- Empleados del Sistema -->
-        <div class="card" style="margin-bottom:14px;">
-          <h3><span>Empleados del Sistema</span></h3>
-          <div class="row-flex" style="margin-bottom:10px;">
-            <input id="newEmpNombre" placeholder="Nombre del empleado" style="width:200px;" />
-            <select id="newEmpRol">
-              <option value="cajero">cajero</option>
-              <option value="contador">contador</option>
-              <option value="owner">owner</option>
-            </select>
-            <input id="newEmpPin" placeholder="Contraseña / PIN" class="mono" style="width:140px;" />
-            <button type="button" class="primary small" id="btnAddEmpleado">Agregar Empleado</button>
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Empleado</th>
-                <th>Rol</th>
-                <th>Contraseña / PIN</th>
-                <th class="right">Acción</th>
-              </tr>
-            </thead>
-            <tbody id="empleadosPinBody"></tbody>
-          </table>
-        </div>
-
-        <!-- Agregar Producto y Kardex -->
-        <div class="grid cols-2" style="margin-bottom:14px;">
-          <div class="card">
-            <h3><span>Agregar Producto</span></h3>
-            <div class="grid cols-2">
-              <input id="newProdSku" placeholder="SKU (ej. HEL-005)" />
-              <input id="newProdNombre" placeholder="Nombre del producto" />
-              <select id="newProdCat">
-                <option value="Helados">Helados</option>
-                <option value="Sundaes">Sundaes</option>
-                <option value="Toppings">Toppings</option>
-                <option value="Llevar">Llevar</option>
-              </select>
-              <input id="newProdUnidad" placeholder="Unidad (VASO, CONO, OZ)" value="VASO" />
-              <input type="number" id="newProdPrecio" placeholder="Precio venta RD$" step="0.01" />
-              <input type="number" id="newProdCosto" placeholder="Costo prom. RD$" step="0.01" />
-              <input type="number" id="newProdStock" placeholder="Stock inicial" value="20" step="1" />
-              <input type="number" id="newProdReorden" placeholder="Punto reorden" value="5" step="1" />
-            </div>
-            <button type="button" class="primary" style="margin-top:10px;" id="btnCrearProducto">Guardar Producto</button>
           </div>
 
           <div class="card">
-            <h3><span>Movimiento Manual de Kardex</span></h3>
-            <div class="grid cols-2">
-              <select id="kardexProdSelect"></select>
-              <select id="kardexTipoMov">
-                <option value="entrada_compra">Entrada por compra</option>
-                <option value="ajuste_positivo">Ajuste positivo (+)</option>
-                <option value="ajuste_negativo">Ajuste negativo (-)</option>
-                <option value="merma">Merma / Derretido</option>
-              </select>
-              <input type="number" id="kardexCant" placeholder="Cantidad" min="0.01" step="0.01" />
-              <input type="number" id="kardexCosto" placeholder="Costo unitario RD$" step="0.01" />
-            </div>
-            <input id="kardexNota" placeholder="Motivo o referencia..." style="width:100%; margin-top:8px;" />
-            <button type="button" class="primary" style="margin-top:10px;" id="btnRegistrarKardex">Registrar Movimiento</button>
-          </div>
-        </div>
-
-        <div class="card" style="margin-bottom:14px;">
-          <h3><span>Catálogo y Existencias (Editar Precio / Stock o Retirar)</span></h3>
-          <table>
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>Producto</th>
-                <th>Categoría</th>
-                <th class="right">Precio RD$</th>
-                <th class="right">Stock</th>
-                <th class="right">Acción</th>
-              </tr>
-            </thead>
-            <tbody id="invBody"></tbody>
-          </table>
-        </div>
-
-        <!-- Empresa Cliente y Mensaje de Bienvenida -->
-        <div class="card" style="margin-bottom:14px;">
-          <h3><span>Empresa Cliente y Mensaje de Bienvenida</span></h3>
-          <div class="grid cols-2">
-            <div>
-              <label class="muted">Nombre de la empresa que usará el sistema</label>
-              <input id="cfgEmpresaNombre" placeholder="Nombre de la empresa cliente" style="width:100%; margin-top:4px;" />
-            </div>
-            <div>
-              <label class="muted">RNC de la empresa cliente</label>
-              <input id="cfgEmpresaRnc" placeholder="RNC" class="mono" style="width:100%; margin-top:4px;" />
-            </div>
-          </div>
-          <div style="margin-top:10px;">
-            <label class="muted">Mensaje de bienvenida en inicio de sesión</label>
-            <input id="cfgWelcomeMsg" placeholder="Ej. ¡Bienvenido al turno! Revisa tu caja antes de cobrar." style="width:100%; margin-top:4px;" />
-          </div>
-          <div class="row-flex" style="margin-top:10px;">
-            <button type="button" class="primary small" id="btnGuardarEmpresa">Guardar Configuración</button>
-          </div>
-        </div>
-
-        <div class="grid cols-2">
-          <div class="card">
-            <h3><span>Clientes Guardados (RNC / Crédito Fiscal)</span></h3>
-            <input id="cliNombre" placeholder="Nombre cliente" style="width:100%; margin-bottom:6px;" />
-            <input id="cliEmpresa" placeholder="Empresa del cliente" style="width:100%; margin-bottom:6px;" />
-            <input id="cliRnc" placeholder="RNC / Cédula" class="mono" style="width:100%; margin-bottom:8px;" />
-            <button type="button" class="primary small" id="btnCrearCliente">Guardar Cliente</button>
-            <table style="margin-top:10px;">
-              <thead><tr><th>Cliente / Empresa</th><th>RNC</th></tr></thead>
-              <tbody id="clientesBody"></tbody>
-            </table>
-          </div>
-
-          <div class="card">
-            <h3><span>Bitácora de Auditoría</span></h3>
+            <h3><span>Catálogo y Existencias (Editar Precio / Stock o Retirar)</span></h3>
             <table>
               <thead>
-                <tr><th>Hora</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr>
+                <tr>
+                  <th>SKU</th>
+                  <th>Producto</th>
+                  <th>Categoría</th>
+                  <th class="right">Precio RD$</th>
+                  <th class="right">Stock</th>
+                  <th class="right">Acción</th>
+                </tr>
               </thead>
-              <tbody id="auditBody"></tbody>
+              <tbody id="invBody"></tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- Subárea 6: Empresa y Bienvenida -->
+        <div id="supsec-empresa_bienvenida" class="sup-section" style="display:none;">
+          <div class="card">
+            <h3><span>Empresa Cliente y Mensaje de Bienvenida</span></h3>
+            <div class="grid cols-2">
+              <div>
+                <label class="muted">Nombre de la empresa que usará el sistema</label>
+                <input id="cfgEmpresaNombre" placeholder="Nombre de la empresa cliente" style="width:100%; margin-top:4px;" />
+              </div>
+              <div>
+                <label class="muted">RNC de la empresa cliente</label>
+                <input id="cfgEmpresaRnc" placeholder="RNC" class="mono" style="width:100%; margin-top:4px;" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label class="muted">Mensaje de bienvenida en inicio de sesión</label>
+              <input id="cfgWelcomeMsg" placeholder="Ej. ¡Bienvenido al turno! Revisa tu caja antes de cobrar." style="width:100%; margin-top:4px;" />
+            </div>
+            <div class="row-flex" style="margin-top:10px;">
+              <button type="button" class="primary small" id="btnGuardarEmpresa">Guardar Configuración</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subárea 7: Clientes y Auditoría -->
+        <div id="supsec-clientes_auditoria" class="sup-section" style="display:none;">
+          <div class="grid cols-2">
+            <div class="card">
+              <h3><span>Clientes Guardados (RNC / Crédito Fiscal)</span></h3>
+              <input id="cliNombre" placeholder="Nombre cliente" style="width:100%; margin-bottom:6px;" />
+              <input id="cliEmpresa" placeholder="Empresa del cliente" style="width:100%; margin-bottom:6px;" />
+              <input id="cliRnc" placeholder="RNC / Cédula" class="mono" style="width:100%; margin-bottom:8px;" />
+              <button type="button" class="primary small" id="btnCrearCliente">Guardar Cliente</button>
+              <table style="margin-top:10px;">
+                <thead><tr><th>Cliente / Empresa</th><th>RNC</th></tr></thead>
+                <tbody id="clientesBody"></tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <h3><span>Bitácora de Auditoría</span></h3>
+              <table>
+                <thead>
+                  <tr><th>Hora</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr>
+                </thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Modal de Ticket Imprimible -->
+  <!-- Modal de Ticket de Venta Imprimible -->
   <div class="modal-backdrop" id="ticketModal">
     <div class="modal-card">
       <div class="ticket-header">
@@ -881,7 +982,32 @@
       <div class="ticket-footer-brand" id="tkFooterBrand"></div>
       <div class="row-flex no-print" style="margin-top:12px; justify-content:flex-end;">
         <button type="button" class="secondary small" onclick="cerrarTicketModal()">Cerrar</button>
-        <button type="button" class="primary small" onclick="window.print()">Imprimir Ticket</button>
+        <button type="button" class="primary small" onclick="imprimirModalActivo('ticketModal')">Imprimir Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Ticket de Cierre de Turno Imprimible -->
+  <div class="modal-backdrop" id="cierreTicketModal">
+    <div class="modal-card">
+      <div class="ticket-header">
+        <div style="font-weight:800; font-size:15px;">TICKET DE CIERRE DE TURNO</div>
+        <div id="ctkEmpresa" style="font-size:11px; color:#475569;"></div>
+        <div id="ctkMeta" class="mono" style="font-size:11px; margin-top:4px;"></div>
+      </div>
+      <div class="ticket-cli-box" id="ctkDatosEmpleado"></div>
+      <div class="ticket-line"><span>Monto inicial en caja:</span><span class="mono" id="ctkInicial"></span></div>
+      <div class="ticket-line"><span>Efectivo esperado:</span><span class="mono" id="ctkEsperado"></span></div>
+      <div class="ticket-line"><span>Efectivo contado:</span><span class="mono" id="ctkContado"></span></div>
+      <div class="ticket-line"><span>Ventas del turno:</span><span class="mono" id="ctkVentas"></span></div>
+      <div class="ticket-line"><span>Monto ventas turno:</span><span class="mono" id="ctkMontoVentas"></span></div>
+      <div class="ticket-line"><span>Errores en turno:</span><span class="mono" id="ctkErroresCant"></span></div>
+      <div id="ctkErroresDetalle" class="ticket-cli-box" style="display:none; margin-top:6px;"></div>
+      <div class="cierre-status-box" id="ctkDiagnosticoBox"></div>
+      <div class="ticket-footer-brand" id="ctkFooterBrand"></div>
+      <div class="row-flex no-print" style="margin-top:12px; justify-content:flex-end;">
+        <button type="button" class="secondary small" onclick="cerrarCierreTicketModal()">Cerrar</button>
+        <button type="button" class="primary small" onclick="imprimirModalActivo('cierreTicketModal')">Imprimir Cierre</button>
       </div>
     </div>
   </div>
@@ -889,17 +1015,28 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v4';
+    const STORAGE_KEY = 'breakpos.fase1.v5';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
     const MESAS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
+    const SUP_SECTIONS = {
+      ventas_emp: 'Ventas por Empleado',
+      cierres_copia: 'Cierres de Turno (Copias)',
+      caja_pagos: 'Caja y Métodos de Pago',
+      empleados: 'Empleados',
+      productos_kardex: 'Productos y Kardex',
+      empresa_bienvenida: 'Empresa y Bienvenida',
+      clientes_auditoria: 'Clientes y Auditoría'
+    };
 
     let selectedPayMethodId = 'pm-efectivo';
     let sessionAuthenticated = false;
     let gateReasonTitle = 'Inicio de Sesión y Apertura de Turno';
     let gateReasonSubtitle = 'Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.';
     let supervisorUnlocked = false;
+    let activeSupSection = 'ventas_emp';
+    let pendingNextUserAfterClose = false;
 
     const seedData = () => ({
       online: true,
@@ -958,7 +1095,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v4', detalle: 'Entorno inicializado' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v5', detalle: 'Entorno inicializado' }
       ],
       ctx: { sucursal_id: 'suc-1', caja_id: 'caja-1', usuario_id: 'usr-2', mesa: 'M1' },
       cart: []
@@ -1104,6 +1241,44 @@
       renderCierreTurno();
     }
 
+    function calcularDiagnosticoCierre(trn) {
+      const esperado = Number(trn.efectivo_esperado || 0);
+      const contado = Number(trn.efectivo_contado || 0);
+      const dif = Number((contado - esperado).toFixed(2));
+      const errores = Array.isArray(trn.errores) ? trn.errores : [];
+
+      if (dif === 0) {
+        return {
+          estadoCorto: 'Cuadrado',
+          titulo: 'CAJA CUADRADA (SIN FALTANTE NI RESTANTE)',
+          explicacion: `El efectivo contado (${fmt(contado)}) coincide exactamente con el efectivo esperado (${fmt(esperado)}: monto inicial ${fmt(trn.fondo_inicial)} más ventas cobradas en efectivo).${errores.length ? ` Nota: se registraron ${errores.length} error(es) operativos durante el turno que conviene revisar.` : ''}`
+        };
+      }
+
+      if (dif < 0) {
+        const faltante = Math.abs(dif);
+        const causas = [];
+        if (errores.some(e => (e.motivo || '').toLowerCase().includes('insuficiente'))) {
+          causas.push('hubo intentos de cobro con monto insuficiente registrados en errores');
+        }
+        if (errores.some(e => (e.motivo || '').toLowerCase().includes('ncf') || (e.motivo || '').toLowerCase().includes('rnc'))) {
+          causas.push('se presentaron errores de facturación (RNC o NCF modificado)');
+        }
+        causas.push('pudo haber devuelta entregada de más, un cobro en efectivo no registrado o un retiro/gasto sin anotar');
+        return {
+          estadoCorto: `Faltante ${fmt(faltante)}`,
+          titulo: `DINERO FALTANTE EN CAJA: ${fmt(faltante)}`,
+          explicacion: `Faltan ${fmt(faltante)} porque el efectivo contado (${fmt(contado)}) es menor que el efectivo esperado (${fmt(esperado)}). Posibles motivos: ${causas.join('; ')}.`
+        };
+      }
+
+      return {
+        estadoCorto: `Restante ${fmt(dif)}`,
+        titulo: `DINERO RESTANTE (SOBRANTE) EN CAJA: ${fmt(dif)}`,
+        explicacion: `Sobra/queda un restante de ${fmt(dif)} porque el efectivo contado (${fmt(contado)}) supera el efectivo esperado (${fmt(esperado)}). Posibles motivos: se entregó menos devuelta de la debida, se cobró un monto adicional no registrado o se ingresó efectivo sin registrar en el sistema.`
+      };
+    }
+
     function renderAuthGate(title = gateReasonTitle, subtitle = gateReasonSubtitle) {
       gateReasonTitle = title;
       gateReasonSubtitle = subtitle;
@@ -1166,6 +1341,7 @@
       }
 
       sessionAuthenticated = true;
+      pendingNextUserAfterClose = false;
       document.getElementById('gatePinInput').value = '';
       document.getElementById('gateMontoCajaInput').value = 0;
       saveDB();
@@ -1198,6 +1374,19 @@
       const target = document.getElementById('tab-' + tabName);
       if (target) target.style.display = 'block';
       setDrawer(false);
+    }
+
+    function selectSupervisorSection(secKey) {
+      if (!SUP_SECTIONS[secKey]) return;
+      activeSupSection = secKey;
+      document.getElementById('supActiveSectionTitle').textContent = SUP_SECTIONS[secKey];
+      document.querySelectorAll('.sup-section').forEach(el => {
+        el.style.display = el.id === 'supsec-' + secKey ? 'block' : 'none';
+      });
+      document.querySelectorAll('.sup-sub-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.supsec === secKey);
+      });
+      document.getElementById('supSubdrawer').classList.remove('open');
     }
 
     function getAlmacenActual() {
@@ -1281,6 +1470,13 @@
       updateDevolver();
     }
 
+    function setMontoExacto() {
+      const total = calcTotales().total;
+      document.getElementById('payRecibido').value = total.toFixed(2);
+      updateDevolver();
+      toast('Monto exacto aplicado.');
+    }
+
     function updateDevolver() {
       const total = calcTotales().total;
       const recibido = Number(document.getElementById('payRecibido').value) || 0;
@@ -1342,6 +1538,13 @@
       return nuevoCli.id;
     }
 
+    function imprimirModalActivo(modalId) {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('printing-modal'));
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.add('printing-modal');
+      window.print();
+    }
+
     function abrirTicketModal(venta) {
       const emp = DB.empresas[0] || { nombre_comercial: 'Empresa Cliente', rnc: '' };
       document.getElementById('tkEmpresaNombre').textContent = emp.nombre_comercial || emp.razon_social;
@@ -1378,7 +1581,64 @@
     }
 
     function cerrarTicketModal() {
-      document.getElementById('ticketModal').style.display = 'none';
+      const m = document.getElementById('ticketModal');
+      m.classList.remove('printing-modal');
+      m.style.display = 'none';
+    }
+
+    function abrirCierreTicketModal(trn) {
+      const emp = DB.empresas[0] || { nombre_comercial: 'Empresa Cliente', rnc: '' };
+      const empleado = DB.usuarios.find(u => u.id === trn.usuario_id)?.nombre || trn.usuario_id;
+      const caja = DB.cajas.find(c => c.id === trn.caja_id)?.nombre || trn.caja_id;
+      const suc = DB.sucursales.find(s => s.id === trn.sucursal_id)?.nombre || trn.sucursal_id;
+      const errores = Array.isArray(trn.errores) ? trn.errores : [];
+      const diag = calcularDiagnosticoCierre(trn);
+
+      document.getElementById('ctkEmpresa').textContent = `${emp.nombre_comercial || emp.razon_social}${emp.rnc ? ' · RNC: ' + emp.rnc : ''}`;
+      document.getElementById('ctkMeta').textContent = `Turno: ${trn.id} · Cerrado: ${new Date(trn.cerrado_at || Date.now()).toLocaleString()}`;
+      document.getElementById('ctkDatosEmpleado').innerHTML = `
+        <div><b>Empleado:</b> ${empleado}</div>
+        <div><b>Sucursal / Caja:</b> ${suc} · ${caja}</div>
+        <div><b>Apertura:</b> ${new Date(trn.abierto_at || Date.now()).toLocaleString()}</div>
+        ${trn.observaciones ? `<div><b>Obs.:</b> ${trn.observaciones}</div>` : ''}
+      `;
+
+      document.getElementById('ctkInicial').textContent = fmt(trn.fondo_inicial);
+      document.getElementById('ctkEsperado').textContent = fmt(trn.efectivo_esperado);
+      document.getElementById('ctkContado').textContent = fmt(trn.efectivo_contado);
+      document.getElementById('ctkVentas').textContent = String(Number(trn.conteo_ventas || 0));
+      document.getElementById('ctkMontoVentas').textContent = fmt(trn.monto_ventas_turno || 0);
+      document.getElementById('ctkErroresCant').textContent = String(errores.length);
+
+      const errBox = document.getElementById('ctkErroresDetalle');
+      if (errores.length) {
+        errBox.style.display = 'block';
+        errBox.innerHTML = `<div><b>Detalle de errores del turno:</b></div>` + errores.map(e =>
+          `<div>• <b>${e.motivo}:</b> ${e.detalle}</div>`
+        ).join('');
+      } else {
+        errBox.style.display = 'none';
+      }
+
+      document.getElementById('ctkDiagnosticoBox').innerHTML = `
+        <div style="font-weight:800; margin-bottom:3px;">${diag.titulo}</div>
+        <div>${diag.explicacion}</div>
+      `;
+      document.getElementById('ctkFooterBrand').textContent = `Copia de cierre · Sistema desarrollado por ${DEVELOPER_BRAND}`;
+      document.getElementById('cierreTicketModal').style.display = 'flex';
+    }
+
+    function cerrarCierreTicketModal() {
+      const m = document.getElementById('cierreTicketModal');
+      m.classList.remove('printing-modal');
+      m.style.display = 'none';
+      if (pendingNextUserAfterClose) {
+        pendingNextUserAfterClose = false;
+        lockForNextUser(
+          'Turno Cerrado · Abrir Siguiente Turno',
+          'El empleado que recibe debe ingresar su usuario, contraseña y monto en caja para abrir turno.'
+        );
+      }
     }
 
     function renderContext() {
@@ -1827,7 +2087,7 @@
         trn.errores.unshift({
           ts: Date.now(),
           motivo: 'Diferencia en cierre de caja',
-          detalle: `Contado ${fmt(contado)} vs Esperado ${fmt(trn.efectivo_esperado)} (Diferencia ${fmt(dif)}).`
+          detalle: `Contado ${fmt(contado)} vs Esperado ${fmt(trn.efectivo_esperado)} (${dif < 0 ? 'Faltante' : 'Restante'} ${fmt(Math.abs(dif))}).`
         });
       }
 
@@ -1839,19 +2099,20 @@
       trn.arqueo_json = arqueo;
       trn.observaciones = document.getElementById('cierreObs').value.trim();
       trn.cerrado_at = Date.now();
+      const diag = calcularDiagnosticoCierre(trn);
+      trn.diagnostico_estado = diag.estadoCorto;
+      trn.diagnostico_explicacion = diag.explicacion;
 
       enqueueSync('turnos_caja', trn);
-      audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · Dif ${fmt(dif)} · Errores: ${trn.errores.length}`);
+      audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · ${diag.estadoCorto} · Errores: ${trn.errores.length}`);
       document.querySelectorAll('.denom-input').forEach(i => i.value = 0);
       document.getElementById('cierreObs').value = '';
       calcArqueo();
+      pendingNextUserAfterClose = true;
       saveDB();
       renderAll();
+      abrirCierreTicketModal(trn);
       toast(`Turno cerrado. Se guardaron ${conteoFinal} ventas.`);
-      lockForNextUser(
-        'Turno Cerrado · Abrir Siguiente Turno',
-        'El empleado que recibe debe ingresar su usuario, contraseña y monto en caja para abrir turno.'
-      );
     }
 
     function renderHistorialVentas() {
@@ -1944,6 +2205,8 @@
       document.getElementById('supervisorWorkspace').style.display = supervisorUnlocked ? 'block' : 'none';
       if (!supervisorUnlocked) return;
 
+      selectSupervisorSection(activeSupSection);
+
       document.getElementById('supVentasPorEmpleadoBody').innerHTML = DB.usuarios.map(u => {
         const turnoAbiertoEmp = DB.turnos_caja.find(t => t.usuario_id === u.id && t.estado === 'abierto');
         const ventasTurno = turnoAbiertoEmp ? Number(turnoAbiertoEmp.conteo_ventas || 0) : 0;
@@ -2005,15 +2268,27 @@
 
       const cerrados = DB.turnos_caja.filter(t => t.estado === 'cerrado');
       document.getElementById('turnosHistorialBody').innerHTML = cerrados.length
-        ? cerrados.map(t => `
-          <tr>
-            <td class="mono">${t.id}</td>
-            <td class="right mono"><b>${Number(t.conteo_ventas || 0)}</b></td>
-            <td class="right mono">${fmt(t.monto_ventas_turno || 0)}</td>
-            <td class="right mono">${fmt(t.diferencia)}</td>
-          </tr>
-        `).join('')
-        : `<tr><td colspan="4" class="muted">Sin turnos cerrados</td></tr>`;
+        ? cerrados.map(t => {
+          const empNom = DB.usuarios.find(u => u.id === t.usuario_id)?.nombre || t.usuario_id;
+          const cajNom = DB.cajas.find(c => c.id === t.caja_id)?.nombre || t.caja_id;
+          const errCant = Array.isArray(t.errores) ? t.errores.length : 0;
+          const diag = calcularDiagnosticoCierre(t);
+          const pillCls = Number(t.diferencia || 0) === 0 ? 'ok' : (Number(t.diferencia || 0) < 0 ? 'danger' : 'warn');
+          return `
+            <tr>
+              <td class="mono">${new Date(t.cerrado_at || Date.now()).toLocaleString()}</td>
+              <td><b>${empNom}</b></td>
+              <td>${cajNom}</td>
+              <td class="right mono"><b>${Number(t.conteo_ventas || 0)}</b> (${fmt(t.monto_ventas_turno || 0)})</td>
+              <td class="right"><span class="pill ${pillCls}">${diag.estadoCorto}</span></td>
+              <td class="right mono">${errCant}</td>
+              <td class="right">
+                <button type="button" class="small secondary" onclick="abrirCierreTicketModal(DB.turnos_caja.find(x => x.id === '${t.id}'))">Ver Cierre</button>
+              </td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="7" class="muted">Sin cierres de turno registrados</td></tr>`;
 
       const kSel = document.getElementById('kardexProdSelect');
       kSel.innerHTML = DB.productos.filter(p => p.activo).map(p => `<option value="${p.id}">${p.sku} - ${p.nombre}</option>`).join('');
@@ -2119,6 +2394,7 @@
 
     function lockSupervisor() {
       supervisorUnlocked = false;
+      document.getElementById('supSubdrawer').classList.remove('open');
       renderSupervisorArea();
       toast('Área de Supervisor bloqueada.');
     }
@@ -2339,6 +2615,21 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
+    document.getElementById('btnSupSubmenu').addEventListener('click', e => {
+      e.stopPropagation();
+      document.getElementById('supSubdrawer').classList.toggle('open');
+    });
+    document.querySelectorAll('.sup-sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.supsec));
+    });
+    document.addEventListener('click', e => {
+      const subdrawer = document.getElementById('supSubdrawer');
+      const btn = document.getElementById('btnSupSubmenu');
+      if (subdrawer && btn && !subdrawer.contains(e.target) && !btn.contains(e.target)) {
+        subdrawer.classList.remove('open');
+      }
+    });
+
     document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
       document.getElementById('mesasPopPanel').classList.toggle('open');
     });
@@ -2346,6 +2637,7 @@
       document.getElementById('mesasPopPanel').classList.remove('open');
     });
 
+    document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
     document.getElementById('posCliente').addEventListener('change', syncClienteFieldsFromSelect);
     document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
     document.getElementById('payRecibido').addEventListener('input', updateDevolver);
