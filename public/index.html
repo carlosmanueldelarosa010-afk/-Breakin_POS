@@ -1206,8 +1206,14 @@
       </div>
 
       <div style="margin-top:10px; margin-bottom:14px;">
-        <label class="muted">Nota / Modificador personalizado</label>
-        <input id="modCustomInput" placeholder="Ej. Sin azúcar, extra pistacho..." style="width:100%; margin-top:4px;" />
+        <label class="muted">Nota / Modificador personalizado (heladería)</label>
+        <div class="row-flex" style="margin-top:5px; margin-bottom:6px;">
+          <button type="button" class="mod-chip" onclick="appendQuickNote('Sin nueces')">Sin nueces</button>
+          <button type="button" class="mod-chip" onclick="appendQuickNote('Toppings aparte')">Toppings aparte</button>
+          <button type="button" class="mod-chip" onclick="appendQuickNote('Poca azúcar')">Poca azúcar</button>
+          <button type="button" class="mod-chip" onclick="appendQuickNote('Bien frío')">Bien frío</button>
+        </div>
+        <input id="modCustomInput" placeholder="Ej. Sin azúcar, toppings aparte..." style="width:100%; margin-top:4px;" />
       </div>
       <div class="row-flex" style="justify-content:flex-end;">
         <button type="button" class="secondary small" id="btnCancelModModal">Cancelar</button>
@@ -1285,12 +1291,8 @@
       <span>2. Seguimiento y Cierre</span>
       <span class="muted mono">RD$</span>
     </button>
-    <button type="button" class="nav-item-btn" data-tab="historial">
-      <span>3. Historial de Ventas</span>
-      <span class="muted mono">NCF</span>
-    </button>
     <button type="button" class="nav-item-btn" data-tab="delivery_hist">
-      <span>4. PedidosYa / Uber Eats</span>
+      <span>3. PedidosYa / Uber Eats</span>
       <span class="pill py mono" id="drawerDeliveryCountBadge">0</span>
     </button>
   </aside>
@@ -2160,18 +2162,24 @@
         { id: 'usr-4', nombre: 'Contador RD', rol: 'contador', pin: '9999', comision_pct: 0 }
       ],
       productos: [
-        { id: 'p-1', sku: 'HEL-001', nombre: 'Vaso 2 Bolas', categoria: 'Helados', unidad: 'VASO', precio_venta: 180, costo_promedio: 65, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 2, max_syrops: 1, activo: 1 },
-        { id: 'p-2', sku: 'HEL-002', nombre: 'Cono Waffle 1 Bola', categoria: 'Helados', unidad: 'CONO', precio_venta: 140, costo_promedio: 48, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 1, max_syrops: 1, activo: 1 },
-        { id: 'p-3', sku: 'SUN-001', nombre: 'Sundae Brownie', categoria: 'Sundaes', unidad: 'VASO', precio_venta: 290, costo_promedio: 110, itbis_aplicable: 1, punto_reorden: 8, max_toppings: 3, max_syrops: 2, activo: 1 },
-        { id: 'p-4', sku: 'TOP-001', nombre: 'Lluvia Chocolate', categoria: 'Toppings', unidad: 'OZ', precio_venta: 45, costo_promedio: 12, itbis_aplicable: 1, punto_reorden: 20, max_toppings: 0, max_syrops: 0, activo: 1 },
-        { id: 'p-5', sku: 'LLE-001', nombre: 'Pinta Para Llevar', categoria: 'Llevar', unidad: 'PINTA', precio_venta: 420, costo_promedio: 170, itbis_aplicable: 1, punto_reorden: 6, max_toppings: 0, max_syrops: 0, activo: 1 }
+        { id: 'p-1', sku: 'HEL-001', nombre: 'Vaso 1 Bola', categoria: 'Helados', unidad: 'VASO', precio_venta: 130, costo_promedio: 45, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 1, max_syrops: 1, activo: 1 },
+        { id: 'p-2', sku: 'HEL-002', nombre: 'Vaso 2 Bolas', categoria: 'Helados', unidad: 'VASO', precio_venta: 180, costo_promedio: 65, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 2, max_syrops: 1, activo: 1 },
+        { id: 'p-3', sku: 'HEL-003', nombre: 'Cono Barquilla 1 Bola', categoria: 'Helados', unidad: 'CONO', precio_venta: 145, costo_promedio: 50, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 1, max_syrops: 1, activo: 1 },
+        { id: 'p-4', sku: 'HEL-004', nombre: 'Cono Waffle 2 Bolas', categoria: 'Helados', unidad: 'CONO', precio_venta: 210, costo_promedio: 78, itbis_aplicable: 1, punto_reorden: 12, max_toppings: 2, max_syrops: 1, activo: 1 },
+        { id: 'p-5', sku: 'SUN-001', nombre: 'Sundae Brownie', categoria: 'Sundaes', unidad: 'VASO', precio_venta: 290, costo_promedio: 110, itbis_aplicable: 1, punto_reorden: 8, max_toppings: 3, max_syrops: 2, activo: 1 },
+        { id: 'p-6', sku: 'TOP-001', nombre: 'Lluvia Chocolate', categoria: 'Toppings', unidad: 'OZ', precio_venta: 45, costo_promedio: 12, itbis_aplicable: 1, punto_reorden: 20, max_toppings: 0, max_syrops: 0, activo: 1 },
+        { id: 'p-7', sku: 'LLE-001', nombre: 'Pinta Para Llevar', categoria: 'Llevar', unidad: 'PINTA', precio_venta: 420, costo_promedio: 170, itbis_aplicable: 1, punto_reorden: 6, max_toppings: 0, max_syrops: 0, activo: 1 },
+        { id: 'p-8', sku: 'BEB-001', nombre: 'Agua Embotellada', categoria: 'Bebidas', unidad: 'UND', precio_venta: 50, costo_promedio: 15, itbis_aplicable: 1, punto_reorden: 24, max_toppings: 0, max_syrops: 0, activo: 1 }
       ],
       existencias: [
         { almacen_id: 'alm-1', producto_id: 'p-1', cantidad: 60 },
-        { almacen_id: 'alm-1', producto_id: 'p-2', cantidad: 45 },
-        { almacen_id: 'alm-1', producto_id: 'p-3', cantidad: 12 },
-        { almacen_id: 'alm-1', producto_id: 'p-4', cantidad: 80 },
-        { almacen_id: 'alm-1', producto_id: 'p-5', cantidad: 4 }
+        { almacen_id: 'alm-1', producto_id: 'p-2', cantidad: 60 },
+        { almacen_id: 'alm-1', producto_id: 'p-3', cantidad: 45 },
+        { almacen_id: 'alm-1', producto_id: 'p-4', cantidad: 35 },
+        { almacen_id: 'alm-1', producto_id: 'p-5', cantidad: 18 },
+        { almacen_id: 'alm-1', producto_id: 'p-6', cantidad: 80 },
+        { almacen_id: 'alm-1', producto_id: 'p-7', cantidad: 15 },
+        { almacen_id: 'alm-1', producto_id: 'p-8', cantidad: 50 }
       ],
       kardex_movimientos: [],
       turnos_caja: [],
@@ -3669,6 +3677,16 @@
       document.getElementById('itemOptionsModal').style.display = 'none';
     }
 
+    function appendQuickNote(noteText) {
+      const inp = document.getElementById('modCustomInput');
+      if (!inp) return;
+      const parts = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!parts.includes(noteText)) {
+        parts.push(noteText);
+        inp.value = parts.join(', ');
+      }
+    }
+
     function saveItemOptionsModal() {
       const customText = document.getElementById('modCustomInput').value.trim();
 
@@ -4012,6 +4030,27 @@
       toast(isDelivery ? `Pedido ${orderNum} (${canal}) registrado · ${ncf}` : `Venta cobrada (${mesa}) · ${ncf}`);
     }
 
+    function validarStockCarrito(almacenId = getAlmacenActual().id) {
+      const requeridos = new Map();
+      for (const item of DB.cart) {
+        const prev = requeridos.get(item.producto_id) || 0;
+        requeridos.set(item.producto_id, prev + Number(item.cantidad || 0));
+      }
+      for (const [prodId, cantReq] of requeridos.entries()) {
+        const prod = DB.productos.find(p => p.id === prodId);
+        const disp = getStock(prodId, almacenId);
+        if (disp < cantReq) {
+          return {
+            ok: false,
+            nombre: prod ? prod.nombre : prodId,
+            disponible: disp,
+            requerido: cantReq
+          };
+        }
+      }
+      return { ok: true };
+    }
+
     function cobrarVenta() {
       if (isChargingSale) return;
       isChargingSale = true;
@@ -4024,6 +4063,16 @@
         if (!DB.cart.length) {
           registrarErrorTurno('Ticket vacío', 'Intentó cobrar sin productos agregados en el ticket.');
           toast('El ticket está vacío.');
+          return;
+        }
+
+        const stockCheck = validarStockCarrito(trn.almacen_id || getAlmacenActual().id);
+        if (!stockCheck.ok) {
+          registrarErrorTurno(
+            'Stock insuficiente',
+            `${stockCheck.nombre}: requerido ${stockCheck.requerido}, disponible ${stockCheck.disponible}.`
+          );
+          toast(`Sin stock suficiente de ${stockCheck.nombre} (disp: ${stockCheck.disponible}).`);
           return;
         }
 
