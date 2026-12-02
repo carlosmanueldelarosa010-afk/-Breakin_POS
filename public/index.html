@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BreakPOS · Tech Edition</title>
+  <title>BreakPOS · Breaking Technology Company</title>
   <style>
     :root {
       --bg: #060b12;
@@ -23,15 +23,15 @@
       --ok: #10b981;
       --ok-bg: rgba(16, 185, 129, 0.15);
       --radius: 12px;
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
       background:
-        radial-gradient(circle at 12% 0%, rgba(6, 182, 212, 0.11), transparent 38%),
-        radial-gradient(circle at 90% 8%, rgba(56, 189, 248, 0.08), transparent 42%),
+        radial-gradient(circle at 12% 0%, rgba(6, 182, 212, 0.13), transparent 40%),
+        radial-gradient(circle at 90% 8%, rgba(56, 189, 248, 0.09), transparent 44%),
         var(--bg);
       color: var(--text);
       line-height: 1.4;
@@ -65,8 +65,8 @@
     }
     .hamburger-btn:hover { border-color: var(--primary); color: var(--accent); }
     .brand-badge {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(56, 189, 248, 0.08));
       border: 1px solid rgba(6, 182, 212, 0.45);
@@ -75,6 +75,14 @@
       font-weight: 900;
       font-size: 13px;
       color: var(--accent);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 3px;
     }
     .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.2px; color: var(--text); }
     .brand-sub {
@@ -479,32 +487,141 @@
       gap: 8px;
     }
 
-    /* Bloqueo de sesión y apertura de turno */
+    /* Inicio de sesión mejorado con presentación de la empresa */
     .auth-gate {
       position: fixed;
       inset: 0;
-      background: rgba(5, 10, 18, 0.96);
-      backdrop-filter: blur(8px);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(6, 182, 212, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(2, 132, 199, 0.14), transparent 45%),
+        rgba(4, 9, 16, 0.97);
+      backdrop-filter: blur(12px);
       z-index: 90;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
+      overflow-y: auto;
     }
-    .auth-card {
+    .auth-showcase {
       width: 100%;
-      max-width: 410px;
+      max-width: 880px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: var(--shadow);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
     }
-    .gate-welcome {
-      background: rgba(6, 182, 212, 0.08);
-      border: 1px solid rgba(6, 182, 212, 0.25);
+    @media (max-width: 820px) {
+      .auth-showcase { grid-template-columns: 1fr; max-width: 440px; }
+    }
+    .auth-brand-panel {
+      background:
+        linear-gradient(160deg, rgba(6, 182, 212, 0.16) 0%, rgba(12, 22, 34, 0.96) 52%, rgba(8, 15, 25, 1) 100%);
+      border-right: 1px solid var(--border);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .auth-brand-panel { border-right: none; border-bottom: 1px solid var(--border); padding: 18px; }
+    }
+    .btc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+    .btc-hero-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      margin: 12px 0 6px;
+      line-height: 1.15;
+    }
+    .btc-hero-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+    .btc-highlights {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 14px;
+    }
+    @media (max-width: 480px) {
+      .btc-highlights { grid-template-columns: 1fr; }
+    }
+    .btc-feat {
+      background: rgba(6, 11, 18, 0.65);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 11px;
+    }
+    .btc-feat b { display: block; font-size: 12px; color: var(--text); }
+    .btc-feat span { font-size: 11px; color: var(--muted); }
+    .client-preview-card {
+      background: rgba(18, 32, 48, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .client-preview-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .client-preview-logo img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      padding: 4px;
+    }
+    .client-preview-placeholder {
+      font-size: 10px;
+      font-weight: 800;
+      color: #334155;
+      text-align: center;
+      padding: 4px;
+    }
+    .auth-form-panel {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    @media (max-width: 820px) {
+      .auth-form-panel { padding: 18px; }
+    }
+    .gate-welcome {
+      background: rgba(6, 182, 212, 0.09);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
       font-size: 12.5px;
       color: var(--text);
       margin-bottom: 12px;
@@ -514,6 +631,36 @@
       color: var(--muted);
       letter-spacing: 0.3px;
       user-select: none;
+    }
+
+    /* Logo uploader en configuración de empresa */
+    .logo-upload-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .logo-slot-box {
+      width: 84px;
+      height: 84px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .logo-slot-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      padding: 5px;
     }
 
     /* Modales imprimibles estilo recibo térmico 80mm */
@@ -539,6 +686,20 @@
       padding-bottom: 8px;
       margin-bottom: 8px;
       border-bottom: 1px dashed #9ca3af;
+    }
+    .thermal-logo-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .thermal-logo-img {
+      max-width: 150px;
+      max-height: 54px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
     }
     .thermal-emp-name { font-weight: 800; font-size: 13px; text-transform: uppercase; }
     .thermal-emp-sub { font-size: 10px; color: #374151; margin-top: 1px; }
@@ -645,35 +806,81 @@
         border-radius: 0 !important;
         padding: 2mm !important;
       }
+      .thermal-logo-img {
+        filter: grayscale(100%) contrast(140%);
+      }
       .no-print { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <!-- Pantalla de inicio de sesión y apertura de turno -->
+  <!-- Inicio de sesión mejorado con presentación de Breaking Technology Company y empresa cliente -->
   <div class="auth-gate" id="authGate">
-    <div class="auth-card">
-      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
-        <div style="font-size:18px; font-weight:800;" id="authGateTitle">Inicio de Sesión y Apertura de Turno</div>
-        <span class="fixed-dev-small" id="fixedDevLabel">Breaking Technology Company</span>
+    <div class="auth-showcase">
+      <div class="auth-brand-panel">
+        <div>
+          <div class="btc-pill">⚡ Breaking Technology Company</div>
+          <div class="btc-hero-title">BreakPOS · Punto de Venta de Alta Precisión</div>
+          <p class="btc-hero-desc">
+            Plataforma desarrollada por <b>Breaking Technology Company</b> para operar en caja con control de turnos,
+            comprobantes fiscales, seguimiento de efectivo y respaldo continuo en la nube.
+          </p>
+
+          <div class="btc-highlights">
+            <div class="btc-feat">
+              <b>Turnos y Arqueo</b>
+              <span>Control de apertura, conteo por denominación y cierre.</span>
+            </div>
+            <div class="btc-feat">
+              <b>Comprobantes e-CF</b>
+              <span>Consumo, crédito fiscal con RNC, notas y código QR.</span>
+            </div>
+            <div class="btc-feat">
+              <b>Modo Offline + Sync</b>
+              <span>Sigue cobrando sin conexión y sincroniza al volver la red.</span>
+            </div>
+            <div class="btc-feat">
+              <b>Anti-Duplicados</b>
+              <span>Alerta automática ante NCF, verifón o cobros repetidos.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="client-preview-card">
+          <div class="client-preview-logo" id="gateClientLogoBox">
+            <span class="client-preview-placeholder">LOGO</span>
+          </div>
+          <div style="min-width:0; flex:1;">
+            <div class="muted" style="font-size:10.5px; text-transform:uppercase; letter-spacing:0.6px;">Empresa Operando</div>
+            <div style="font-weight:800; font-size:14px; color:var(--text);" id="gateClientNameTxt">Empresa Cliente</div>
+            <div class="muted mono" id="gateClientRncTxt">RNC: -</div>
+          </div>
+        </div>
       </div>
-      <div class="gate-welcome" id="gateWelcomeBanner">¡Bienvenido! Listo para iniciar operación.</div>
-      <div class="muted" id="authGateSubtitle" style="margin-bottom:12px;">
-        Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.
+
+      <div class="auth-form-panel">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+          <div style="font-size:18px; font-weight:800;" id="authGateTitle">Inicio de Sesión y Apertura de Turno</div>
+          <span class="fixed-dev-small" id="fixedDevLabel">Breaking Technology Company</span>
+        </div>
+        <div class="gate-welcome" id="gateWelcomeBanner">¡Bienvenido! Listo para iniciar operación.</div>
+        <div class="muted" id="authGateSubtitle" style="margin-bottom:12px;">
+          Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="muted">Usuario</label>
+          <select id="gateUserSelect" style="width:100%; margin-top:4px;"></select>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="muted">Contraseña / PIN</label>
+          <input type="password" id="gatePinInput" placeholder="Ingresa tu contraseña o PIN" style="width:100%; margin-top:4px;" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label class="muted">Monto recibido en caja RD$</label>
+          <input type="number" id="gateMontoCajaInput" value="0" min="0" step="50" class="mono" style="width:100%; margin-top:4px;" />
+        </div>
+        <button type="button" class="primary" style="width:100%; padding:11px 14px; font-size:14px;" id="btnGateOpenShift">Abrir Turno</button>
       </div>
-      <div style="margin-bottom:10px;">
-        <label class="muted">Usuario</label>
-        <select id="gateUserSelect" style="width:100%; margin-top:4px;"></select>
-      </div>
-      <div style="margin-bottom:10px;">
-        <label class="muted">Contraseña / PIN</label>
-        <input type="password" id="gatePinInput" placeholder="Ingresa tu contraseña o PIN" style="width:100%; margin-top:4px;" />
-      </div>
-      <div style="margin-bottom:14px;">
-        <label class="muted">Monto recibido en caja RD$</label>
-        <input type="number" id="gateMontoCajaInput" value="0" min="0" step="50" class="mono" style="width:100%; margin-top:4px;" />
-      </div>
-      <button type="button" class="primary" style="width:100%;" id="btnGateOpenShift">Abrir Turno</button>
     </div>
   </div>
 
@@ -725,10 +932,10 @@
   <header>
     <div class="brand-wrap">
       <button type="button" class="hamburger-btn" id="btnOpenDrawer" title="Abrir menú de navegación">☰</button>
-      <div class="brand-badge">BP</div>
+      <div class="brand-badge" id="hdrBrandBadge">BP</div>
       <div>
         <div class="brand-title" id="empresaHeaderTitle">Empresa Cliente</div>
-        <span class="brand-sub">BREAKPOS · TECH EDITION</span>
+        <span class="brand-sub">BREAKPOS · BREAKING TECHNOLOGY COMPANY</span>
       </div>
     </div>
     <div class="ctx-bar">
@@ -1043,7 +1250,7 @@
                 <button type="button" class="sup-sub-btn" data-supsec="caja_pagos"><span>Caja y Métodos de Pago</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="empleados"><span>Empleados</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="productos_kardex"><span>Productos y Ajuste de Inventario</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="empresa_bienvenida"><span>Empresa y Bienvenida</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="empresa_bienvenida"><span>Empresa, Logo y Bienvenida</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="clientes_auditoria"><span>Clientes y Auditoría</span></button>
               </div>
             </div>
@@ -1298,7 +1505,7 @@
 
         <div id="supsec-empresa_bienvenida" class="sup-section" style="display:none;">
           <div class="card">
-            <h3><span>Empresa Cliente y Mensaje de Bienvenida</span></h3>
+            <h3><span>Empresa Cliente, Logo y Mensaje de Bienvenida</span></h3>
             <div class="grid cols-2">
               <div>
                 <label class="muted">Nombre de la empresa que usará el sistema</label>
@@ -1309,11 +1516,39 @@
                 <input id="cfgEmpresaRnc" placeholder="RNC" class="mono" style="width:100%; margin-top:4px;" />
               </div>
             </div>
+
+            <div class="grid cols-2" style="margin-top:10px;">
+              <div>
+                <label class="muted">Ubicación / Dirección en factura</label>
+                <input id="cfgEmpresaUbicacion" placeholder="Ej. Bávaro, Punta Cana, Rep. Dom." style="width:100%; margin-top:4px;" />
+              </div>
+              <div>
+                <label class="muted">Teléfono en factura</label>
+                <input id="cfgEmpresaTelefono" placeholder="Ej. 809-000-0000" class="mono" style="width:100%; margin-top:4px;" />
+              </div>
+            </div>
+
+            <div style="margin-top:10px;">
+              <label class="muted">Logo de la empresa cliente (aparece en pantalla y en la factura impresa)</label>
+              <div class="logo-upload-box">
+                <div class="logo-slot-box" id="cfgLogoPreviewBox">
+                  <span class="client-preview-placeholder">Sin logo</span>
+                </div>
+                <div style="flex:1; min-width:220px;">
+                  <input type="file" id="cfgLogoFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+                  <div class="muted" style="margin-top:4px;">PNG, JPG, WEBP o SVG (recomendado fondo claro o transparente, hasta 600 KB).</div>
+                  <div class="row-flex" style="margin-top:8px;">
+                    <button type="button" class="danger small" id="btnRemoveLogo">Quitar Logo</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div style="margin-top:10px;">
               <label class="muted">Mensaje de bienvenida en inicio de sesión</label>
               <input id="cfgWelcomeMsg" placeholder="Ej. ¡Bienvenido al turno! Revisa tu caja antes de cobrar." style="width:100%; margin-top:4px;" />
             </div>
-            <div class="row-flex" style="margin-top:10px;">
+            <div class="row-flex" style="margin-top:12px;">
               <button type="button" class="primary small" id="btnGuardarEmpresa">Guardar Configuración</button>
             </div>
           </div>
@@ -1348,10 +1583,13 @@
     </section>
   </main>
 
-  <!-- Modal de Ticket de Venta Imprimible (Formato Térmico e-CF) -->
+  <!-- Modal de Ticket de Venta Imprimible (Formato Térmico e-CF con Logo) -->
   <div class="modal-backdrop" id="ticketModal">
     <div class="modal-card">
       <div class="thermal-header">
+        <div class="thermal-logo-wrap" id="tkLogoWrap" style="display:none;">
+          <img id="tkLogoImg" class="thermal-logo-img" alt="Logo empresa" />
+        </div>
         <div class="thermal-emp-name" id="tkEmpresaNombre"></div>
         <div class="thermal-emp-sub" id="tkEmpresaRnc"></div>
         <div class="thermal-emp-sub" id="tkEmpresaUbicacion"></div>
@@ -1423,8 +1661,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v10';
-    // Si tu Worker está en otro dominio, escribe aquí la URL base (ej. 'https://breakpos-worker.tu-cuenta.workers.dev')
+    const STORAGE_KEY = 'breakpos.fase1.v11';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -1441,7 +1678,7 @@
       caja_pagos: 'Caja y Métodos de Pago',
       empleados: 'Empleados',
       productos_kardex: 'Productos y Ajuste de Inventario',
-      empresa_bienvenida: 'Empresa y Bienvenida',
+      empresa_bienvenida: 'Empresa, Logo y Bienvenida',
       clientes_auditoria: 'Clientes y Auditoría'
     };
 
@@ -1456,6 +1693,7 @@
     let activeSupSection = 'ventas_emp';
     let pendingNextUserAfterClose = false;
     let isChargingSale = false;
+    let draftLogoDataUrl = '';
 
     const seedData = () => ({
       online: true,
@@ -1469,6 +1707,7 @@
         rnc: '131998877',
         ubicacion: 'Bávaro, Punta Cana, Rep. Dom.',
         telefono: '',
+        logo_data_url: '',
         moneda_base: 'DOP',
         itbis_porcentaje: 18
       }],
@@ -1524,7 +1763,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v10', detalle: 'Entorno inicializado con formato de ticket térmico e-CF' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v11', detalle: 'Inicializado con presentación de empresa, logo en factura y ticket térmico e-CF' }
       ],
       session: {
         authenticated: false,
@@ -1540,19 +1779,20 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
+          if (!Array.isArray(parsed.empresas) || !parsed.empresas.length) {
+            parsed.empresas = seedData().empresas;
+          } else if (typeof parsed.empresas[0].logo_data_url !== 'string') {
+            parsed.empresas[0].logo_data_url = '';
+          }
           if (!Array.isArray(parsed.metodos_pago) || !parsed.metodos_pago.length) {
-            parsed.metodos_pago = [
-              { id: 'pm-efectivo', nombre: 'Efectivo', es_efectivo: true, es_tarjeta: false },
-              { id: 'pm-tarjeta', nombre: 'Tarjeta', es_efectivo: false, es_tarjeta: true },
-              { id: 'pm-transferencia', nombre: 'Transferencia', es_efectivo: false, es_tarjeta: false }
-            ];
+            parsed.metodos_pago = seedData().metodos_pago;
           }
           if (!Array.isArray(parsed.clientes) || !parsed.clientes.length) {
-            parsed.clientes = [{ id: 'cli-1', nombre: 'CONSUMIDOR FINAL', empresa_cliente: '', rnc_cedula: '' }];
+            parsed.clientes = seedData().clientes;
           }
           if (!parsed.welcome_message) {
             parsed.welcome_message = '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.';
@@ -1916,6 +2156,17 @@
       };
     }
 
+    function renderBrandLogoSlot(containerEl, logoDataUrl, fallbackText = 'BP', isLightBg = false) {
+      if (!containerEl) return;
+      if (logoDataUrl) {
+        containerEl.innerHTML = `<img src="${logoDataUrl}" alt="Logo empresa" />`;
+      } else if (isLightBg) {
+        containerEl.innerHTML = `<span class="client-preview-placeholder">${fallbackText}</span>`;
+      } else {
+        containerEl.textContent = fallbackText;
+      }
+    }
+
     function renderAuthGate(title = gateReasonTitle, subtitle = gateReasonSubtitle) {
       gateReasonTitle = title;
       gateReasonSubtitle = subtitle;
@@ -1926,10 +2177,15 @@
       if (prev && DB.usuarios.some(u => u.id === prev)) sel.value = prev;
       else if (DB.usuarios.some(u => u.id === DB.ctx.usuario_id)) sel.value = DB.ctx.usuario_id;
 
+      const emp = DB.empresas[0] || {};
       document.getElementById('fixedDevLabel').textContent = DEVELOPER_BRAND;
       document.getElementById('gateWelcomeBanner').textContent = DB.welcome_message || '¡Bienvenido al sistema!';
       document.getElementById('authGateTitle').textContent = title;
       document.getElementById('authGateSubtitle').textContent = subtitle;
+      document.getElementById('gateClientNameTxt').textContent = emp.nombre_comercial || emp.razon_social || 'Empresa Cliente';
+      document.getElementById('gateClientRncTxt').textContent = emp.rnc ? `RNC: ${emp.rnc}` : 'RNC no registrado';
+      renderBrandLogoSlot(document.getElementById('gateClientLogoBox'), emp.logo_data_url || '', 'LOGO', true);
+
       gate.style.display = sessionAuthenticated ? 'none' : 'flex';
     }
 
@@ -2383,10 +2639,21 @@
     }
 
     function abrirTicketModal(venta) {
-      const emp = DB.empresas[0] || { nombre_comercial: 'Empresa Cliente', rnc: '', ubicacion: '' };
+      const emp = DB.empresas[0] || { nombre_comercial: 'Empresa Cliente', rnc: '', ubicacion: '', telefono: '', logo_data_url: '' };
       const suc = DB.sucursales.find(s => s.id === venta.sucursal_id) || DB.sucursales[0];
       const caja = DB.cajas.find(c => c.id === venta.caja_id) || DB.cajas[0];
       const cajero = DB.usuarios.find(u => u.id === venta.cajero_id)?.nombre || 'Cajero';
+
+      const logoWrap = document.getElementById('tkLogoWrap');
+      const logoImg = document.getElementById('tkLogoImg');
+      const logoSrc = venta.empresa_logo_data_url || emp.logo_data_url || '';
+      if (logoSrc) {
+        logoImg.src = logoSrc;
+        logoWrap.style.display = 'flex';
+      } else {
+        logoImg.removeAttribute('src');
+        logoWrap.style.display = 'none';
+      }
 
       document.getElementById('tkEmpresaNombre').textContent = (emp.nombre_comercial || emp.razon_social || 'EMPRESA CLIENTE').toUpperCase();
       document.getElementById('tkEmpresaRnc').textContent = emp.rnc ? `RNC: ${emp.rnc}` : '';
@@ -2548,9 +2815,13 @@
     }
 
     function renderContext() {
-      const emp = DB.empresas[0];
+      const emp = DB.empresas[0] || {};
       document.getElementById('empresaHeaderTitle').textContent = emp.nombre_comercial || emp.razon_social || 'Empresa Cliente';
       document.getElementById('gateWelcomeBanner').textContent = DB.welcome_message || '¡Bienvenido al sistema!';
+      renderBrandLogoSlot(document.getElementById('hdrBrandBadge'), emp.logo_data_url || '', 'BP', false);
+      renderBrandLogoSlot(document.getElementById('gateClientLogoBox'), emp.logo_data_url || '', 'LOGO', true);
+      document.getElementById('gateClientNameTxt').textContent = emp.nombre_comercial || emp.razon_social || 'Empresa Cliente';
+      document.getElementById('gateClientRncTxt').textContent = emp.rnc ? `RNC: ${emp.rnc}` : 'RNC no registrado';
 
       const suc = DB.sucursales.find(s => s.id === DB.ctx.sucursal_id) || DB.sucursales[0];
       DB.ctx.sucursal_id = suc?.id || '';
@@ -2857,6 +3128,7 @@
         const cliObj = DB.clientes.find(c => c.id === cliId);
         const ncf = nextNcf(tipoEcf);
         const alm = getAlmacenActual();
+        const empActual = DB.empresas[0] || {};
         const ventaId = crypto.randomUUID ? crypto.randomUUID() : ('vta-' + Date.now());
 
         const detalles = DB.cart.map((it, i) => {
@@ -2890,6 +3162,7 @@
           cliente_nombre: cliObj ? cliObj.nombre : (cliEmpresa || 'CONSUMIDOR FINAL'),
           cliente_empresa: cliEmpresa,
           cliente_rnc: cliRnc,
+          empresa_logo_data_url: empActual.logo_data_url || '',
           mesa,
           tipo_ecf: tipoEcf,
           ncf,
@@ -3316,6 +3589,44 @@
       }).join('');
     }
 
+    function syncLogoPreviewBox() {
+      const box = document.getElementById('cfgLogoPreviewBox');
+      if (!box) return;
+      if (draftLogoDataUrl) {
+        box.innerHTML = `<img src="${draftLogoDataUrl}" alt="Vista previa logo" />`;
+      } else {
+        box.innerHTML = `<span class="client-preview-placeholder">Sin logo</span>`;
+      }
+    }
+
+    function handleLogoFileChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        e.target.value = '';
+        return toast('Selecciona un archivo de imagen válido.');
+      }
+      if (file.size > 650 * 1024) {
+        e.target.value = '';
+        return toast('La imagen supera los 650 KB. Usa una imagen más ligera.');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftLogoDataUrl = typeof reader.result === 'string' ? reader.result : '';
+        syncLogoPreviewBox();
+        toast('Logo cargado. Pulsa "Guardar Configuración" para aplicarlo.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeLogoDraft() {
+      draftLogoDataUrl = '';
+      const fileInp = document.getElementById('cfgLogoFileInput');
+      if (fileInp) fileInp.value = '';
+      syncLogoPreviewBox();
+      toast('Logo retirado del borrador. Pulsa "Guardar Configuración" para confirmar.');
+    }
+
     function renderSupervisorArea() {
       const dupCount = Array.isArray(DB.duplicateAlerts) ? DB.duplicateAlerts.length : 0;
       const badgeEl = document.getElementById('supDupBadge');
@@ -3438,13 +3749,21 @@
         `;
       }).join('');
 
-      const emp = DB.empresas[0] || { nombre_comercial: '', rnc: '' };
+      const emp = DB.empresas[0] || { nombre_comercial: '', rnc: '', ubicacion: '', telefono: '', logo_data_url: '' };
       const inpNom = document.getElementById('cfgEmpresaNombre');
       const inpRnc = document.getElementById('cfgEmpresaRnc');
+      const inpUbi = document.getElementById('cfgEmpresaUbicacion');
+      const inpTel = document.getElementById('cfgEmpresaTelefono');
       const inpWel = document.getElementById('cfgWelcomeMsg');
       if (inpNom && document.activeElement !== inpNom) inpNom.value = emp.nombre_comercial || '';
       if (inpRnc && document.activeElement !== inpRnc) inpRnc.value = emp.rnc || '';
+      if (inpUbi && document.activeElement !== inpUbi) inpUbi.value = emp.ubicacion || '';
+      if (inpTel && document.activeElement !== inpTel) inpTel.value = emp.telefono || '';
       if (inpWel && document.activeElement !== inpWel) inpWel.value = DB.welcome_message || '';
+      if (!draftLogoDataUrl && emp.logo_data_url) {
+        draftLogoDataUrl = emp.logo_data_url;
+      }
+      syncLogoPreviewBox();
 
       const completadas = DB.ventas.filter(v => v.estado === 'completada');
       const totalVentas = completadas.reduce((a, b) => a + Number(b.total || 0), 0);
@@ -3582,6 +3901,7 @@
       }
       supervisorUnlocked = true;
       document.getElementById('supPinInput').value = '';
+      draftLogoDataUrl = DB.empresas[0]?.logo_data_url || '';
       audit('supervisor.unlock', `Acceso a Área de Supervisor por ${usr.nombre}`);
       saveDB();
       renderSupervisorArea();
@@ -3735,17 +4055,22 @@
       if (!supervisorUnlocked) return;
       const nombre = document.getElementById('cfgEmpresaNombre').value.trim();
       const rnc = document.getElementById('cfgEmpresaRnc').value.trim();
+      const ubicacion = document.getElementById('cfgEmpresaUbicacion').value.trim();
+      const telefono = document.getElementById('cfgEmpresaTelefono').value.trim();
       const welcome = document.getElementById('cfgWelcomeMsg').value.trim();
       if (!nombre) return toast('Ingresa el nombre de la empresa que usará el sistema.');
       DB.empresas[0].nombre_comercial = nombre;
       DB.empresas[0].razon_social = nombre;
       if (rnc) DB.empresas[0].rnc = rnc;
+      DB.empresas[0].ubicacion = ubicacion;
+      DB.empresas[0].telefono = telefono;
+      DB.empresas[0].logo_data_url = draftLogoDataUrl || '';
       if (welcome) DB.welcome_message = welcome;
-      audit('empresa.config', `Configuración actualizada: ${nombre}`);
+      audit('empresa.config', `Configuración y logo actualizados: ${nombre}`);
       saveDB();
       renderAll();
       renderAuthGate();
-      toast('Configuración guardada.');
+      toast('Configuración y logo guardados.');
     }
 
     function cambiarPinEmpleado(userId) {
@@ -3796,6 +4121,7 @@
     }
 
     function restorePersistedSession() {
+      draftLogoDataUrl = DB.empresas[0]?.logo_data_url || '';
       const turnoAbierto = getTurnoAbierto(DB.ctx.caja_id);
       if (turnoAbierto && turnoAbierto.usuario_id) {
         DB.ctx.usuario_id = turnoAbierto.usuario_id;
@@ -3819,6 +4145,9 @@
     document.getElementById('gatePinInput').addEventListener('keydown', e => {
       if (e.key === 'Enter') submitGateOpenShift();
     });
+
+    document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileChange);
+    document.getElementById('btnRemoveLogo').addEventListener('click', removeLogoDraft);
 
     document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
     document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
