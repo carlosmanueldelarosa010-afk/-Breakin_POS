@@ -3,20 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BreakPOS Suite RD Integrado — Breaking Technology Company</title>
+  <title>BreakPOS · Breaking Technology Company</title>
   <style>
     :root {
       --bg: #060b12;
       --surface: #0c1622;
       --surface-2: #122030;
       --surface-3: #182a3e;
-      --card: #122030;
-      --card-2: #182a3e;
       --text: #e8f2ff;
       --muted: #7f9bb5;
       --border: #1d3247;
       --primary: #06b6d4;
-      --primary-dark: #0891b2;
       --primary-ink: #03131a;
       --accent: #38bdf8;
       --warn: #f59e0b;
@@ -25,7 +22,6 @@
       --danger-bg: rgba(239, 68, 68, 0.16);
       --ok: #10b981;
       --ok-bg: rgba(16, 185, 129, 0.15);
-      --purple: #a855f7;
       --py: #ea1d2c;
       --ue: #06c167;
       --radius: 12px;
@@ -41,13 +37,12 @@
         var(--bg);
       color: var(--text);
       line-height: 1.4;
-      min-height: 100vh;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
     /* Top bar tecnológica */
-    header.app-header {
-      background: rgba(10, 19, 30, 0.94);
+    header {
+      background: rgba(10, 19, 30, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 9px 16px;
@@ -72,8 +67,8 @@
     }
     .hamburger-btn:hover { border-color: var(--primary); color: var(--accent); }
     .brand-badge {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(56, 189, 248, 0.08));
       border: 1px solid rgba(6, 182, 212, 0.45);
@@ -95,7 +90,7 @@
     .brand-sub {
       font-size: 9.5px;
       font-weight: 700;
-      letter-spacing: 1.2px;
+      letter-spacing: 1.3px;
       text-transform: uppercase;
       color: var(--primary);
       display: block;
@@ -109,19 +104,8 @@
       padding: 5px 9px;
       font-size: 11.5px;
       color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
     }
     .ctx-tag b { color: var(--text); }
-    .ctx-tag input {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 11.5px;
-    }
 
     select, input, button, textarea {
       font: inherit;
@@ -142,17 +126,17 @@
       transition: transform .08s ease, background .15s ease, border-color .15s ease, opacity .15s ease, box-shadow .18s ease;
     }
     button:active { transform: scale(0.98); }
-    button.primary, .btn-primary {
+    button.primary {
       background: linear-gradient(135deg, #06b6d4, #0284c7);
       color: #f8fafc;
       border-color: rgba(56, 189, 248, 0.5);
     }
-    button.primary:hover, .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 6px 18px rgba(6, 182, 212, 0.28); }
-    button.secondary, .btn-accent { background: var(--surface-2); color: var(--text); }
-    button.secondary:hover, .btn-accent:hover { border-color: var(--primary); background: var(--surface-3); }
-    button.warn, .btn-warn { background: var(--warn); color: #111827; border-color: var(--warn); }
-    button.danger, .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    button.small, .btn-sm { padding: 5px 9px; font-size: 12px; }
+    button.primary:hover { filter: brightness(1.08); box-shadow: 0 6px 18px rgba(6, 182, 212, 0.28); }
+    button.secondary { background: var(--surface-2); color: var(--text); }
+    button.secondary:hover { border-color: var(--primary); background: var(--surface-3); }
+    button.warn { background: var(--warn); color: #111827; border-color: var(--warn); }
+    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    button.small { padding: 5px 9px; font-size: 12px; }
     button.pay-chip.active {
       background: var(--primary);
       color: var(--primary-ink);
@@ -184,45 +168,40 @@
       color: var(--accent);
     }
 
-    .pill, .badge {
+    .pill {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
       border: 1px solid transparent;
     }
-    .pill.ok, .b-green { background: var(--ok-bg); color: var(--ok); border-color: rgba(16, 185, 129, 0.3); }
-    .pill.warn, .b-amber { background: var(--warn-bg); color: var(--warn); border-color: rgba(245, 158, 11, 0.3); }
-    .pill.danger, .b-red { background: var(--danger-bg); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
-    .b-blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
-    .b-purple { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); border-color: rgba(16, 185, 129, 0.3); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(245, 158, 11, 0.3); }
+    .pill.danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
     .pill.py { background: rgba(234, 29, 44, 0.16); color: #fca5a5; border-color: rgba(234, 29, 44, 0.4); }
     .pill.ue { background: rgba(6, 193, 103, 0.16); color: #86efac; border-color: rgba(6, 193, 103, 0.4); }
 
     /* Cajón de navegación de tres barras */
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.7);
       display: none; z-index: 50;
     }
     .drawer-backdrop.open { display: block; }
     .drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 295px;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 275px;
       background: var(--surface); border-right: 1px solid var(--border);
       padding: 16px; z-index: 55; transform: translateX(-100%);
-      transition: transform .2s ease; display: flex; flex-direction: column; gap: 6px;
-      box-shadow: var(--shadow); overflow-y: auto;
+      transition: transform .2s ease; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: var(--shadow);
     }
     .drawer.open { transform: translateX(0); }
     .drawer-head {
       display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
     }
-    .drawer-section {
-      font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
-      color: var(--muted); margin-top: 10px; margin-bottom: 2px;
-    }
+    .drawer-section { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-top: 8px; }
     .nav-item-btn {
-      width: 100%; text-align: left; padding: 9px 11px;
+      width: 100%; text-align: left; padding: 10px 12px;
       background: transparent; border: 1px solid transparent; color: var(--text);
-      display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .nav-item-btn:hover { background: var(--surface-2); border-color: var(--border); }
     .nav-item-btn.active {
@@ -246,7 +225,7 @@
       position: absolute;
       top: 42px;
       left: 0;
-      width: 295px;
+      width: 285px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -277,76 +256,10 @@
       color: var(--accent);
     }
 
-    main { max-width: 1440px; margin: 14px auto; padding: 0 16px 40px; }
+    main { max-width: 1380px; margin: 14px auto; padding: 0 16px 40px; }
     .grid { display: grid; gap: 14px; }
     .cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
     .cols-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-    .cols-4 { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); }
-
-    .suite-form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .suite-field label {
-      display: block;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-    .suite-field input, .suite-field select, .suite-field textarea {
-      width: 100%;
-    }
-    .table-scroll {
-      overflow-x: auto;
-      max-height: 340px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-top: 10px;
-    }
-    pre.dgii-export-box {
-      background: #060b12;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 12px;
-      color: #67e8f9;
-      max-height: 210px;
-      overflow: auto;
-      white-space: pre;
-      margin: 6px 0 0;
-    }
-    .labels-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .label-sticker {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px dashed #334155;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 11.5px;
-    }
-    .label-sticker .barcode {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      background: #f1f5f9;
-      padding: 4px;
-      text-align: center;
-      margin: 4px 0;
-      border-radius: 4px;
-    }
-    .semaforo-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .s-green { background: #10b981; box-shadow: 0 0 8px #10b981; }
-    .s-amber { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-    .s-red { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
     .quick-sale-bar {
       background: var(--surface);
@@ -436,7 +349,7 @@
       padding: 14px;
       box-shadow: var(--shadow);
     }
-    .card h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     .prod-grid {
       display: grid;
@@ -606,7 +519,7 @@
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
-    th { color: var(--muted); font-size: 12px; background: var(--surface-2); position: sticky; top: 0; z-index: 2; }
+    th { color: var(--muted); font-size: 12px; background: var(--surface-2); }
     .right { text-align: right; }
     .total-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 10px; }
     .total-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 12.5px; }
@@ -1125,31 +1038,30 @@
         <div>
           <div class="btc-pill">
             <span class="live-dot"></span>
-            <span>Breaking Technology Company · Suite RD Unificada</span>
+            <span>Breaking Technology Company · POS Activo</span>
           </div>
-          <div class="btc-hero-title">BreakPOS Suite RD · Precisión y Control Total</div>
+          <div class="btc-hero-title">BreakPOS · Precisión en Cada Cobro</div>
           <p class="btc-hero-desc">
-            Plataforma unificada por <b>Breaking Technology Company</b>: venta rápida con turnos en vivo,
-            mesas en espera (M1–M6), pedidos PedidosYa/Uber Eats, formatos DGII (606/607/608), retenciones,
-            inventario físico/traslados/etiquetas, compras, caja chica, contabilidad y conciliación Verifón.
+            Sistema diseñado por <b>Breaking Technology Company</b> con control de turnos en vivo,
+            comprobantes fiscales e-CF, límites de toppings y syrops por producto, mesas en espera y respaldo continuo.
           </p>
 
           <div class="btc-highlights">
             <div class="btc-feat">
-              <b>POS, Turnos y Mesas (M1–M6)</b>
-              <span>Arqueo en vivo, corrección efectivo/tarjeta y canales delivery.</span>
+              <b>Turnos y Arqueo en Vivo</b>
+              <span>Conteo de billetes, cuadre al instante y corrección de pagos.</span>
             </div>
             <div class="btc-feat">
-              <b>DGII (606/607/608) y Retenciones</b>
-              <span>Calculadora ISR/ITBIS, estados e-CF y exportación de formatos.</span>
+              <b>Toppings, Syrops y Extras</b>
+              <span>Cantidades incluidas editables y cobro automático de extras.</span>
             </div>
             <div class="btc-feat">
-              <b>Inventario, Traslados y Etiquetas</b>
-              <span>Conteo físico, traspasos entre almacenes y etiquetas imprimibles.</span>
+              <b>Mesas en Espera (M1–M6)</b>
+              <span>Asignación automática, edición y elección de mesa a cobrar.</span>
             </div>
             <div class="btc-feat">
-              <b>Compras, Contabilidad y Verifón</b>
-              <span>Caja chica, libro diario/mayor, tasa BCRD y semáforos de lotes.</span>
+              <b>PedidosYa y Uber Eats</b>
+              <span>Monto real en app con explicación y vista en el menú de 3 rayas.</span>
             </div>
           </div>
         </div>
@@ -1329,20 +1241,19 @@
     </div>
   </div>
 
-  <header class="app-header">
+  <header>
     <div class="brand-wrap">
       <button type="button" class="hamburger-btn" id="btnOpenDrawer" title="Abrir menú de navegación">☰</button>
       <div class="brand-badge" id="hdrBrandBadge">BP</div>
       <div>
         <div class="brand-title" id="empresaHeaderTitle">Empresa Cliente</div>
-        <span class="brand-sub">BREAKPOS SUITE RD · BREAKING TECHNOLOGY COMPANY</span>
+        <span class="brand-sub">BREAKPOS · BREAKING TECHNOLOGY COMPANY</span>
       </div>
     </div>
     <div class="ctx-bar">
       <span class="ctx-tag">Sucursal: <b id="hdrSucursalTxt">-</b></span>
       <span class="ctx-tag">Caja: <b id="hdrCajaTxt">-</b></span>
       <span class="ctx-tag">Usuario: <b id="hdrEmpleadoTxt">-</b></span>
-      <span class="ctx-tag">BCRD: <input type="number" id="bcrdRateInput" step="0.01" value="60.85" class="mono" style="width:68px" onchange="updateBcrdRate()" /></span>
       <span class="pill py mono" id="hdrPedidosYaPill">PedidosYa: 0</span>
       <span class="pill ue mono" id="hdrUberEatsPill">Uber Eats: 0</span>
       <button type="button" class="secondary small" id="btnSwitchUserGate" title="Cambiar de usuario o abrir Supervisor">Cambiar Usuario</button>
@@ -1351,22 +1262,21 @@
       </button>
       <span class="pill warn mono" id="syncBadge">Cola sync: 0</span>
       <button type="button" class="primary small" id="btnSyncNow">Sincronizar</button>
-      <button type="button" class="warn small" id="btnResetSuiteDemo" title="Reiniciar datos de demostración">Reiniciar Demo</button>
     </div>
   </header>
 
-  <!-- Cajón de navegación de tres barras (todos los módulos unificados) -->
+  <!-- Cajón de navegación de tres barras -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="navDrawer">
     <div class="drawer-head">
       <div>
-        <div style="font-weight:800; font-size:14px;">Menú BreakPOS Suite RD</div>
-        <div class="muted" id="drawerRoleHint">Todos los módulos en un sistema</div>
+        <div style="font-weight:800; font-size:14px;">Menú del Sistema</div>
+        <div class="muted" id="drawerRoleHint">Área Operativa</div>
       </div>
       <button type="button" class="small secondary" id="btnCloseDrawer">✕</button>
     </div>
 
-    <div class="drawer-section">POS y Turnos</div>
+    <div class="drawer-section">Operación</div>
     <button type="button" class="nav-item-btn active" data-tab="cobros">
       <span>1. Venta Rápida / Cobros</span>
       <span class="muted mono">F2</span>
@@ -1382,34 +1292,6 @@
     <button type="button" class="nav-item-btn" data-tab="delivery_hist">
       <span>4. PedidosYa / Uber Eats</span>
       <span class="pill py mono" id="drawerDeliveryCountBadge">0</span>
-    </button>
-
-    <div class="drawer-section">Fiscal, Inventario y Finanzas</div>
-    <button type="button" class="nav-item-btn" data-tab="dgii">
-      <span>5. DGII (606/607/608) y Retenciones</span>
-      <span class="muted mono">DGII</span>
-    </button>
-    <button type="button" class="nav-item-btn" data-tab="inventario_suite">
-      <span>6. Físico, Traslados y Etiquetas</span>
-      <span class="muted mono">STK</span>
-    </button>
-    <button type="button" class="nav-item-btn" data-tab="compras_suite">
-      <span>7. Proveedores, Compras y Caja Chica</span>
-      <span class="muted mono">606</span>
-    </button>
-    <button type="button" class="nav-item-btn" data-tab="contabilidad_suite">
-      <span>8. Contabilidad, Mayor y BCRD</span>
-      <span class="muted mono">GL</span>
-    </button>
-    <button type="button" class="nav-item-btn" data-tab="semaforos_suite">
-      <span>9. Semáforos y Lotes Verifón</span>
-      <span class="muted mono">VF</span>
-    </button>
-
-    <div class="drawer-section">Administración</div>
-    <button type="button" class="nav-item-btn" data-tab="supervisor">
-      <span>10. Área de Supervisor</span>
-      <span class="muted mono">SUP</span>
     </button>
   </aside>
 
@@ -1548,10 +1430,7 @@
             <label class="muted">Descuento RD$:
               <input type="number" id="posDescuento" value="0" min="0" step="1" class="mono" style="width:95px; margin-left:4px;" />
             </label>
-            <div class="row-flex">
-              <button type="button" class="small secondary" id="btnGuardarCotizacionSuite">Cotizar</button>
-              <button type="button" class="small secondary" id="btnLimpiarCarrito">Limpiar pedido</button>
-            </div>
+            <button type="button" class="small secondary" id="btnLimpiarCarrito">Limpiar pedido</button>
           </div>
 
           <div class="total-box">
@@ -1559,7 +1438,6 @@
             <div class="total-row"><span>Descuento:</span><span class="mono" id="sumDescuento">RD$ 0.00</span></div>
             <div class="total-row"><span>ITBIS (18%):</span><span class="mono" id="sumItbis">RD$ 0.00</span></div>
             <div class="total-row grand"><span>Total:</span><span class="mono" id="sumTotal">RD$ 0.00</span></div>
-            <div class="total-row" style="color:var(--muted);"><span>Equivalente USD (BCRD):</span><span class="mono" id="sumUsd">US$ 0.00</span></div>
           </div>
 
           <div id="localPaymentSection">
@@ -1594,28 +1472,6 @@
               <span id="btnCobrarLabelTxt">Cobrar</span> <span class="mono" id="btnCobrarMontoTxt">RD$ 0.00</span>
             </button>
           </div>
-        </div>
-      </div>
-
-      <!-- Cotizaciones Formales Convertibles a Factura -->
-      <div class="card" style="margin-top:14px;">
-        <h3>
-          <span>Cotizaciones Formales Convertibles a Factura</span>
-          <span class="muted">Convierte cotizaciones guardadas al pedido actual con un clic</span>
-        </h3>
-        <div class="table-scroll" style="max-height:220px;">
-          <table>
-            <thead>
-              <tr>
-                <th>Folio</th>
-                <th>Cliente / RNC</th>
-                <th>Total RD$</th>
-                <th>Estado</th>
-                <th class="right">Acción</th>
-              </tr>
-            </thead>
-            <tbody id="suiteQuotesBody"></tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -1712,7 +1568,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 4: HISTORIAL PEDIDOSYA Y UBER EATS -->
+    <!-- SECCIÓN 4: HISTORIAL PEDIDOSYA Y UBER EATS (DESDE MENÚ DE 3 RAYAS) -->
     <section id="tab-delivery_hist" class="tab-panel" style="display:none;">
       <div class="card">
         <h3>
@@ -1744,456 +1600,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 5: DGII (606/607/608) Y RETENCIONES -->
-    <section id="tab-dgii" class="tab-panel" style="display:none;">
-      <div class="grid cols-4" style="margin-bottom:14px;">
-        <div class="card kpi-box">
-          <div class="muted">Formato 607 (Ventas Emitidas)</div>
-          <div class="kpi-val mono" id="kpi607Count">0</div>
-          <div class="muted mono" id="kpi607Total">RD$ 0.00</div>
-        </div>
-        <div class="card kpi-box">
-          <div class="muted">Formato 606 (Compras / Gastos)</div>
-          <div class="kpi-val mono" id="kpi606Count">0</div>
-          <div class="muted mono" id="kpi606Total">RD$ 0.00</div>
-        </div>
-        <div class="card kpi-box">
-          <div class="muted">Formato 608 (Anulados)</div>
-          <div class="kpi-val mono" id="kpi608Count">0</div>
-          <div class="muted">Comprobantes anulados</div>
-        </div>
-        <div class="card kpi-box">
-          <div class="muted">Retenciones Calculadas (ISR/ITBIS)</div>
-          <div class="kpi-val mono" id="kpiRetentionTotal">RD$ 0.00</div>
-          <div class="muted">Acumulado en compras</div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:14px;">
-        <h3><span>Calculadora de Retenciones Fiscales (ISR e ITBIS)</span></h3>
-        <div class="suite-form-row">
-          <div class="suite-field">
-            <label>Monto Base / Facturado (DOP)</label>
-            <input type="number" id="retBase" value="10000" step="0.01" class="mono" oninput="calcRetentions()" />
-          </div>
-          <div class="suite-field">
-            <label>ITBIS Facturado (DOP)</label>
-            <input type="number" id="retItbis" value="1800" step="0.01" class="mono" oninput="calcRetentions()" />
-          </div>
-          <div class="suite-field">
-            <label>Retención ITBIS</label>
-            <select id="retItbisPct" onchange="calcRetentions()">
-              <option value="0">0% - Sin retención ITBIS</option>
-              <option value="0.3">30% - Bienes / Servicios generales</option>
-              <option value="0.75">75% - Servicios profesionales / técnicos</option>
-              <option value="1">100% - Persona física / Informal</option>
-            </select>
-          </div>
-          <div class="suite-field">
-            <label>Retención ISR (%)</label>
-            <select id="retIsrPct" onchange="calcRetentions()">
-              <option value="0">0% - No aplica</option>
-              <option value="0.02">2% - Servicios / Transferencias</option>
-              <option value="0.10">10% - Honorarios / Alquileres</option>
-            </select>
-          </div>
-        </div>
-        <div class="row-flex">
-          <span class="badge b-blue mono" id="outRetItbis">ITBIS Retenido: RD$ 0.00</span>
-          <span class="badge b-purple mono" id="outRetIsr">ISR Retenido: RD$ 0.00</span>
-          <span class="badge b-green mono" id="outNetPay">Neto a Pagar: RD$ 0.00</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>
-          <span>Seguimiento de Estado de Comprobantes (e-CF / NCF)</span>
-          <div class="row-flex">
-            <button type="button" class="btn-sm btn-primary" onclick="generateDgiiExport('607')">Exportar 607</button>
-            <button type="button" class="btn-sm btn-accent" onclick="generateDgiiExport('606')">Exportar 606</button>
-            <button type="button" class="btn-sm btn-warn" onclick="generateDgiiExport('608')">Exportar 608</button>
-          </div>
-        </h3>
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>NCF / e-CF</th>
-                <th>Tipo</th>
-                <th>RNC / Cliente</th>
-                <th>Fecha</th>
-                <th class="right">Monto Total</th>
-                <th>Estado DGII</th>
-                <th>Cambiar Estado</th>
-              </tr>
-            </thead>
-            <tbody id="dgiiDocsBody"></tbody>
-          </table>
-        </div>
-        <div style="margin-top:12px;">
-          <label class="muted" id="dgiiExportTitle">Vista Previa Formato DGII (TXT / Pipe)</label>
-          <pre class="dgii-export-box" id="dgiiExportBox">Haz clic en "Exportar 607", "Exportar 606" o "Exportar 608" para generar el archivo.</pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 6: INVENTARIO FÍSICO, TRASLADOS Y ETIQUETAS -->
-    <section id="tab-inventario_suite" class="tab-panel" style="display:none;">
-      <div class="grid cols-2">
-        <div class="card">
-          <h3><span>Toma de Inventario Físico y Ajuste por Conteo Real</span></h3>
-          <div class="suite-form-row">
-            <div class="suite-field">
-              <label>Almacén</label>
-              <select id="physWarehouse" onchange="syncPhysSystemQty()"></select>
-            </div>
-            <div class="suite-field">
-              <label>Producto</label>
-              <select id="physProduct" onchange="syncPhysSystemQty()"></select>
-            </div>
-            <div class="suite-field">
-              <label>Stock Sistema</label>
-              <input type="number" id="physSystemQty" readonly class="mono" />
-            </div>
-            <div class="suite-field">
-              <label>Conteo Físico Real</label>
-              <input type="number" id="physRealQty" min="0" step="1" class="mono" />
-            </div>
-          </div>
-          <button type="button" class="btn-primary btn-sm" onclick="applyPhysicalCount()">Aplicar Ajuste de Conteo Físico</button>
-
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>SKU</th>
-                  <th>Producto</th>
-                  <th>Almacén</th>
-                  <th class="right">Stock</th>
-                  <th class="right">Costo Prom.</th>
-                  <th class="right">Valor Total</th>
-                </tr>
-              </thead>
-              <tbody id="suiteInventoryBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="grid" style="align-content:start;">
-          <div class="card">
-            <h3><span>Traslado / Reposición Entre Almacenes</span></h3>
-            <div class="suite-form-row">
-              <div class="suite-field">
-                <label>Almacén Origen</label>
-                <select id="trFromWh"></select>
-              </div>
-              <div class="suite-field">
-                <label>Almacén Destino</label>
-                <select id="trToWh"></select>
-              </div>
-              <div class="suite-field">
-                <label>Producto</label>
-                <select id="trProductSel"></select>
-              </div>
-              <div class="suite-field">
-                <label>Cantidad</label>
-                <input type="number" id="trQtyInp" min="1" value="5" class="mono" />
-              </div>
-            </div>
-            <button type="button" class="btn-accent btn-sm" onclick="transferStockSuite()">Ejecutar Traslado de Mercancía</button>
-
-            <div class="table-scroll" style="max-height:170px;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Fecha</th>
-                    <th>Producto</th>
-                    <th>Origen → Destino</th>
-                    <th class="right">Cant.</th>
-                  </tr>
-                </thead>
-                <tbody id="suiteTransfersBody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>
-              <span>Etiquetas Imprimibles (Zebra / Adhesivas)</span>
-              <button type="button" class="btn-sm btn-primary no-print" onclick="window.print()">Imprimir Etiquetas</button>
-            </h3>
-            <div class="labels-grid" id="suiteLabelsGrid"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 7: PROVEEDORES, COMPRAS/606 Y CAJA CHICA -->
-    <section id="tab-compras_suite" class="tab-panel" style="display:none;">
-      <div class="grid cols-2">
-        <div class="card">
-          <h3><span>Registro de Factura de Compra / Gasto (Base 606)</span></h3>
-          <div class="suite-form-row">
-            <div class="suite-field">
-              <label>Proveedor</label>
-              <select id="purSupplierSel" onchange="onSuiteSupplierSelect()"></select>
-            </div>
-            <div class="suite-field">
-              <label>RNC Proveedor</label>
-              <input type="text" id="purRncInp" placeholder="130123456" class="mono" />
-            </div>
-            <div class="suite-field">
-              <label>NCF / e-CF Compra</label>
-              <input type="text" id="purNcfInp" placeholder="E31000000019" class="mono" />
-            </div>
-          </div>
-          <div class="suite-form-row">
-            <div class="suite-field">
-              <label>Tipo 606</label>
-              <select id="purType606Sel">
-                <option value="02 - Gastos por Trabajos, Suministros y Servicios">02 - Servicios / Suministros</option>
-                <option value="04 - Compras y Gastos que forman parte del Costo">04 - Costo / Inventario</option>
-                <option value="08 - Otras Deducciones Admisibles">08 - Otras Deducciones</option>
-              </select>
-            </div>
-            <div class="suite-field">
-              <label>Monto Base (DOP)</label>
-              <input type="number" id="purBaseInp" value="5000" step="0.01" class="mono" />
-            </div>
-            <div class="suite-field">
-              <label>ITBIS (18%)</label>
-              <input type="number" id="purItbisInp" value="900" step="0.01" class="mono" />
-            </div>
-          </div>
-          <div class="suite-form-row">
-            <div class="suite-field">
-              <label>Ret. ITBIS</label>
-              <select id="purRetItbisSel">
-                <option value="0">0%</option>
-                <option value="0.3">30%</option>
-                <option value="0.75">75%</option>
-                <option value="1">100%</option>
-              </select>
-            </div>
-            <div class="suite-field">
-              <label>Ret. ISR</label>
-              <select id="purRetIsrSel">
-                <option value="0">0%</option>
-                <option value="0.02">2%</option>
-                <option value="0.10">10%</option>
-              </select>
-            </div>
-            <div class="suite-field">
-              <label>Centro de Costo</label>
-              <select id="purCostCenterSel">
-                <option value="Operaciones">Operaciones</option>
-                <option value="Ventas Salón">Ventas Salón</option>
-                <option value="Administración">Administración</option>
-              </select>
-            </div>
-          </div>
-          <button type="button" class="btn-primary btn-sm" onclick="registerPurchaseSuite()">Registrar Compra / Gasto (606)</button>
-
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>NCF</th>
-                  <th>Proveedor</th>
-                  <th class="right">Total</th>
-                  <th class="right">Retenido</th>
-                  <th class="right">Neto</th>
-                  <th>Estado</th>
-                  <th class="right">Pago</th>
-                </tr>
-              </thead>
-              <tbody id="suitePurchasesBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="grid" style="align-content:start;">
-          <div class="card">
-            <h3><span>Nuevo Proveedor</span></h3>
-            <div class="suite-form-row">
-              <div class="suite-field">
-                <label>Nombre / Razón Social</label>
-                <input type="text" id="newSupNameInp" placeholder="Distribuidora Caribe SRL" />
-              </div>
-              <div class="suite-field">
-                <label>RNC</label>
-                <input type="text" id="newSupRncInp" placeholder="131998877" class="mono" />
-              </div>
-              <div class="suite-field">
-                <label>Término (días)</label>
-                <input type="number" id="newSupTermsInp" value="30" class="mono" />
-              </div>
-            </div>
-            <button type="button" class="btn-accent btn-sm" onclick="addSupplierSuite()">Guardar Proveedor</button>
-          </div>
-
-          <div class="card">
-            <h3>
-              <span>Control de Caja Chica</span>
-              <span class="pill ok mono" id="pettyCashBalanceBadge">Fondo: RD$ 10,000.00</span>
-            </h3>
-            <div class="suite-form-row">
-              <div class="suite-field">
-                <label>Movimiento</label>
-                <select id="pettyTypeSel">
-                  <option value="gasto">Desembolso / Gasto (-)</option>
-                  <option value="reposicion">Reposición de Fondo (+)</option>
-                </select>
-              </div>
-              <div class="suite-field">
-                <label>Monto (DOP)</label>
-                <input type="number" id="pettyAmountInp" min="1" step="0.01" placeholder="450" class="mono" />
-              </div>
-              <div class="suite-field">
-                <label>Concepto</label>
-                <input type="text" id="pettyDescInp" placeholder="Hielo / Mensajería" />
-              </div>
-            </div>
-            <button type="button" class="btn-warn btn-sm" onclick="registerPettyCashSuite()">Registrar Movimiento Caja Chica</button>
-
-            <div class="table-scroll" style="max-height:170px;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Fecha</th>
-                    <th>Tipo</th>
-                    <th>Concepto</th>
-                    <th class="right">Monto</th>
-                  </tr>
-                </thead>
-                <tbody id="suitePettyBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 8: CONTABILIDAD, MAYOR Y BCRD -->
-    <section id="tab-contabilidad_suite" class="tab-panel" style="display:none;">
-      <div class="grid cols-3" style="margin-bottom:14px;">
-        <div class="card kpi-box">
-          <div class="muted">Tasa BCRD Configurada</div>
-          <div class="kpi-val mono" id="accBcrdRateTxt">RD$ 60.85</div>
-          <div class="muted">1 USD en DOP para conversión</div>
-        </div>
-        <div class="card kpi-box">
-          <div class="muted">Total Débitos (Mayor)</div>
-          <div class="kpi-val mono" id="accTotalDebitTxt">RD$ 0.00</div>
-          <div class="muted" id="accBalanceStatusTxt">Partida doble equilibrada</div>
-        </div>
-        <div class="card kpi-box">
-          <div class="muted">Total Créditos (Mayor)</div>
-          <div class="kpi-val mono" id="accTotalCreditTxt">RD$ 0.00</div>
-          <div class="muted">Asientos automáticos del sistema</div>
-        </div>
-      </div>
-
-      <div class="grid cols-2">
-        <div class="card">
-          <h3>
-            <span>Balanza de Comprobación / Mayor</span>
-            <select id="accCostCenterFilter" style="width:190px;" onchange="renderAccountingSuite()">
-              <option value="ALL">Todos los Centros de Costo</option>
-              <option value="Ventas Salón">Ventas Salón</option>
-              <option value="Delivery / Pedidos">Delivery / Pedidos</option>
-              <option value="Corporativo">Corporativo</option>
-              <option value="Operaciones">Operaciones</option>
-              <option value="Administración">Administración</option>
-            </select>
-          </h3>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Cuenta Contable</th>
-                  <th>Centro Costo</th>
-                  <th class="right">Débito</th>
-                  <th class="right">Crédito</th>
-                  <th class="right">Saldo</th>
-                </tr>
-              </thead>
-              <tbody id="trialBalanceBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3><span>Libro Diario / Asientos</span></h3>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Asiento</th>
-                  <th>Fecha</th>
-                  <th>Descripción</th>
-                  <th>Centro Costo</th>
-                  <th class="right">Monto</th>
-                </tr>
-              </thead>
-              <tbody id="journalBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 9: SEMÁFOROS Y LOTES VERIFÓN -->
-    <section id="tab-semaforos_suite" class="tab-panel" style="display:none;">
-      <div class="card" style="margin-bottom:14px;">
-        <h3><span>Semáforos Diarios por Sucursal y Caja</span></h3>
-        <div class="grid cols-2" id="semaforosGrid"></div>
-      </div>
-
-      <div class="card">
-        <h3><span>Conciliación de Lotes de Tarjeta vs. Tickets Verifón</span></h3>
-        <div class="suite-form-row">
-          <div class="suite-field">
-            <label>Caja</label>
-            <select id="batchCashierSel">
-              <option value="Caja 1">Caja 1</option>
-              <option value="Caja 2">Caja 2</option>
-              <option value="Caja Plaza">Caja Plaza</option>
-            </select>
-          </div>
-          <div class="suite-field">
-            <label>Número de Lote Verifón</label>
-            <input type="text" id="batchCodeInp" placeholder="LOTE-2026-001" class="mono" />
-          </div>
-          <div class="suite-field">
-            <label>Monto Reportado en Verifón (DOP)</label>
-            <input type="number" id="batchReportedAmtInp" step="0.01" placeholder="4500.00" class="mono" />
-          </div>
-          <div class="suite-field" style="display:flex; align-items:flex-end;">
-            <button type="button" class="btn-primary" style="width:100%;" onclick="reconcileVerifoneBatchSuite()">Conciliar Lote</button>
-          </div>
-        </div>
-
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Caja</th>
-                <th>Lote</th>
-                <th class="right">POS Tarjeta</th>
-                <th class="right">Verifón</th>
-                <th class="right">Diferencia</th>
-                <th>Semáforo</th>
-              </tr>
-            </thead>
-            <tbody id="batchesBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN 10: ÁREA DE SUPERVISOR -->
+    <!-- SECCIÓN 5: ÁREA DE SUPERVISOR -->
     <section id="tab-supervisor" class="tab-panel" style="display:none;">
       <div class="card" id="supervisorLockCard">
         <h3>
@@ -2652,7 +2059,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.suite.rd.unified.v1';
+    const STORAGE_KEY = 'breakpos.fase1.v15';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -2713,44 +2120,9 @@
 
     const seedData = () => ({
       online: true,
-      bcrdRate: 60.85,
-      pettyCashBalance: 10000,
       syncQueue: [],
       duplicateAlerts: [],
       deliveryOrders: [],
-      purchases: [
-        {
-          ncf: 'E31000000011',
-          supplierName: 'Tostadora Cibao SRL',
-          rnc: '130456789',
-          type606: '04 - Compras y Gastos que forman parte del Costo',
-          date: new Date().toISOString().slice(0, 10),
-          costCenter: 'Operaciones',
-          base: 5000,
-          itbis: 900,
-          total: 5900,
-          retItbisAmt: 270,
-          retIsrAmt: 100,
-          netPay: 5530,
-          status: 'Aceptado DGII',
-          paid: false
-        }
-      ],
-      suppliers: [
-        { id: 'sup-1', name: 'Tostadora Cibao SRL', rnc: '130456789', termsDays: 30, retItbis: 0.3, retIsr: 0.02 },
-        { id: 'sup-2', name: 'Empaques Tropicales EIRL', rnc: '131223344', termsDays: 15, retItbis: 0.75, retIsr: 0.10 }
-      ],
-      transfers: [],
-      pettyHistory: [
-        { date: new Date().toISOString().slice(0, 10), type: 'gasto', desc: 'Hielo para barra', amount: 350 }
-      ],
-      journal: [
-        { id: 'AST-001', date: new Date().toISOString().slice(0, 10), desc: 'Asiento inicial de apertura', costCenter: 'Operaciones', account: '1101 - Caja General', debit: 10000, credit: 0 },
-        { id: 'AST-001', date: new Date().toISOString().slice(0, 10), desc: 'Asiento inicial de apertura', costCenter: 'Operaciones', account: '3101 - Capital / Patrimonio', debit: 0, credit: 10000 }
-      ],
-      batches: [
-        { date: new Date().toISOString().slice(0, 10), cashier: 'Caja 1', code: 'LOTE-010', posCard: 0, verifon: 0, diff: 0, status: 'Verde' }
-      ],
       welcome_message: '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.',
       empresas: [{
         id: 'emp-1',
@@ -2799,12 +2171,7 @@
         { almacen_id: 'alm-1', producto_id: 'p-2', cantidad: 45 },
         { almacen_id: 'alm-1', producto_id: 'p-3', cantidad: 12 },
         { almacen_id: 'alm-1', producto_id: 'p-4', cantidad: 80 },
-        { almacen_id: 'alm-1', producto_id: 'p-5', cantidad: 4 },
-        { almacen_id: 'alm-2', producto_id: 'p-1', cantidad: 30 },
-        { almacen_id: 'alm-2', producto_id: 'p-2', cantidad: 25 },
-        { almacen_id: 'alm-2', producto_id: 'p-3', cantidad: 10 },
-        { almacen_id: 'alm-2', producto_id: 'p-4', cantidad: 40 },
-        { almacen_id: 'alm-2', producto_id: 'p-5', cantidad: 12 }
+        { almacen_id: 'alm-1', producto_id: 'p-5', cantidad: 4 }
       ],
       kardex_movimientos: [],
       turnos_caja: [],
@@ -2820,7 +2187,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.suite.v1', detalle: 'BreakPOS Suite RD unificado inicializado' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v15', detalle: 'App monto+explicación, login full-screen animado, mesas auto/editar/elegir y corrección efectivo->tarjeta' }
       ],
       session: {
         authenticated: false,
@@ -2836,41 +2203,45 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v15') || localStorage.getItem('breakpos.fase1.v14');
-        const base = seedData();
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v14') || localStorage.getItem('breakpos.fase1.v13') || localStorage.getItem('breakpos.fase1.v12') || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
         if (raw) {
           const parsed = JSON.parse(raw);
-          const merged = { ...base, ...parsed };
-          if (!Array.isArray(merged.duplicateAlerts)) merged.duplicateAlerts = [];
-          if (!Array.isArray(merged.deliveryOrders)) merged.deliveryOrders = [];
-          if (!Array.isArray(merged.purchases)) merged.purchases = base.purchases;
-          if (!Array.isArray(merged.suppliers)) merged.suppliers = base.suppliers;
-          if (!Array.isArray(merged.transfers)) merged.transfers = [];
-          if (!Array.isArray(merged.pettyHistory)) merged.pettyHistory = base.pettyHistory;
-          if (!Array.isArray(merged.journal)) merged.journal = base.journal;
-          if (!Array.isArray(merged.batches)) merged.batches = base.batches;
-          if (typeof merged.bcrdRate !== 'number') merged.bcrdRate = 60.85;
-          if (typeof merged.pettyCashBalance !== 'number') merged.pettyCashBalance = 10000;
-          if (Array.isArray(merged.productos)) {
-            merged.productos.forEach(p => {
+          if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
+          if (!Array.isArray(parsed.deliveryOrders)) parsed.deliveryOrders = [];
+          if (Array.isArray(parsed.productos)) {
+            parsed.productos.forEach(p => {
               if (typeof p.max_toppings !== 'number') p.max_toppings = isIceCreamCategoria(p.categoria) ? 2 : 0;
               if (typeof p.max_syrops !== 'number') p.max_syrops = isIceCreamCategoria(p.categoria) ? 1 : 0;
             });
           }
-          if (!Array.isArray(merged.empresas) || !merged.empresas.length) {
-            merged.empresas = base.empresas;
-          } else if (typeof merged.empresas[0].logo_data_url !== 'string') {
-            merged.empresas[0].logo_data_url = '';
+          if (!Array.isArray(parsed.empresas) || !parsed.empresas.length) {
+            parsed.empresas = seedData().empresas;
+          } else if (typeof parsed.empresas[0].logo_data_url !== 'string') {
+            parsed.empresas[0].logo_data_url = '';
           }
-          if (!Array.isArray(merged.metodos_pago) || !merged.metodos_pago.length) merged.metodos_pago = base.metodos_pago;
-          if (!Array.isArray(merged.clientes) || !merged.clientes.length) merged.clientes = base.clientes;
-          if (!merged.welcome_message) merged.welcome_message = base.welcome_message;
-          if (!merged.session) merged.session = base.session;
-          return merged;
+          if (!Array.isArray(parsed.metodos_pago) || !parsed.metodos_pago.length) {
+            parsed.metodos_pago = seedData().metodos_pago;
+          }
+          if (!Array.isArray(parsed.clientes) || !parsed.clientes.length) {
+            parsed.clientes = seedData().clientes;
+          }
+          if (!parsed.welcome_message) {
+            parsed.welcome_message = '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.';
+          }
+          if (!parsed.session) {
+            parsed.session = {
+              authenticated: false,
+              activeTab: 'cobros',
+              supervisorUnlocked: false,
+              activeSupSection: 'ventas_emp'
+            };
+          }
+          return parsed;
         }
       } catch (e) {}
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seedData()));
-      return seedData();
+      const d = seedData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+      return d;
     }
 
     function syncSessionStateToDB() {
@@ -2886,19 +2257,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
       updateSyncBadge();
       updateHeaderDeliveryPills();
-    }
-
-    function resetSuiteDemo() {
-      DB = seedData();
-      sessionAuthenticated = false;
-      supervisorUnlocked = false;
-      activeSupSection = 'ventas_emp';
-      currentOrderChannel = 'Local';
-      selectedCategory = '';
-      saveDB();
-      renderAuthGate();
-      renderAll();
-      toast('Datos de demostración reiniciados.');
     }
 
     function getCurrentActiveTab() {
@@ -2956,7 +2314,11 @@
         });
 
         let out = null;
-        try { out = await res.json(); } catch (parseErr) { out = null; }
+        try {
+          out = await res.json();
+        } catch (parseErr) {
+          out = null;
+        }
 
         if (!res.ok) {
           const msg = out?.error ? `Sync D1 (${res.status}): ${out.error}` : `Error HTTP ${res.status} al sincronizar con Cloudflare.`;
@@ -3010,38 +2372,8 @@
       if (DB.auditoria.length > 200) DB.auditoria.length = 200;
     }
 
-    function addJournalEntry(desc, costCenter, lines) {
-      const id = 'AST-' + String(Math.floor(Math.random() * 9000) + 1000);
-      const date = new Date().toISOString().slice(0, 10);
-      if (!Array.isArray(DB.journal)) DB.journal = [];
-      lines.forEach(l => {
-        DB.journal.unshift({
-          id,
-          date,
-          desc,
-          costCenter: costCenter || 'Operaciones',
-          account: l.account,
-          debit: Number(l.debit || 0),
-          credit: Number(l.credit || 0)
-        });
-      });
-    }
-
-    function updateBcrdRate() {
-      const val = parseFloat(document.getElementById('bcrdRateInput').value) || 60.85;
-      DB.bcrdRate = val;
-      saveDB();
-      renderCart();
-      renderAccountingSuite();
-      toast(`Tasa BCRD actualizada a RD$ ${val.toFixed(2)}/USD.`);
-    }
-
     function fmt(n) {
       return 'RD$ ' + Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function fmtUSD(n) {
-      return 'US$ ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function fmtNum(n) {
@@ -3083,7 +2415,11 @@
       const trn = getTurnoAbierto();
       if (!trn) return;
       if (!Array.isArray(trn.errores)) trn.errores = [];
-      trn.errores.unshift({ ts: Date.now(), motivo, detalle });
+      trn.errores.unshift({
+        ts: Date.now(),
+        motivo,
+        detalle
+      });
       saveDB();
       renderCierreTurno();
       renderContext();
@@ -3126,26 +2462,43 @@
     function verificarPosibleDuplicado({ ncf, verifonTicket, total, metodoNombre, mesa, detalles }) {
       const ncfNorm = (ncf || '').trim().toUpperCase();
       if (ncfNorm && DB.ventas.some(v => (v.ncf || '').trim().toUpperCase() === ncfNorm)) {
-        return { motivo: 'NCF repetido', referencia: ncfNorm, detalle: `El comprobante ${ncfNorm} ya existe en el registro de facturas.` };
+        return {
+          motivo: 'NCF repetido',
+          referencia: ncfNorm,
+          detalle: `El comprobante ${ncfNorm} ya existe en el registro de facturas.`
+        };
       }
+
       const verifNorm = (verifonTicket || '').trim().toUpperCase();
       if (verifNorm) {
         const ventaConVerif = DB.ventas.find(v => (v.verifon_ticket || '').trim().toUpperCase() === verifNorm);
         if (ventaConVerif) {
-          return { motivo: 'Ticket de verifón repetido', referencia: `Verifón ${verifNorm}`, detalle: `El ticket de verifón ${verifNorm} ya fue usado en la factura ${ventaConVerif.ncf}.` };
+          return {
+            motivo: 'Ticket de verifón repetido',
+            referencia: `Verifón ${verifNorm}`,
+            detalle: `El ticket de verifón ${verifNorm} ya fue usado en la factura ${ventaConVerif.ncf}.`
+          };
         }
       }
+
       const fpActual = buildCartFingerprint(detalles, total, metodoNombre, mesa);
       const ahora = Date.now();
       const ventaRecienteIgual = DB.ventas.find(v => {
         if (v.estado !== 'completada') return false;
         const deltaSeg = (ahora - Number(v.created_at || 0)) / 1000;
         if (deltaSeg < 0 || deltaSeg > 12) return false;
-        return buildCartFingerprint(v.detalles, v.total, v.metodo_pago_nombre, v.mesa) === fpActual;
+        const fpPrev = buildCartFingerprint(v.detalles, v.total, v.metodo_pago_nombre, v.mesa);
+        return fpPrev === fpActual;
       });
+
       if (ventaRecienteIgual) {
-        return { motivo: 'Cobro idéntico en menos de 12s', referencia: ventaRecienteIgual.ncf, detalle: `Intento de cobrar un pedido idéntico (${fmt(total)}) pocos segundos después de la factura ${ventaRecienteIgual.ncf}.` };
+        return {
+          motivo: 'Cobro idéntico en menos de 12s',
+          referencia: ventaRecienteIgual.ncf,
+          detalle: `Intento de cobrar un pedido idéntico (${fmt(total)}) pocos segundos después de la factura ${ventaRecienteIgual.ncf}.`
+        };
       }
+
       return null;
     }
 
@@ -3159,14 +2512,31 @@
         const ncfKey = (v.ncf || '').trim().toUpperCase();
         if (ncfKey) {
           if (porNcf.has(ncfKey)) {
-            hallazgos.push({ motivo: 'NCF repetido en historial', referencia: ncfKey, monto: Number(v.total || 0), detalle: `NCF ${ncfKey} aparece más de una vez (facturas ${porNcf.get(ncfKey)} y ${v.id}).`, ts: v.created_at || Date.now() });
-          } else porNcf.set(ncfKey, v.id);
+            hallazgos.push({
+              motivo: 'NCF repetido en historial',
+              referencia: ncfKey,
+              monto: Number(v.total || 0),
+              detalle: `NCF ${ncfKey} aparece más de una vez (facturas ${porNcf.get(ncfKey)} y ${v.id}).`,
+              ts: v.created_at || Date.now()
+            });
+          } else {
+            porNcf.set(ncfKey, v.id);
+          }
         }
+
         const verKey = (v.verifon_ticket || '').trim().toUpperCase();
         if (verKey) {
           if (porVerifon.has(verKey)) {
-            hallazgos.push({ motivo: 'Verifón repetido en historial', referencia: `Verifón ${verKey}`, monto: Number(v.total || 0), detalle: `Ticket de verifón ${verKey} repetido en las facturas ${porVerifon.get(verKey)} y ${v.ncf}.`, ts: v.created_at || Date.now() });
-          } else porVerifon.set(verKey, v.ncf);
+            hallazgos.push({
+              motivo: 'Verifón repetido en historial',
+              referencia: `Verifón ${verKey}`,
+              monto: Number(v.total || 0),
+              detalle: `Ticket de verifón ${verKey} repetido en las facturas ${porVerifon.get(verKey)} y ${v.ncf}.`,
+              ts: v.created_at || Date.now()
+            });
+          } else {
+            porVerifon.set(verKey, v.ncf);
+          }
         }
       }
 
@@ -3175,13 +2545,23 @@
         const curr = completadas[i];
         const seg = Math.abs(Number(curr.created_at || 0) - Number(prev.created_at || 0)) / 1000;
         if (seg <= 12) {
-          if (buildCartFingerprint(prev.detalles, prev.total, prev.metodo_pago_nombre, prev.mesa) === buildCartFingerprint(curr.detalles, curr.total, curr.metodo_pago_nombre, curr.mesa)) {
-            hallazgos.push({ motivo: 'Facturas idénticas en menos de 12s', referencia: `${prev.ncf} / ${curr.ncf}`, monto: Number(curr.total || 0), detalle: `Se emitieron dos facturas con el mismo detalle y total en ${seg.toFixed(1)}s.`, ts: curr.created_at || Date.now() });
+          const fp1 = buildCartFingerprint(prev.detalles, prev.total, prev.metodo_pago_nombre, prev.mesa);
+          const fp2 = buildCartFingerprint(curr.detalles, curr.total, curr.metodo_pago_nombre, curr.mesa);
+          if (fp1 === fp2) {
+            hallazgos.push({
+              motivo: 'Facturas idénticas en menos de 12s',
+              referencia: `${prev.ncf} / ${curr.ncf}`,
+              monto: Number(curr.total || 0),
+              detalle: `Se emitieron dos facturas con el mismo detalle y total en ${seg.toFixed(1)}s.`,
+              ts: curr.created_at || Date.now()
+            });
           }
         }
       }
 
-      for (const h of hallazgos) registrarAlertaDuplicado(h);
+      for (const h of hallazgos) {
+        registrarAlertaDuplicado(h);
+      }
       saveDB();
       renderSupervisorArea();
       toast(hallazgos.length ? `Se detectaron ${hallazgos.length} caso(s) duplicado(s).` : 'Escaneo listo: no hay facturas duplicadas.');
@@ -3200,18 +2580,28 @@
           explicacion: `El efectivo contado (${fmt(contado)}) coincide exactamente con el efectivo esperado (${fmt(esperado)}: monto inicial ${fmt(trn.fondo_inicial)} más ventas cobradas en efectivo).${errores.length ? ` Nota: se registraron ${errores.length} fallo(s) durante el turno que conviene revisar.` : ''}`
         };
       }
+
       if (dif < 0) {
         const faltante = Math.abs(dif);
+        const causas = [];
+        if (errores.some(e => (e.motivo || '').toLowerCase().includes('insuficiente'))) {
+          causas.push('hubo intentos de cobro con monto insuficiente registrados en fallos');
+        }
+        if (errores.some(e => (e.motivo || '').toLowerCase().includes('verifón') || (e.motivo || '').toLowerCase().includes('ncf') || (e.motivo || '').toLowerCase().includes('rnc') || (e.motivo || '').toLowerCase().includes('duplicado'))) {
+          causas.push('se presentaron alertas o fallos de registro/cobro en el turno');
+        }
+        causas.push('pudo haber devuelta entregada de más, un cobro en efectivo no registrado o un retiro/gasto sin anotar');
         return {
           estadoCorto: `Faltante ${fmt(faltante)}`,
           titulo: `DINERO FALTANTE EN CAJA: ${fmt(faltante)}`,
-          explicacion: `Faltan ${fmt(faltante)} porque el efectivo contado (${fmt(contado)}) es menor que el efectivo esperado (${fmt(esperado)}).`
+          explicacion: `Faltan ${fmt(faltante)} porque el efectivo contado (${fmt(contado)}) es menor que el efectivo esperado (${fmt(esperado)}). Posibles motivos: ${causas.join('; ')}.`
         };
       }
+
       return {
         estadoCorto: `Restante ${fmt(dif)}`,
         titulo: `DINERO RESTANTE (SOBRANTE) EN CAJA: ${fmt(dif)}`,
-        explicacion: `Sobra/queda un restante de ${fmt(dif)} porque el efectivo contado (${fmt(contado)}) supera el efectivo esperado (${fmt(esperado)}).`
+        explicacion: `Sobra/queda un restante de ${fmt(dif)} porque el efectivo contado (${fmt(contado)}) supera el efectivo esperado (${fmt(esperado)}). Posibles motivos: se entregó menos devuelta de la debida, se cobró un monto adicional no registrado o se ingresó efectivo sin registrar en el sistema.`
       };
     }
 
@@ -3260,8 +2650,12 @@
       const montoCaja = Number(document.getElementById('gateMontoCajaInput').value);
       const usr = DB.usuarios.find(u => u.id === uid);
 
-      if (!usr || (usr.pin || '1234') !== pin) return toast('Incorrecto');
-      if (isNaN(montoCaja) || montoCaja < 0) return toast('Incorrecto');
+      if (!usr || (usr.pin || '1234') !== pin) {
+        return toast('Incorrecto');
+      }
+      if (isNaN(montoCaja) || montoCaja < 0) {
+        return toast('Incorrecto');
+      }
 
       DB.ctx.usuario_id = usr.id;
       let trn = getTurnoAbierto(DB.ctx.caja_id, usr.id);
@@ -3367,7 +2761,9 @@
         return;
       }
 
-      if ((usr.pin || '1234') !== pin) return toast('Incorrecto');
+      if ((usr.pin || '1234') !== pin) {
+        return toast('Incorrecto');
+      }
 
       DB.ctx.usuario_id = usr.id;
       supervisorUnlocked = isSupervisorRole(usr.rol);
@@ -3407,11 +2803,6 @@
       const target = document.getElementById('tab-' + tabName);
       if (target) target.style.display = 'block';
       if (tabName === 'delivery_hist') renderDeliveryOrdersPanel();
-      if (tabName === 'dgii') renderDgiiSuite();
-      if (tabName === 'inventario_suite') renderInventorySuite();
-      if (tabName === 'compras_suite') renderPurchasesSuite();
-      if (tabName === 'contabilidad_suite') renderAccountingSuite();
-      if (tabName === 'semaforos_suite') renderSemaforosSuite();
       setDrawer(false);
       saveDB();
     }
@@ -3538,7 +2929,10 @@
 
       const candidates = new Set();
       candidates.add(Number(total.toFixed(2)));
-      [Math.ceil(total / 50) * 50, Math.ceil(total / 100) * 100, Math.ceil(total / 200) * 200].forEach(v => {
+      const round50 = Math.ceil(total / 50) * 50;
+      const round100 = Math.ceil(total / 100) * 100;
+      const round200 = Math.ceil(total / 200) * 200;
+      [round50, round100, round200].forEach(v => {
         if (v >= total) candidates.add(v);
       });
       [500, 1000, 2000].forEach(bill => {
@@ -3609,16 +3003,20 @@
       const total = calcTotales().total;
       const recibido = Number(document.getElementById('payRecibido').value) || 0;
       const pm = getSelectedPaymentMethodObj();
-      const devolver = pm.es_efectivo ? Math.max(0, Number((recibido - total).toFixed(2))) : 0;
+      const devolver = pm.es_efectivo
+        ? Math.max(0, Number((recibido - total).toFixed(2)))
+        : 0;
       document.getElementById('payDevolver').value = fmt(devolver);
       return { recibido, devolver, metodo: pm };
     }
 
     function updateEcfVisibility() {
       const tipo = document.getElementById('posTipoEcf').value;
-      document.getElementById('creditoFiscalFields').style.display = tipo === 'E31' ? 'grid' : 'none';
-      document.getElementById('posNcfModWrap').style.display = tipo === 'E34' ? 'block' : 'none';
-      if (tipo === 'E31') syncClienteFieldsFromSelect();
+      const isE31 = tipo === 'E31';
+      const isE34 = tipo === 'E34';
+      document.getElementById('creditoFiscalFields').style.display = isE31 ? 'grid' : 'none';
+      document.getElementById('posNcfModWrap').style.display = isE34 ? 'block' : 'none';
+      if (isE31) syncClienteFieldsFromSelect();
     }
 
     function syncClienteFieldsFromSelect() {
@@ -3718,6 +3116,7 @@
       }
 
       const matrix = Array.from({ length: size }, () => Array(size).fill(false));
+
       const drawFinder = (r0, c0) => {
         for (let r = -1; r <= 7; r++) {
           for (let c = -1; c <= 7; c++) {
@@ -3853,7 +3252,8 @@
       drawQrMatrixOnCanvas(document.getElementById('tkQrCanvas'), qrPayload);
 
       document.getElementById('tkFooterBrand').textContent = `Sistema desarrollado por ${DEVELOPER_BRAND}`;
-      document.getElementById('ticketModal').style.display = 'flex';
+      const modal = document.getElementById('ticketModal');
+      modal.style.display = 'flex';
     }
 
     function cerrarTicketModal() {
@@ -3944,7 +3344,7 @@
     function getNextFreeMesaName() {
       const ocupadas = new Set(
         DB.cotizaciones
-          .filter(c => c.estado === 'abierta' && c.tipo_doc !== 'cotizacion')
+          .filter(c => c.estado === 'abierta')
           .map(c => c.mesa || c.numero)
       );
       return MESAS.find(m => !ocupadas.has(m)) || null;
@@ -3959,9 +3359,6 @@
       document.getElementById('gateClientNameTxt').textContent = emp.nombre_comercial || emp.razon_social || 'Empresa Cliente';
       document.getElementById('gateClientRncTxt').textContent = emp.rnc ? `RNC: ${emp.rnc}` : 'RNC no registrado';
 
-      const bcrdInp = document.getElementById('bcrdRateInput');
-      if (bcrdInp && document.activeElement !== bcrdInp) bcrdInp.value = Number(DB.bcrdRate || 60.85).toFixed(2);
-
       const suc = DB.sucursales.find(s => s.id === DB.ctx.sucursal_id) || DB.sucursales[0];
       DB.ctx.sucursal_id = suc?.id || '';
       const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
@@ -3969,7 +3366,9 @@
       const caja = cajasSuc.find(c => c.id === DB.ctx.caja_id) || cajasSuc[0];
 
       const trn = getTurnoAbierto(DB.ctx.caja_id);
-      if (trn && trn.usuario_id) DB.ctx.usuario_id = trn.usuario_id;
+      if (trn && trn.usuario_id) {
+        DB.ctx.usuario_id = trn.usuario_id;
+      }
       const usr = DB.usuarios.find(u => u.id === DB.ctx.usuario_id) || DB.usuarios[0];
 
       document.getElementById('hdrSucursalTxt').textContent = suc ? suc.nombre : '-';
@@ -4195,7 +3594,7 @@
         const isSelected = idx !== -1;
         const isOverage = isSelected && idx >= modalMaxToppings;
         const cls = isOverage ? 'mod-chip extra-charge' : (isSelected ? 'mod-chip selected' : 'mod-chip');
-        return `<button type="button" class="${cls}" onclick="toggleIceTopping('${t.replace(/'/g, "\'")}')">${t}${isOverage ? ` (+${fmt(EXTRA_TOPPING_UNIT_PRICE)})` : ''}</button>`;
+        return `<button type="button" class="${cls}" onclick="toggleIceTopping('${t.replace(/'/g, "\\'")}')">${t}${isOverage ? ` (+${fmt(EXTRA_TOPPING_UNIT_PRICE)})` : ''}</button>`;
       }).join('');
 
       document.getElementById('iceSyropsWrap').innerHTML = ICE_SYROPS.map(s => {
@@ -4203,7 +3602,7 @@
         const isSelected = idx !== -1;
         const isOverage = isSelected && idx >= modalMaxSyrops;
         const cls = isOverage ? 'mod-chip extra-charge' : (isSelected ? 'mod-chip selected' : 'mod-chip');
-        return `<button type="button" class="${cls}" onclick="toggleIceSyrop('${s.replace(/'/g, "\'")}')">${s}${isOverage ? ` (+${fmt(EXTRA_SYROP_UNIT_PRICE)})` : ''}</button>`;
+        return `<button type="button" class="${cls}" onclick="toggleIceSyrop('${s.replace(/'/g, "\\'")}')">${s}${isOverage ? ` (+${fmt(EXTRA_SYROP_UNIT_PRICE)})` : ''}</button>`;
       }).join('');
 
       document.getElementById('iceExtrasWrap').innerHTML = ICE_EXTRAS_PRICED.map(ex => {
@@ -4220,17 +3619,23 @@
     }
 
     function toggleIceTopping(top) {
-      draftIceToppings = draftIceToppings.includes(top) ? draftIceToppings.filter(x => x !== top) : [...draftIceToppings, top];
+      draftIceToppings = draftIceToppings.includes(top)
+        ? draftIceToppings.filter(x => x !== top)
+        : [...draftIceToppings, top];
       renderIceModalChips();
     }
 
     function toggleIceSyrop(syr) {
-      draftIceSyrops = draftIceSyrops.includes(syr) ? draftIceSyrops.filter(x => x !== syr) : [...draftIceSyrops, syr];
+      draftIceSyrops = draftIceSyrops.includes(syr)
+        ? draftIceSyrops.filter(x => x !== syr)
+        : [...draftIceSyrops, syr];
       renderIceModalChips();
     }
 
     function toggleIceExtra(extId) {
-      draftIceExtraIds = draftIceExtraIds.includes(extId) ? draftIceExtraIds.filter(x => x !== extId) : [...draftIceExtraIds, extId];
+      draftIceExtraIds = draftIceExtraIds.includes(extId)
+        ? draftIceExtraIds.filter(x => x !== extId)
+        : [...draftIceExtraIds, extId];
       renderIceModalChips();
     }
 
@@ -4238,12 +3643,16 @@
       const wrap = document.getElementById('modChipsWrap');
       wrap.innerHTML = QUICK_MODIFIERS.map(mod => {
         const sel = draftSelectedMods.includes(mod);
-        return `<button type="button" class="mod-chip ${sel ? 'selected' : ''}" onclick="toggleDraftMod('${mod.replace(/'/g, "\'")}')">${mod}</button>`;
+        return `<button type="button" class="mod-chip ${sel ? 'selected' : ''}" onclick="toggleDraftMod('${mod.replace(/'/g, "\\'")}')">${mod}</button>`;
       }).join('');
     }
 
     function toggleDraftMod(mod) {
-      draftSelectedMods = draftSelectedMods.includes(mod) ? draftSelectedMods.filter(m => m !== mod) : [...draftSelectedMods, mod];
+      if (draftSelectedMods.includes(mod)) {
+        draftSelectedMods = draftSelectedMods.filter(m => m !== mod);
+      } else {
+        draftSelectedMods.push(mod);
+      }
       renderModChips();
     }
 
@@ -4265,12 +3674,18 @@
 
       if (modalIsIceCream) {
         const calc = getIceExtrasCalculation(draftIceToppings, draftIceSyrops, draftIceExtraIds);
-        const selectedExtras = draftIceExtraIds.map(id => ICE_EXTRAS_PRICED.find(x => x.id === id)).filter(Boolean);
+        const selectedExtras = draftIceExtraIds
+          .map(id => ICE_EXTRAS_PRICED.find(x => x.id === id))
+          .filter(Boolean);
         const finalUnitPrice = Number((Number(modalBasePrice || 0) + calc.totalExtras).toFixed(2));
 
         const combined = [...draftIceToppings, ...draftIceSyrops];
-        if (calc.extraTopCount > 0) combined.push(`+${calc.extraTopCount} topping extra (+${fmt(calc.extraTopCount * EXTRA_TOPPING_UNIT_PRICE)})`);
-        if (calc.extraSyrCount > 0) combined.push(`+${calc.extraSyrCount} syrop extra (+${fmt(calc.extraSyrCount * EXTRA_SYROP_UNIT_PRICE)})`);
+        if (calc.extraTopCount > 0) {
+          combined.push(`+${calc.extraTopCount} topping extra (+${fmt(calc.extraTopCount * EXTRA_TOPPING_UNIT_PRICE)})`);
+        }
+        if (calc.extraSyrCount > 0) {
+          combined.push(`+${calc.extraSyrCount} syrop extra (+${fmt(calc.extraSyrCount * EXTRA_SYROP_UNIT_PRICE)})`);
+        }
         selectedExtras.forEach(e => combined.push(`${e.nombre} (+${fmt(e.precio)})`));
         if (customText) combined.push(customText);
         const opcionesStr = combined.join(', ');
@@ -4375,8 +3790,6 @@
       document.getElementById('sumDescuento').textContent = fmt(t.desc);
       document.getElementById('sumItbis').textContent = fmt(t.itbis);
       document.getElementById('sumTotal').textContent = fmt(t.total);
-      const usdEl = document.getElementById('sumUsd');
-      if (usdEl) usdEl.textContent = fmtUSD(t.total / (Number(DB.bcrdRate) || 60.85));
       const btnMonto = document.getElementById('btnCobrarMontoTxt');
       if (btnMonto) btnMonto.textContent = fmt(t.total);
       updateDevolver();
@@ -4409,7 +3822,10 @@
       document.getElementById('verifonPopupModal').style.display = 'none';
       document.getElementById('verifonPopupInput').value = '';
       if (cancelado && pendingCardSaleContext) {
-        registrarErrorTurno('Cobro con tarjeta cancelado', 'Se cerró la ventana del código de ticket del verifón sin completar el cobro.');
+        registrarErrorTurno(
+          'Cobro con tarjeta cancelado',
+          'Se cerró la ventana del código de ticket del verifón sin completar el cobro.'
+        );
       }
       pendingCardSaleContext = null;
     }
@@ -4419,7 +3835,10 @@
       if (!ctx) return;
       const ticketCode = document.getElementById('verifonPopupInput').value.trim();
       if (!ticketCode) {
-        registrarErrorTurno('Ticket de verifón faltante', 'Intentó confirmar el pago con tarjeta sin ingresar el código del ticket del verifón.');
+        registrarErrorTurno(
+          'Ticket de verifón faltante',
+          'Intentó confirmar el pago con tarjeta sin ingresar el código del ticket del verifón.'
+        );
         return toast('Ingresa el código del ticket del verifón.');
       }
       pendingCardSaleContext = null;
@@ -4486,8 +3905,6 @@
       const createdAt = Date.now();
       const metodoNombreFinal = isDelivery ? canal : metodo.nombre;
       const totalCobradoFinal = isDelivery ? Number(appAmount) : Number(t.total);
-      const subFinal = isDelivery ? Number((totalCobradoFinal / 1.18).toFixed(2)) : t.subtotal;
-      const itbisFinal = isDelivery ? Number((totalCobradoFinal - (totalCobradoFinal / 1.18)).toFixed(2)) : t.itbis;
 
       const venta = {
         id: ventaId,
@@ -4509,9 +3926,9 @@
         tipo_ecf: tipoEcf,
         ncf,
         ncf_modificado: tipoEcf === 'E34' ? ncfMod : null,
-        subtotal: subFinal,
+        subtotal: isDelivery ? Number((totalCobradoFinal / 1.18).toFixed(2)) : t.subtotal,
         descuento: isDelivery ? 0 : t.desc,
-        itbis: itbisFinal,
+        itbis: isDelivery ? Number((totalCobradoFinal - (totalCobradoFinal / 1.18)).toFixed(2)) : t.itbis,
         total: totalCobradoFinal,
         metodo_pago_id: isDelivery ? 'pm-delivery' : metodo.id,
         metodo_pago_nombre: metodoNombreFinal,
@@ -4552,7 +3969,7 @@
 
       if (!isDelivery) {
         DB.cotizaciones.forEach(c => {
-          if (c.mesa === mesa && c.estado === 'abierta' && c.tipo_doc !== 'cotizacion') c.estado = 'cobrada';
+          if (c.mesa === mesa && c.estado === 'abierta') c.estado = 'cobrada';
         });
       }
 
@@ -4571,15 +3988,6 @@
           summary: resumenItems
         });
       }
-
-      const debitAcc = isDelivery
-        ? '1102 - Bancos / Apps Delivery'
-        : (esTarjeta ? '1102 - Bancos / Tarjetas' : '1101 - Caja General');
-      addJournalEntry(`Comprobante ${ncf} (${venta.cliente_nombre})`, isDelivery ? 'Delivery / Pedidos' : 'Ventas Salón', [
-        { account: debitAcc, debit: totalCobradoFinal, credit: 0 },
-        { account: '4101 - Ingresos por Ventas', debit: 0, credit: subFinal },
-        { account: '2105 - ITBIS por Pagar', debit: 0, credit: itbisFinal }
-      ]);
 
       DB.ventas.unshift(venta);
       enqueueSync('ventas', venta);
@@ -4609,7 +4017,10 @@
       isChargingSale = true;
       try {
         const trn = getTurnoAbierto();
-        if (!trn) { toast('No hay turno abierto.'); return; }
+        if (!trn) {
+          toast('No hay turno abierto.');
+          return;
+        }
         if (!DB.cart.length) {
           registrarErrorTurno('Ticket vacío', 'Intentó cobrar sin productos agregados en el ticket.');
           toast('El ticket está vacío.');
@@ -4660,7 +4071,10 @@
         const t = calcTotales();
 
         if (!isDelivery && recibido < t.total) {
-          registrarErrorTurno('Monto recibido insuficiente', `Total ${fmt(t.total)} · Recibido ${fmt(recibido)} · Faltante ${fmt(t.total - recibido)}.`);
+          registrarErrorTurno(
+            'Monto recibido insuficiente',
+            `Total ${fmt(t.total)} · Recibido ${fmt(recibido)} · Faltante ${fmt(t.total - recibido)}.`
+          );
           toast(`Falta por cubrir: ${fmt(t.total - recibido)}`);
           return;
         }
@@ -4698,14 +4112,18 @@
         (!trn || v.turno_id === trn.id)
       );
 
-      if (!efectivoVentas.length) return toast('No hay ventas en efectivo en el turno actual para corregir.');
+      if (!efectivoVentas.length) {
+        return toast('No hay ventas en efectivo en el turno actual para corregir.');
+      }
 
       sel.innerHTML = efectivoVentas.map(v => {
         const hora = new Date(v.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         return `<option value="${v.id}">${v.ncf} · ${hora} · ${v.mesa || 'M1'} · ${fmt(v.total)}</option>`;
       }).join('');
 
-      if (presetVentaId && efectivoVentas.some(v => v.id === presetVentaId)) sel.value = presetVentaId;
+      if (presetVentaId && efectivoVentas.some(v => v.id === presetVentaId)) {
+        sel.value = presetVentaId;
+      }
       updateFixPayPreview();
       document.getElementById('fixPayVerifonInput').value = '';
       document.getElementById('fixPaymentModal').style.display = 'flex';
@@ -4824,7 +4242,6 @@
       const t = calcTotales();
       const cot = {
         id: 'mesa-' + nextMesa + '-' + Date.now(),
-        tipo_doc: 'mesa',
         mesa: nextMesa,
         numero: nextMesa,
         cliente_id: document.getElementById('posCliente').value,
@@ -4859,71 +4276,6 @@
       saveDB();
       renderAll();
       toast(`Pedido enviado automáticamente a ${nextMesa}.`);
-    }
-
-    function guardarCotizacionFormal() {
-      if (!DB.cart.length) return toast('Agrega productos para guardar una cotización.');
-      const cli = DB.clientes.find(c => c.id === document.getElementById('posCliente').value) || DB.clientes[0];
-      const rnc = document.getElementById('posClienteRnc')?.value.trim() || cli?.rnc_cedula || '';
-      const t = calcTotales();
-      const folio = 'COT-' + String(Math.floor(Math.random() * 8999) + 1000);
-      DB.cotizaciones.unshift({
-        id: folio,
-        tipo_doc: 'cotizacion',
-        clientName: cli?.nombre || 'Consumidor Final',
-        rnc,
-        cliente_id: cli?.id || 'cli-1',
-        subtotal: t.subtotal,
-        descuento: t.desc,
-        itbis: t.itbis,
-        total: t.total,
-        estado: 'Pendiente',
-        items: JSON.parse(JSON.stringify(DB.cart))
-      });
-      saveDB();
-      renderSuiteQuotes();
-      toast(`Cotización ${folio} guardada.`);
-    }
-
-    function convertirCotizacionFormal(quoteId) {
-      const q = DB.cotizaciones.find(c => c.id === quoteId && c.tipo_doc === 'cotizacion');
-      if (!q) return;
-      DB.cart = JSON.parse(JSON.stringify(q.items || []));
-      if (q.cliente_id) document.getElementById('posCliente').value = q.cliente_id;
-      if (q.rnc) {
-        document.getElementById('posTipoEcf').value = 'E31';
-        updateEcfVisibility();
-        document.getElementById('posClienteRnc').value = q.rnc;
-      }
-      document.getElementById('posDescuento').value = q.descuento || 0;
-      q.estado = 'Convertida';
-      saveDB();
-      renderCart();
-      renderSuiteQuotes();
-      toast(`Cotización ${q.id} cargada al pedido.`);
-    }
-
-    function renderSuiteQuotes() {
-      const body = document.getElementById('suiteQuotesBody');
-      if (!body) return;
-      const list = DB.cotizaciones.filter(c => c.tipo_doc === 'cotizacion');
-      if (!list.length) {
-        body.innerHTML = `<tr><td colspan="5" class="muted">Sin cotizaciones guardadas</td></tr>`;
-        return;
-      }
-      body.innerHTML = list.map(q => `
-        <tr>
-          <td class="mono"><b>${q.id}</b></td>
-          <td>${q.clientName || 'Consumidor Final'} ${q.rnc ? `(${q.rnc})` : ''}</td>
-          <td class="right mono"><b>${fmt(q.total)}</b></td>
-          <td><span class="pill ${q.estado === 'Convertida' ? 'ok' : 'warn'}">${q.estado}</span></td>
-          <td class="right">
-            ${q.estado === 'Pendiente'
-              ? `<button type="button" class="btn-sm btn-primary" onclick="convertirCotizacionFormal('${q.id}')">Convertir a Pedido</button>`
-              : `<span class="muted">Cargada</span>`}
-          </td>
-        </tr>
-      `).join('');
     }
 
     function cargarMesa(cotId, modoEdicion = false) {
@@ -4974,7 +4326,7 @@
     }
 
     function renderMesasPendientes() {
-      const abiertas = DB.cotizaciones.filter(c => c.estado === 'abierta' && c.tipo_doc !== 'cotizacion');
+      const abiertas = DB.cotizaciones.filter(c => c.estado === 'abierta');
       document.getElementById('btnToggleMesasPop').textContent = `Mesas (${abiertas.length}/${MESAS.length})`;
       const tbody = document.getElementById('mesasPendientesBody');
       if (!abiertas.length) {
@@ -5005,364 +4357,500 @@
       const wrap = document.getElementById('denomGrid');
       wrap.innerHTML = DENOMS.map(d => `
         <div class="denom-item">
-          <label>RD$ ${d}</label>
-          <input type="number" min="0" step="1" data-denom="${d}" class="denom-inp mono" value="0" />
+          <label class="mono">RD$ ${d}</label>
+          <input type="number" min="0" step="1" value="0" data-denom="${d}" class="denom-input mono" oninput="calcArqueo()" />
           <div class="denom-sub mono" id="dsub-${d}">RD$ 0.00</div>
         </div>
       `).join('');
-      wrap.querySelectorAll('.denom-inp').forEach(inp => {
-        inp.addEventListener('input', calcArqueo);
-      });
+      calcArqueo();
     }
 
     function calcArqueo() {
       let total = 0;
-      document.querySelectorAll('.denom-inp').forEach(inp => {
+      let hasAnyInput = false;
+      document.querySelectorAll('.denom-input').forEach(inp => {
         const d = Number(inp.dataset.denom);
-        const cant = Math.max(0, Number(inp.value) || 0);
+        const raw = Number(inp.value) || 0;
+        if (raw > 0) hasAnyInput = true;
+        const cant = Math.max(0, raw);
         const sub = d * cant;
         total += sub;
-        const el = document.getElementById('dsub-' + d);
-        if (el) el.textContent = fmt(sub);
+        const subEl = document.getElementById('dsub-' + d);
+        if (subEl) subEl.textContent = fmt(sub);
       });
       document.getElementById('arqueoTotalPill').textContent = `Contado: ${fmt(total)}`;
-
-      const trn = getTurnoAbierto();
-      const livePill = document.getElementById('turnoLiveDiffPill');
-      if (trn && livePill) {
-        const esp = Number(trn.efectivo_esperado || 0);
-        const dif = Number((total - esp).toFixed(2));
-        if (dif === 0) {
-          livePill.className = 'pill ok mono';
-          livePill.textContent = 'Cuadrado (RD$ 0.00)';
-        } else if (dif < 0) {
-          livePill.className = 'pill danger mono';
-          livePill.textContent = `Faltan ${fmt(Math.abs(dif))}`;
-        } else {
-          livePill.className = 'pill warn mono';
-          livePill.textContent = `Sobran ${fmt(dif)}`;
-        }
-      }
+      renderLiveTurnoStatus(total, hasAnyInput);
       return total;
+    }
+
+    function renderLiveTurnoStatus(contadoActual = 0, hasAnyInput = false) {
+      const trn = getTurnoAbierto();
+      const diffPill = document.getElementById('turnoLiveDiffPill');
+      const monitorBox = document.getElementById('turnoLiveMonitorBox');
+      if (!diffPill || !monitorBox) return;
+
+      if (!trn) {
+        diffPill.className = 'pill danger mono';
+        diffPill.textContent = 'Sin turno';
+        monitorBox.innerHTML = `<span class="muted">Abre un turno para ver el seguimiento en vivo.</span>`;
+        return;
+      }
+
+      const esperado = Number(trn.efectivo_esperado || 0);
+      const errores = Array.isArray(trn.errores) ? trn.errores : [];
+      const dif = Number((contadoActual - esperado).toFixed(2));
+
+      if (!hasAnyInput && contadoActual === 0) {
+        diffPill.className = 'pill ' + (errores.length ? 'warn' : 'ok') + ' mono';
+        diffPill.textContent = errores.length ? `${errores.length} fallo(s)` : 'En seguimiento';
+      } else if (dif === 0) {
+        diffPill.className = 'pill ok mono';
+        diffPill.textContent = 'Cuadrado (RD$ 0.00)';
+      } else if (dif < 0) {
+        diffPill.className = 'pill danger mono';
+        diffPill.textContent = `Faltan ${fmt(Math.abs(dif))}`;
+      } else {
+        diffPill.className = 'pill warn mono';
+        diffPill.textContent = `Sobran ${fmt(dif)}`;
+      }
+
+      const lines = [];
+      if (!hasAnyInput && contadoActual === 0) {
+        lines.push(`<div><b>Estado previo al cierre:</b> Efectivo esperado en caja: <span class="mono"><b>${fmt(esperado)}</b></span>. Empieza a contar billetes/monedas abajo para verificar si falta o sobra dinero.</div>`);
+      } else if (dif < 0) {
+        lines.push(`<div style="color:var(--danger);"><b>⚠️ Te falta dinero en caja:</b> Faltan <span class="mono"><b>${fmt(Math.abs(dif))}</b></span> respecto al efectivo esperado (<span class="mono">${fmt(esperado)}</span>).</div>`);
+      } else if (dif > 0) {
+        lines.push(`<div style="color:var(--warn);"><b>⚠️ Hay dinero restante (sobrante):</b> Hay <span class="mono"><b>${fmt(dif)}</b></span> por encima del efectivo esperado (<span class="mono">${fmt(esperado)}</span>).</div>`);
+      } else {
+        lines.push(`<div style="color:var(--ok);"><b>✅ Caja cuadrada al momento:</b> El conteo (<span class="mono">${fmt(contadoActual)}</span>) coincide con el efectivo esperado (<span class="mono">${fmt(esperado)}</span>).</div>`);
+      }
+
+      if (errores.length > 0) {
+        lines.push(`<div style="margin-top:5px; color:var(--warn);"><b>Fallos detectados en el turno:</b> ${errores.length} (revisa el panel derecho antes de cerrar).</div>`);
+      } else {
+        lines.push(`<div style="margin-top:5px;" class="muted"><b>Fallos detectados:</b> 0 fallos registrados hasta ahora.</div>`);
+      }
+
+      monitorBox.innerHTML = lines.join('');
     }
 
     function renderCierreTurno() {
       const trn = getTurnoAbierto();
       const box = document.getElementById('cierreTurnoResumenBox');
-      const monBox = document.getElementById('turnoLiveMonitorBox');
       const errList = document.getElementById('turnoErroresList');
       const errPill = document.getElementById('turnoErrorCountPill');
 
       if (!trn) {
-        box.innerHTML = 'No hay turno abierto en esta caja.';
-        monBox.innerHTML = 'Abre un turno para monitorear el efectivo, tarjetas y fallos en vivo.';
+        box.innerHTML = `<span class="pill danger">SIN TURNO ABIERTO</span> · Abre un turno desde el inicio de sesión.`;
         errPill.textContent = 'Fallos: 0';
         errList.innerHTML = `<div class="muted">Sin turno activo.</div>`;
+        renderLiveTurnoStatus(0, false);
         return;
       }
 
-      const emp = DB.usuarios.find(u => u.id === trn.usuario_id)?.nombre || trn.usuario_id;
+      const empTurno = DB.usuarios.find(u => u.id === trn.usuario_id);
+      const conteo = Number(trn.conteo_ventas || 0);
+      const montoTurno = Number(trn.monto_ventas_turno || 0);
+      const cantTarjeta = Number(trn.conteo_tarjeta || 0);
+      const montoTarjeta = Number(trn.monto_tarjeta_turno || 0);
       const errores = Array.isArray(trn.errores) ? trn.errores : [];
-      const contado = calcArqueo();
-      const esperado = Number(trn.efectivo_esperado || 0);
-      const dif = Number((contado - esperado).toFixed(2));
 
       box.innerHTML = `
-        Turno <b>${trn.id}</b> · Empleado: <b>${emp}</b><br>
-        Monto inicial en caja: <b class="mono">${fmt(trn.fondo_inicial)}</b> ·
-        Ventas: <b class="mono">${trn.conteo_ventas || 0}</b> (<b class="mono">${fmt(trn.monto_ventas_turno || 0)}</b>)<br>
-        Efectivo esperado: <b class="mono">${fmt(esperado)}</b> ·
-        Tarjetas: <b class="mono">${trn.conteo_tarjeta || 0}</b> (<b class="mono">${fmt(trn.monto_tarjeta_turno || 0)}</b>)
-      `;
-
-      let estadoTexto = '';
-      if (dif === 0) {
-        estadoTexto = `<span class="pill ok">CUADRADO</span> Si cierras ahora con lo contado (${fmt(contado)}), tu caja cuadra exacto.`;
-      } else if (dif < 0) {
-        estadoTexto = `<span class="pill danger">FALTA DINERO</span> Faltan <b class="mono">${fmt(Math.abs(dif))}</b> respecto al efectivo esperado (${fmt(esperado)}).`;
-      } else {
-        estadoTexto = `<span class="pill warn">SOBRA DINERO</span> Hay un restante de <b class="mono">${fmt(dif)}</b> por encima del efectivo esperado (${fmt(esperado)}).`;
-      }
-
-      monBox.innerHTML = `
-        <div>${estadoTexto}</div>
-        <div class="muted" style="margin-top:6px;">
-          Esperado en caja: <b class="mono">${fmt(esperado)}</b> · Contado ahora: <b class="mono">${fmt(contado)}</b> · Fallos registrados: <b class="mono">${errores.length}</b>
-        </div>
+        <div><span class="pill ok">TURNO ACTIVO</span> · Empleado: <b>${empTurno?.nombre || trn.usuario_id}</b></div>
+        <div style="margin-top:6px;">Monto recibido en caja al abrir: <b class="mono">${fmt(trn.fondo_inicial)}</b></div>
+        <div>Efectivo esperado en caja: <b class="mono">${fmt(trn.efectivo_esperado)}</b></div>
+        <div>Pagos con tarjeta en turno: <b class="mono">${cantTarjeta}</b> · Monto: <b class="mono">${fmt(montoTarjeta)}</b></div>
+        <div>Ventas realizadas en tu turno: <b class="mono">${conteo}</b> · Monto: <b class="mono">${fmt(montoTurno)}</b></div>
       `;
 
       errPill.textContent = `Fallos: ${errores.length}`;
-      errPill.className = 'pill ' + (errores.length ? 'danger' : 'ok') + ' mono';
-
-      if (!errores.length) {
-        errList.innerHTML = `<div class="muted">No se han registrado fallos ni intentos bloqueados en este turno.</div>`;
-      } else {
-        errList.innerHTML = errores.map(e => {
-          const h = new Date(e.ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          return `
-            <div class="error-item">
-              <div><b>${e.motivo}</b><div class="muted">${e.detalle}</div></div>
-              <span class="muted mono">${h}</span>
+      errList.innerHTML = errores.length
+        ? errores.map(e => `
+          <div class="error-item">
+            <div>
+              <b style="color:var(--danger);">${e.motivo}</b>
+              <div class="muted">${e.detalle}</div>
             </div>
-          `;
-        }).join('');
-      }
+            <span class="muted mono">${new Date(e.ts).toLocaleTimeString()}</span>
+          </div>
+        `).join('')
+        : `<div class="muted">No se registraron fallos en este turno.</div>`;
+
+      calcArqueo();
     }
 
-    function cerrarTurno(forNextUser = false) {
+    function cerrarTurno() {
       const trn = getTurnoAbierto();
-      if (!trn) return toast('No hay turno abierto.');
-      const contado = calcArqueo();
-      const desglose = {};
-      document.querySelectorAll('.denom-inp').forEach(inp => {
-        desglose[inp.dataset.denom] = Number(inp.value) || 0;
+      if (!trn) return toast('No hay turno abierto para cerrar.');
+      const arqueo = {};
+      document.querySelectorAll('.denom-input').forEach(inp => {
+        arqueo[inp.dataset.denom] = Math.max(0, Number(inp.value) || 0);
       });
-      trn.arqueo_json = desglose;
-      trn.efectivo_contado = contado;
-      trn.diferencia = Number((contado - Number(trn.efectivo_esperado || 0)).toFixed(2));
-      trn.observaciones = document.getElementById('cierreObs').value.trim();
-      trn.estado = 'cerrado';
-      trn.cerrado_at = Date.now();
+      const contado = calcArqueo();
+      const dif = Number((contado - trn.efectivo_esperado).toFixed(2));
+      const conteoFinal = Number(trn.conteo_ventas || 0);
+      const montoFinal = Number(trn.monto_ventas_turno || 0);
 
-      pendingNextUserAfterClose = Boolean(forNextUser);
+      if (!Array.isArray(trn.errores)) trn.errores = [];
+      if (dif !== 0) {
+        trn.errores.unshift({
+          ts: Date.now(),
+          motivo: 'Diferencia en cierre de caja',
+          detalle: `Contado ${fmt(contado)} vs Esperado ${fmt(trn.efectivo_esperado)} (${dif < 0 ? 'Faltante' : 'Restante'} ${fmt(Math.abs(dif))}).`
+        });
+      }
+
+      trn.estado = 'cerrado';
+      trn.efectivo_contado = contado;
+      trn.diferencia = dif;
+      trn.conteo_ventas = conteoFinal;
+      trn.monto_ventas_turno = montoFinal;
+      trn.arqueo_json = arqueo;
+      trn.observaciones = document.getElementById('cierreObs').value.trim();
+      trn.cerrado_at = Date.now();
+      const diag = calcularDiagnosticoCierre(trn);
+      trn.diagnostico_estado = diag.estadoCorto;
+      trn.diagnostico_explicacion = diag.explicacion;
 
       enqueueSync('turnos_caja', trn);
-      audit('turno.cerrar', `${trn.id} · Contado ${fmt(contado)} · Dif ${fmt(trn.diferencia)}`);
-      saveDB();
+      audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · Tarjeta: ${Number(trn.conteo_tarjeta || 0)} (${fmt(trn.monto_tarjeta_turno || 0)}) · ${diag.estadoCorto}`);
+      document.querySelectorAll('.denom-input').forEach(i => i.value = 0);
       document.getElementById('cierreObs').value = '';
+      calcArqueo();
+      pendingNextUserAfterClose = true;
+      saveDB();
       renderAll();
       abrirCierreTicketModal(trn);
-      toast('Turno cerrado.');
+      toast(`Turno cerrado. Se guardaron ${conteoFinal} ventas.`);
     }
 
     function renderHistorialVentas() {
-      const q = document.getElementById('histSearch').value.trim().toLowerCase();
+      const q = (document.getElementById('histSearch')?.value || '').trim().toLowerCase();
       const tbody = document.getElementById('historialVentasBody');
-      const filtradas = DB.ventas.filter(v =>
-        !q ||
-        (v.ncf || '').toLowerCase().includes(q) ||
-        (v.verifon_ticket || '').toLowerCase().includes(q) ||
-        (v.cliente_nombre || '').toLowerCase().includes(q) ||
-        (v.cliente_empresa || '').toLowerCase().includes(q) ||
-        (v.cliente_rnc || '').toLowerCase().includes(q) ||
-        (v.mesa || '').toLowerCase().includes(q)
-      );
+      const chipsWrap = document.getElementById('histProductoResumen');
 
-      const ventasValidas = DB.ventas.filter(v => v.estado === 'completada');
-      let totalUnidades = 0;
-      let montoTotalVendido = 0;
+      const list = DB.ventas.filter(v => {
+        if (!q) return true;
+        const nom = (v.cliente_nombre || '').toLowerCase();
+        const empCli = (v.cliente_empresa || '').toLowerCase();
+        const rnc = (v.cliente_rnc || '').toLowerCase();
+        const verif = (v.verifon_ticket || '').toLowerCase();
+        const cajero = (DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '').toLowerCase();
+        const prodMatch = (v.detalles || []).some(d => (d.descripcion || '').toLowerCase().includes(q));
+        return (v.ncf || '').toLowerCase().includes(q) || verif.includes(q) || nom.includes(q) || empCli.includes(q) || rnc.includes(q) || cajero.includes(q) || prodMatch;
+      });
+
       const porProducto = new Map();
+      let unidadesTotales = 0;
+      let montoTotal = 0;
 
-      for (const v of ventasValidas) {
+      for (const v of list) {
         const signo = v.tipo_ecf === 'E34' ? -1 : 1;
-        montoTotalVendido += signo * Number(v.total || 0);
+        if (v.estado === 'completada') {
+          montoTotal = Number((montoTotal + signo * Number(v.total || 0)).toFixed(2));
+        }
         for (const d of (v.detalles || [])) {
           const cant = signo * Number(d.cantidad || 0);
-          totalUnidades += cant;
-          const prev = porProducto.get(d.descripcion) || { nombre: d.descripcion, unidades: 0, monto: 0 };
-          prev.unidades += cant;
-          prev.monto += signo * Number(d.total_linea || 0);
+          const imp = signo * Number(d.total_linea || 0);
+          unidadesTotales += cant;
+          const prev = porProducto.get(d.descripcion) || { nombre: d.descripcion, cantidad: 0, monto: 0 };
+          prev.cantidad += cant;
+          prev.monto = Number((prev.monto + imp).toFixed(2));
           porProducto.set(d.descripcion, prev);
         }
       }
 
-      document.getElementById('histUnidadesTotal').textContent = String(totalUnidades);
-      document.getElementById('histCantVentas').textContent = String(ventasValidas.length);
-      document.getElementById('histMontoTotalBox').textContent = fmt(montoTotalVendido);
-      document.getElementById('histMontoTotalPill').textContent = `Monto Total: ${fmt(montoTotalVendido)}`;
+      document.getElementById('histUnidadesTotal').textContent = String(unidadesTotales);
+      document.getElementById('histCantVentas').textContent = String(list.length);
+      document.getElementById('histMontoTotalBox').textContent = fmt(montoTotal);
+      document.getElementById('histMontoTotalPill').textContent = `Monto Total: ${fmt(montoTotal)}`;
 
-      const prodChips = document.getElementById('histProductoResumen');
-      if (!porProducto.size) {
-        prodChips.innerHTML = `<span class="muted">Sin unidades vendidas todavía</span>`;
-      } else {
-        prodChips.innerHTML = Array.from(porProducto.values()).map(p => `
+      const prodArr = Array.from(porProducto.values());
+      chipsWrap.innerHTML = prodArr.length
+        ? prodArr.map(p => `
           <div class="prod-summary-chip">
-            <span>${p.nombre}:</span>
-            <b class="mono">${p.unidades} und</b>
-            <span class="muted mono">(${fmt(p.monto)})</span>
+            <span><b>${p.cantidad}</b> ${p.nombre}</span>
+            <span class="mono muted">${fmt(p.monto)}</span>
           </div>
-        `).join('');
-      }
+        `).join('')
+        : `<span class="muted">Sin productos vendidos en las ventas mostradas.</span>`;
 
-      const pendingIds = new Set(DB.syncQueue.map(x => x.id));
-      if (!filtradas.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="muted">Sin ventas registradas</td></tr>`;
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="muted">No hay ventas en el historial</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtradas.map(v => {
-        const hora = new Date(v.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const emp = DB.usuarios.find(u => u.id === (v.cajero_id || v.vendedor_id))?.nombre || '-';
-        const synced = !pendingIds.has(v.id);
-        const verifTxt = v.verifon_ticket ? `<br><span class="muted mono">VF: ${v.verifon_ticket}</span>` : '';
-        const cliRncTxt = v.tipo_ecf === 'E31' && v.cliente_rnc
-          ? `${v.cliente_nombre || v.cliente_empresa || 'Cliente'}<br><span class="muted mono">RNC: ${v.cliente_rnc}</span>`
-          : (v.cliente_nombre || 'CONSUMIDOR FINAL');
-        const esEfec = Boolean(v.es_efectivo || (v.metodo_pago_nombre || '').toLowerCase().includes('efectivo'));
-        const fixBtn = (v.estado === 'completada' && v.tipo_ecf !== 'E34' && esEfec)
+      tbody.innerHTML = list.map(v => {
+        const nom = v.cliente_nombre || 'Consumidor Final';
+        const rnc = v.cliente_rnc || '-';
+        const cajero = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
+        const esEfectivo = Boolean(v.es_efectivo || (v.metodo_pago_nombre || '').toLowerCase().includes('efectivo'));
+        const pagoTxt = v.verifon_ticket
+          ? `<b>${v.metodo_pago_nombre || 'Tarjeta'}</b><br><span class="muted mono">Verifón: ${v.verifon_ticket}</span>`
+          : `<b>${v.metodo_pago_nombre || 'Efectivo'}</b>`;
+        const fixBtn = (v.estado === 'completada' && v.tipo_ecf !== 'E34' && esEfectivo)
           ? `<button type="button" class="small secondary" onclick="openFixPaymentModal('${v.id}')">A Tarjeta</button>`
           : '';
         return `
           <tr>
-            <td class="muted mono">${hora}</td>
-            <td class="mono"><b>${v.ncf}</b> <span class="muted">(${v.tipo_ecf})</span></td>
+            <td class="muted mono">${new Date(v.created_at).toLocaleTimeString()}</td>
+            <td class="mono"><b>${v.ncf}</b></td>
             <td class="mono">${v.mesa || 'M1'}</td>
-            <td>${emp}</td>
-            <td>${v.metodo_pago_nombre || '-'}${verifTxt}</td>
-            <td>${cliRncTxt}</td>
+            <td>${cajero}</td>
+            <td>${pagoTxt}</td>
+            <td><b>${nom}</b>${rnc !== '-' ? `<br><span class="muted mono">${rnc}</span>` : ''}</td>
             <td class="right mono"><b>${fmt(v.total)}</b></td>
-            <td><span class="pill ${synced ? 'ok' : 'warn'}">${synced ? 'Sincronizada' : 'Pendiente sync'}</span></td>
+            <td><span class="pill ${v.estado === 'completada' ? 'ok' : 'danger'}">${v.estado}</span></td>
             <td class="right">
-              <div class="row-flex" style="justify-content:flex-end;">
-                ${fixBtn}
-                <button type="button" class="small secondary" onclick="abrirTicketPorId('${v.id}')">Ver Ticket</button>
-              </div>
+              ${fixBtn}
+              <button type="button" class="small secondary" onclick="abrirTicketModal(DB.ventas.find(x => x.id === '${v.id}'))">Ver Ticket</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    function abrirTicketPorId(ventaId) {
-      const v = DB.ventas.find(x => x.id === ventaId);
-      if (v) abrirTicketModal(v);
+    function syncLogoPreviewBox() {
+      const box = document.getElementById('cfgLogoPreviewBox');
+      if (!box) return;
+      if (draftLogoDataUrl) {
+        box.innerHTML = `<img src="${draftLogoDataUrl}" alt="Vista previa logo" />`;
+      } else {
+        box.innerHTML = `<span class="client-preview-placeholder">Sin logo</span>`;
+      }
+    }
+
+    function handleLogoFileChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        e.target.value = '';
+        return toast('Selecciona un archivo de imagen válido.');
+      }
+      if (file.size > 650 * 1024) {
+        e.target.value = '';
+        return toast('La imagen supera los 650 KB. Usa una imagen más ligera.');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftLogoDataUrl = typeof reader.result === 'string' ? reader.result : '';
+        syncLogoPreviewBox();
+        toast('Logo cargado. Pulsa "Guardar Configuración" para aplicarlo.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeLogoDraft() {
+      draftLogoDataUrl = '';
+      const fileInp = document.getElementById('cfgLogoFileInput');
+      if (fileInp) fileInp.value = '';
+      syncLogoPreviewBox();
+      toast('Logo retirado del borrador. Pulsa "Guardar Configuración" para confirmar.');
     }
 
     function renderSupervisorArea() {
-      const sel = document.getElementById('supUserSelect');
-      const prevSup = sel.value;
-      const sups = DB.usuarios.filter(u => isSupervisorRole(u.rol));
-      sel.innerHTML = sups.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
-      if (prevSup && sups.some(u => u.id === prevSup)) sel.value = prevSup;
+      const dupCount = Array.isArray(DB.duplicateAlerts) ? DB.duplicateAlerts.length : 0;
+      const badgeEl = document.getElementById('supDupBadge');
+      if (badgeEl) badgeEl.textContent = String(dupCount);
 
-      const lockCard = document.getElementById('supervisorLockCard');
-      const workSpace = document.getElementById('supervisorWorkspace');
-
-      if (!supervisorUnlocked) {
-        lockCard.style.display = 'block';
-        workSpace.style.display = 'none';
-        return;
-      }
-
-      lockCard.style.display = 'none';
-      workSpace.style.display = 'block';
-      selectSupervisorSection(activeSupSection);
-
-      const dupCount = DB.duplicateAlerts.length;
-      const dupBadge = document.getElementById('supDupBadge');
-      const dupBanner = document.getElementById('supDupAlertBanner');
-      const dupText = document.getElementById('supDupAlertText');
-      if (dupBadge) dupBadge.textContent = String(dupCount);
-      if (dupBanner) {
-        dupBanner.style.display = dupCount > 0 ? 'flex' : 'none';
-        if (dupText && dupCount > 0) {
+      const bannerEl = document.getElementById('supDupAlertBanner');
+      const bannerTxt = document.getElementById('supDupAlertText');
+      if (bannerEl && bannerTxt) {
+        if (dupCount > 0 && supervisorUnlocked) {
+          bannerEl.style.display = 'flex';
           const last = DB.duplicateAlerts[0];
-          dupText.textContent = `${dupCount} alerta(s) registrada(s). Última: ${last.motivo} (${last.referencia}) por ${last.cajero}.`;
+          bannerTxt.textContent = `${dupCount} alerta(s) de duplicado registrada(s). Última: ${last.motivo} (${last.referencia}) por ${last.cajero}.`;
+        } else {
+          bannerEl.style.display = 'none';
         }
       }
+
+      const supSel = document.getElementById('supUserSelect');
+      const prevSup = supSel.value;
+      const supervisors = DB.usuarios.filter(u => isSupervisorRole(u.rol));
+      const pool = supervisors.length ? supervisors : DB.usuarios;
+      supSel.innerHTML = pool.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
+      if (prevSup && pool.some(u => u.id === prevSup)) supSel.value = prevSup;
+
+      document.getElementById('supervisorLockCard').style.display = supervisorUnlocked ? 'none' : 'block';
+      document.getElementById('supervisorWorkspace').style.display = supervisorUnlocked ? 'block' : 'none';
+      if (!supervisorUnlocked) return;
+
+      selectSupervisorSection(activeSupSection);
 
       const dupBody = document.getElementById('supDupAlertsBody');
       if (dupBody) {
-        if (!DB.duplicateAlerts.length) {
-          dupBody.innerHTML = `<tr><td colspan="6" class="muted">No hay alertas de facturas duplicadas registradas</td></tr>`;
-        } else {
-          dupBody.innerHTML = DB.duplicateAlerts.map(a => {
-            const h = formatThermalDate(a.ts);
-            return `
-              <tr>
-                <td class="muted mono">${h}</td>
-                <td><b>${a.cajero}</b></td>
-                <td><span class="pill danger">${a.motivo}</span></td>
-                <td class="mono">${a.referencia}</td>
-                <td class="right mono"><b>${fmt(a.monto)}</b></td>
-                <td>${a.detalle}</td>
-              </tr>
-            `;
-          }).join('');
-        }
+        dupBody.innerHTML = dupCount
+          ? DB.duplicateAlerts.map(a => `
+            <tr>
+              <td class="muted mono">${new Date(a.ts).toLocaleString()}</td>
+              <td><b>${a.cajero}</b></td>
+              <td><span class="pill danger">${a.motivo}</span></td>
+              <td class="mono"><b>${a.referencia}</b></td>
+              <td class="right mono">${fmt(a.monto)}</td>
+              <td>${a.detalle}</td>
+            </tr>
+          `).join('')
+          : `<tr><td colspan="6" class="muted">Sin alertas de facturas duplicadas</td></tr>`;
       }
 
-      const emp = DB.empresas[0] || {};
-      document.getElementById('cfgEmpresaNombre').value = emp.nombre_comercial || emp.razon_social || '';
-      document.getElementById('cfgEmpresaRnc').value = emp.rnc || '';
-      document.getElementById('cfgEmpresaUbicacion').value = emp.ubicacion || '';
-      document.getElementById('cfgEmpresaTelefono').value = emp.telefono || '';
-      document.getElementById('cfgWelcomeMsg').value = DB.welcome_message || '';
-      draftLogoDataUrl = emp.logo_data_url || '';
-      renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), draftLogoDataUrl, 'Sin logo', true);
-
-      const ventasCompletas = DB.ventas.filter(v => v.estado === 'completada');
-      const turnoActual = getTurnoAbierto(DB.ctx.caja_id);
-
       document.getElementById('supVentasPorEmpleadoBody').innerHTML = DB.usuarios.map(u => {
-        const histV = ventasCompletas.filter(v => (v.cajero_id || v.vendedor_id) === u.id);
-        const histMonto = histV.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -Number(v.total) : Number(v.total)), 0);
-        const trnV = turnoActual ? histV.filter(v => v.turno_id === turnoActual.id) : [];
-        const trnMonto = trnV.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -Number(v.total) : Number(v.total)), 0);
-        const trnTarjMonto = trnV
-          .filter(v => v.es_tarjeta || v.verifon_ticket || (v.metodo_pago_nombre || '').toLowerCase().includes('tarjeta'))
-          .reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -Number(v.total) : Number(v.total)), 0);
+        const turnoAbiertoEmp = DB.turnos_caja.find(t => t.usuario_id === u.id && t.estado === 'abierto');
+        const ventasTurno = turnoAbiertoEmp ? Number(turnoAbiertoEmp.conteo_ventas || 0) : 0;
+        const montoTurno = turnoAbiertoEmp ? Number(turnoAbiertoEmp.monto_ventas_turno || 0) : 0;
+        const cantTarjeta = turnoAbiertoEmp ? Number(turnoAbiertoEmp.conteo_tarjeta || 0) : 0;
+        const montoTarjeta = turnoAbiertoEmp ? Number(turnoAbiertoEmp.monto_tarjeta_turno || 0) : 0;
+
+        const ventasEmp = DB.ventas.filter(v => v.cajero_id === u.id && v.estado === 'completada');
+        const cantHist = ventasEmp.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -1 : 1), 0);
+        const montoHist = ventasEmp.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -Number(v.total || 0) : Number(v.total || 0)), 0);
+
         return `
           <tr>
             <td><b>${u.nombre}</b></td>
-            <td><span class="pill ok">${u.rol}</span></td>
-            <td class="right mono">${trnV.length}</td>
-            <td class="right mono"><b>${fmt(trnMonto)}</b></td>
-            <td class="right mono">${fmt(trnTarjMonto)}</td>
-            <td class="right mono">${histV.length}</td>
-            <td class="right mono"><b>${fmt(histMonto)}</b></td>
+            <td>${u.rol}</td>
+            <td class="right mono"><b>${ventasTurno}</b></td>
+            <td class="right mono">${fmt(montoTurno)}</td>
+            <td class="right mono">${cantTarjeta} (${fmt(montoTarjeta)})</td>
+            <td class="right mono"><b>${cantHist}</b></td>
+            <td class="right mono">${fmt(montoHist)}</td>
           </tr>
         `;
       }).join('');
 
-      const qFac = (document.getElementById('supFacturaSearch')?.value || '').trim().toLowerCase();
-      const facturasFiltradas = DB.ventas.filter(v =>
-        !qFac ||
-        (v.ncf || '').toLowerCase().includes(qFac) ||
-        (v.verifon_ticket || '').toLowerCase().includes(qFac) ||
-        (v.cliente_nombre || '').toLowerCase().includes(qFac) ||
-        (v.cliente_rnc || '').toLowerCase().includes(qFac) ||
-        (v.tipo_ecf || '').toLowerCase().includes(qFac)
-      );
-      document.getElementById('supRegistroFacturasBody').innerHTML = facturasFiltradas.length
-        ? facturasFiltradas.map(v => {
-            const cajero = DB.usuarios.find(u => u.id === (v.cajero_id || v.vendedor_id))?.nombre || '-';
-            const cliInfo = v.tipo_ecf === 'E31' && v.cliente_rnc
-              ? `${v.cliente_nombre || v.cliente_empresa || 'Cliente'} (RNC: ${v.cliente_rnc})`
-              : (v.cliente_nombre || 'CONSUMIDOR FINAL');
-            return `
-              <tr>
-                <td class="muted mono">${formatThermalDate(v.created_at)}</td>
-                <td class="mono">${v.tipo_ecf}</td>
-                <td class="mono"><b>${v.ncf}</b></td>
-                <td>${cajero}</td>
-                <td>${cliInfo}</td>
-                <td class="mono">${v.verifon_ticket || '-'}</td>
-                <td class="right mono"><b>${fmt(v.total)}</b></td>
-                <td class="right"><button type="button" class="small secondary" onclick="abrirTicketPorId('${v.id}')">Ver Factura</button></td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="8" class="muted">Sin facturas emitidas</td></tr>`;
+      const fq = (document.getElementById('supFacturaSearch')?.value || '').trim().toLowerCase();
+      const facturasList = DB.ventas.filter(v => {
+        if (!fq) return true;
+        return (v.ncf || '').toLowerCase().includes(fq) ||
+          (v.verifon_ticket || '').toLowerCase().includes(fq) ||
+          (v.cliente_nombre || '').toLowerCase().includes(fq) ||
+          (v.cliente_rnc || '').toLowerCase().includes(fq);
+      });
+      document.getElementById('supRegistroFacturasBody').innerHTML = facturasList.length
+        ? facturasList.map(v => {
+          const empNom = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
+          return `
+            <tr>
+              <td class="muted mono">${new Date(v.created_at).toLocaleString()}</td>
+              <td class="mono">${v.tipo_ecf || 'E32'}</td>
+              <td class="mono"><b>${v.ncf}</b></td>
+              <td>${empNom}</td>
+              <td><b>${v.cliente_nombre || 'Consumidor Final'}</b>${v.cliente_rnc ? `<br><span class="muted mono">RNC: ${v.cliente_rnc}</span>` : ''}</td>
+              <td class="mono">${v.verifon_ticket || '-'}</td>
+              <td class="right mono"><b>${fmt(v.total)}</b></td>
+              <td class="right">
+                <button type="button" class="small secondary" onclick="abrirTicketModal(DB.ventas.find(x => x.id === '${v.id}'))">Ver Factura</button>
+              </td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="8" class="muted">Sin facturas registradas</td></tr>`;
 
-      const sucSel = document.getElementById('supSucursal');
-      sucSel.innerHTML = DB.sucursales.map(s => `<option value="${s.id}">${s.nombre}</option>`).join('');
-      sucSel.value = DB.ctx.sucursal_id;
+      const supSuc = document.getElementById('supSucursal');
+      supSuc.innerHTML = DB.sucursales.map(s => `<option value="${s.id}">${s.codigo} - ${s.nombre}</option>`).join('');
+      supSuc.value = DB.ctx.sucursal_id;
 
-      const cajaSel = document.getElementById('supCaja');
       const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
-      cajaSel.innerHTML = cajasSuc.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
-      cajaSel.value = DB.ctx.caja_id;
+      const supCaja = document.getElementById('supCaja');
+      supCaja.innerHTML = cajasSuc.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+      supCaja.value = DB.ctx.caja_id;
 
       document.getElementById('supPayMethodsBody').innerHTML = DB.metodos_pago.map(m => {
-        const esTarj = esMetodoTarjeta(m);
-        const tipoTxt = m.es_efectivo ? 'Efectivo' : (esTarj ? 'Tarjeta (pide verifón)' : 'Otro medio');
+        const isCard = esMetodoTarjeta(m);
+        const tipoTxt = m.es_efectivo ? 'Efectivo' : (isCard ? 'Tarjeta (Verifón)' : 'Otro');
+        const pillCls = m.es_efectivo ? 'ok' : (isCard ? 'warn' : 'ok');
         return `
           <tr>
             <td><b>${m.nombre}</b></td>
-            <td class="muted">${tipoTxt}</td>
+            <td><span class="pill ${pillCls}">${tipoTxt}</span></td>
             <td class="right">
-              ${DB.metodos_pago.length > 1 ? `<button type="button" class="small danger" onclick="eliminarMetodoPago('${m.id}')">Quitar</button>` : '<span class="muted">Principal</span>'}
+              <button type="button" class="small danger" onclick="removePayMethod('${m.id}')">Retirar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const emp = DB.empresas[0] || { nombre_comercial: '', rnc: '', ubicacion: '', telefono: '', logo_data_url: '' };
+      const inpNom = document.getElementById('cfgEmpresaNombre');
+      const inpRnc = document.getElementById('cfgEmpresaRnc');
+      const inpUbi = document.getElementById('cfgEmpresaUbicacion');
+      const inpTel = document.getElementById('cfgEmpresaTelefono');
+      const inpWel = document.getElementById('cfgWelcomeMsg');
+      if (inpNom && document.activeElement !== inpNom) inpNom.value = emp.nombre_comercial || '';
+      if (inpRnc && document.activeElement !== inpRnc) inpRnc.value = emp.rnc || '';
+      if (inpUbi && document.activeElement !== inpUbi) inpUbi.value = emp.ubicacion || '';
+      if (inpTel && document.activeElement !== inpTel) inpTel.value = emp.telefono || '';
+      if (inpWel && document.activeElement !== inpWel) inpWel.value = DB.welcome_message || '';
+      if (!draftLogoDataUrl && emp.logo_data_url) {
+        draftLogoDataUrl = emp.logo_data_url;
+      }
+      syncLogoPreviewBox();
+
+      const completadas = DB.ventas.filter(v => v.estado === 'completada');
+      const totalVentas = completadas.reduce((a, b) => a + Number(b.total || 0), 0);
+      const totalItbis = completadas.reduce((a, b) => a + Number(b.itbis || 0), 0);
+      const tarjetasVentas = completadas.filter(v => v.es_tarjeta || esMetodoTarjeta({ nombre: v.metodo_pago_nombre }));
+      const montoTarjetas = tarjetasVentas.reduce((a, b) => a + Number(b.total || 0), 0);
+
+      document.getElementById('supTotalVentas').textContent = fmt(totalVentas);
+      document.getElementById('supTotalItbis').textContent = fmt(totalItbis);
+      document.getElementById('supTotalTarjeta').textContent = `${tarjetasVentas.length} · ${fmt(montoTarjetas)}`;
+
+      document.getElementById('ncfBody').innerHTML = DB.secuencias_ncf.map(s => `
+        <tr><td class="mono"><b>${s.tipo_ecf}</b></td><td class="mono">${s.secuencia_actual}</td><td class="mono">${s.secuencia_limite}</td></tr>
+      `).join('');
+
+      const cerrados = DB.turnos_caja.filter(t => t.estado === 'cerrado');
+      document.getElementById('turnosHistorialBody').innerHTML = cerrados.length
+        ? cerrados.map(t => {
+          const empNom = DB.usuarios.find(u => u.id === t.usuario_id)?.nombre || t.usuario_id;
+          const cajNom = DB.cajas.find(c => c.id === t.caja_id)?.nombre || t.caja_id;
+          const errCant = Array.isArray(t.errores) ? t.errores.length : 0;
+          const diag = calcularDiagnosticoCierre(t);
+          const pillCls = Number(t.diferencia || 0) === 0 ? 'ok' : (Number(t.diferencia || 0) < 0 ? 'danger' : 'warn');
+          return `
+            <tr>
+              <td class="mono">${new Date(t.cerrado_at || Date.now()).toLocaleString()}</td>
+              <td><b>${empNom}</b></td>
+              <td>${cajNom}</td>
+              <td class="right mono"><b>${Number(t.conteo_ventas || 0)}</b> (${fmt(t.monto_ventas_turno || 0)}) · Tarjeta: ${Number(t.conteo_tarjeta || 0)}</td>
+              <td class="right"><span class="pill ${pillCls}">${diag.estadoCorto}</span></td>
+              <td class="right mono">${errCant}</td>
+              <td class="right">
+                <button type="button" class="small secondary" onclick="abrirCierreTicketModal(DB.turnos_caja.find(x => x.id === '${t.id}'))">Ver Cierre</button>
+              </td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="7" class="muted">Sin cierres de turno registrados</td></tr>`;
+
+      const kSel = document.getElementById('kardexProdSelect');
+      kSel.innerHTML = DB.productos.filter(p => p.activo).map(p => `<option value="${p.id}">${p.sku} - ${p.nombre}</option>`).join('');
+
+      document.getElementById('invBody').innerHTML = DB.productos.filter(p => p.activo).map(p => {
+        const st = getStock(p.id);
+        const maxTop = Number(p.max_toppings ?? 0);
+        const maxSyr = Number(p.max_syrops ?? 0);
+        return `
+          <tr>
+            <td class="mono">${p.sku}</td>
+            <td><b>${p.nombre}</b></td>
+            <td>${p.categoria}</td>
+            <td class="right">
+              <input type="number" step="0.01" min="0" id="edit-precio-${p.id}" value="${p.precio_venta}" class="inline-edit-inp mono" />
+            </td>
+            <td class="right">
+              <input type="number" step="1" min="0" max="20" id="edit-top-${p.id}" value="${maxTop}" class="inline-edit-inp mono" title="Toppings incluidos" />
+            </td>
+            <td class="right">
+              <input type="number" step="1" min="0" max="20" id="edit-syr-${p.id}" value="${maxSyr}" class="inline-edit-inp mono" title="Syrops incluidos" />
+            </td>
+            <td class="right">
+              <input type="number" step="1" min="0" id="edit-stock-${p.id}" value="${st}" class="inline-edit-inp mono" />
+            </td>
+            <td class="right">
+              <button type="button" class="small primary" onclick="guardarEdicionProducto('${p.id}')">Guardar</button>
+              <button type="button" class="small danger" onclick="retirarProducto('${p.id}')">Retirar</button>
             </td>
           </tr>
         `;
@@ -5372,211 +4860,198 @@
         <tr>
           <td><b>${u.nombre}</b></td>
           <td>${u.rol}</td>
-          <td><input type="text" value="${u.pin || '1234'}" class="inline-edit-inp mono" onchange="actualizarPinEmpleado('${u.id}', this.value)" /></td>
+          <td class="mono">${u.pin || '1234'}</td>
           <td class="right">
-            ${DB.usuarios.length > 1 ? `<button type="button" class="small danger" onclick="eliminarEmpleado('${u.id}')">Eliminar</button>` : '<span class="muted">-</span>'}
+            <input type="password" id="pin-edit-${u.id}" placeholder="Nueva clave" style="width:95px; padding:4px 8px;" />
+            <button type="button" class="small secondary" onclick="cambiarPinEmpleado('${u.id}')">Clave</button>
+            ${DB.usuarios.length > 1 ? `<button type="button" class="small danger" onclick="retirarEmpleado('${u.id}')">Retirar</button>` : ''}
           </td>
         </tr>
       `).join('');
 
-      const totalVentas = ventasCompletas.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -Number(v.total) : Number(v.total)), 0);
-      const totalItbis = ventasCompletas.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -Number(v.itbis) : Number(v.itbis)), 0);
-      const ventasTarjeta = ventasCompletas.filter(v => v.es_tarjeta || v.verifon_ticket || (v.metodo_pago_nombre || '').toLowerCase().includes('tarjeta'));
-      const montoTarjeta = ventasTarjeta.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -Number(v.total) : Number(v.total)), 0);
-
-      document.getElementById('supTotalVentas').textContent = fmt(totalVentas);
-      document.getElementById('supTotalItbis').textContent = fmt(totalItbis);
-      document.getElementById('supTotalTarjeta').textContent = `${ventasTarjeta.length} · ${fmt(montoTarjeta)}`;
-      document.getElementById('ncfBody').innerHTML = DB.secuencias_ncf.map(s => `
-        <tr><td class="mono"><b>${s.tipo_ecf}</b></td><td class="mono">${s.secuencia_actual}</td><td class="mono">${s.secuencia_limite}</td></tr>
-      `).join('');
-
-      const cerrados = DB.turnos_caja.filter(t => t.estado === 'cerrado');
-      document.getElementById('turnosHistorialBody').innerHTML = cerrados.length ? cerrados.map(t => {
-        const empNom = DB.usuarios.find(u => u.id === t.usuario_id)?.nombre || t.usuario_id;
-        const cajaNom = DB.cajas.find(c => c.id === t.caja_id)?.nombre || t.caja_id;
-        const diag = calcularDiagnosticoCierre(t);
-        const errCant = Array.isArray(t.errores) ? t.errores.length : 0;
-        const pillCls = Number(t.diferencia || 0) === 0 ? 'ok' : (Number(t.diferencia || 0) < 0 ? 'danger' : 'warn');
-        return `
-          <tr>
-            <td class="muted mono">${formatThermalDate(t.cerrado_at || Date.now())}</td>
-            <td><b>${empNom}</b></td>
-            <td>${cajaNom}</td>
-            <td class="right mono">${t.conteo_ventas || 0} (${fmt(t.monto_ventas_turno || 0)}) · Tarj: ${fmt(t.monto_tarjeta_turno || 0)}</td>
-            <td class="right"><span class="pill ${pillCls} mono">${diag.estadoCorto}</span></td>
-            <td class="right mono">${errCant}</td>
-            <td class="right"><button type="button" class="small secondary" onclick="verCopiaCierre('${t.id}')">Ver Copia</button></td>
-          </tr>
-        `;
-      }).join('') : `<tr><td colspan="7" class="muted">Sin cierres de turno registrados</td></tr>`;
-
-      const kSel = document.getElementById('kardexProdSelect');
-      kSel.innerHTML = DB.productos.map(p => `<option value="${p.id}">${p.sku} - ${p.nombre}</option>`).join('');
-      document.getElementById('invBody').innerHTML = DB.productos.map(p => {
-        const st = getStock(p.id);
-        const topIncl = Number(p.max_toppings ?? 2);
-        const syrIncl = Number(p.max_syrops ?? 1);
-        return `
-          <tr>
-            <td class="mono">${p.sku}</td>
-            <td><b>${p.nombre}</b></td>
-            <td>${p.categoria}</td>
-            <td class="right"><input type="number" step="0.01" value="${Number(p.precio_venta)}" class="inline-edit-inp mono" onchange="actualizarPrecioProducto('${p.id}', this.value)" /></td>
-            <td class="right"><input type="number" min="0" max="20" step="1" value="${topIncl}" class="inline-edit-inp mono" style="width:58px;" onchange="actualizarLimitesProducto('${p.id}', this.value, null)" /></td>
-            <td class="right"><input type="number" min="0" max="20" step="1" value="${syrIncl}" class="inline-edit-inp mono" style="width:58px;" onchange="actualizarLimitesProducto('${p.id}', null, this.value)" /></td>
-            <td class="right mono"><b>${st}</b></td>
-            <td class="right"><button type="button" class="small secondary" onclick="ajusteRapidoStock('${p.id}', 10)">+10</button></td>
-          </tr>
-        `;
-      }).join('');
-
       document.getElementById('clientesBody').innerHTML = DB.clientes.map(c => `
-        <tr><td><b>${c.nombre}</b>${c.empresa_cliente ? `<br><span class="muted">${c.empresa_cliente}</span>` : ''}</td><td class="mono">${c.rnc_cedula || '-'}</td></tr>
+        <tr>
+          <td><b>${c.nombre}</b>${c.empresa_cliente ? `<br><span class="muted">${c.empresa_cliente}</span>` : ''}</td>
+          <td class="muted mono">${c.rnc_cedula || '-'}</td>
+        </tr>
       `).join('');
 
-      document.getElementById('auditBody').innerHTML = DB.auditoria.slice(0, 25).map(a => `
+      document.getElementById('auditBody').innerHTML = DB.auditoria.slice(0, 30).map(a => `
         <tr>
           <td class="muted mono">${new Date(a.ts).toLocaleTimeString()}</td>
           <td>${a.usuario}</td>
-          <td class="mono">${a.accion}</td>
+          <td class="mono"><b>${a.accion}</b></td>
           <td>${a.detalle}</td>
         </tr>
       `).join('');
     }
 
-    function verCopiaCierre(turnoId) {
-      const trn = DB.turnos_caja.find(t => t.id === turnoId);
-      if (trn) abrirCierreTicketModal(trn);
-    }
+    function guardarEdicionProducto(prodId) {
+      if (!supervisorUnlocked) return;
+      const prod = DB.productos.find(p => p.id === prodId);
+      if (!prod) return;
 
-    function actualizarPrecioProducto(prodId, nuevoPrecio) {
-      const p = DB.productos.find(x => x.id === prodId);
-      const val = Number(nuevoPrecio);
-      if (!p || isNaN(val) || val < 0) return toast('Precio inválido.');
-      p.precio_venta = val;
-      enqueueSync('productos', p);
-      audit('producto.precio', `${p.nombre} → ${fmt(val)}`);
-      saveDB();
-      renderCatalogo();
-      toast(`Precio de ${p.nombre} actualizado a ${fmt(val)}.`);
-    }
+      const nuevoPrecio = Number(document.getElementById('edit-precio-' + prodId)?.value);
+      const nuevoTop = Math.max(0, Math.floor(Number(document.getElementById('edit-top-' + prodId)?.value ?? 0)));
+      const nuevoSyr = Math.max(0, Math.floor(Number(document.getElementById('edit-syr-' + prodId)?.value ?? 0)));
+      const nuevoStock = Number(document.getElementById('edit-stock-' + prodId)?.value);
+      if (isNaN(nuevoPrecio) || nuevoPrecio <= 0) return toast('Ingresa un precio válido mayor a 0.');
+      if (isNaN(nuevoStock) || nuevoStock < 0) return toast('Ingresa un stock válido (0 o mayor).');
 
-    function actualizarLimitesProducto(prodId, nuevoTop, nuevoSyr) {
-      const p = DB.productos.find(x => x.id === prodId);
-      if (!p) return;
-      if (nuevoTop !== null) {
-        const vTop = Math.max(0, Math.min(20, parseInt(nuevoTop, 10) || 0));
-        p.max_toppings = vTop;
+      const stockActual = getStock(prodId);
+      const diffStock = Number((nuevoStock - stockActual).toFixed(4));
+
+      prod.precio_venta = nuevoPrecio;
+      prod.max_toppings = nuevoTop;
+      prod.max_syrops = nuevoSyr;
+
+      DB.cart.forEach(item => {
+        if (item.producto_id === prodId) {
+          item.precio_base = nuevoPrecio;
+          item.precio_unitario = Number((nuevoPrecio + Number(item.extras_precio || 0)).toFixed(2));
+        }
+      });
+      enqueueSync('productos', prod);
+
+      if (diffStock !== 0) {
+        moverKardex({
+          productoId: prodId,
+          almacenId: getAlmacenActual().id,
+          tipoMov: diffStock > 0 ? 'ajuste_positivo' : 'ajuste_negativo',
+          cantidad: Math.abs(diffStock),
+          ref: 'AJUSTE-SUPERVISOR'
+        });
       }
-      if (nuevoSyr !== null) {
-        const vSyr = Math.max(0, Math.min(20, parseInt(nuevoSyr, 10) || 0));
-        p.max_syrops = vSyr;
-      }
-      enqueueSync('productos', p);
-      audit('producto.limites', `${p.nombre} → Toppings:${p.max_toppings}, Syrops:${p.max_syrops}`);
+
+      audit('producto.editar', `${prod.sku} · Precio ${fmt(nuevoPrecio)} · Top:${nuevoTop} Syr:${nuevoSyr} · Stock ${nuevoStock}`);
       saveDB();
-      renderCatalogo();
-      toast(`Límites de ${p.nombre}: ${p.max_toppings} toppings / ${p.max_syrops} syrops.`);
+      renderAll();
+      toast(`Producto "${prod.nombre}" actualizado (Toppings: ${nuevoTop}, Syrops: ${nuevoSyr}).`);
     }
 
-    function agregarMetodoPago() {
+    function unlockSupervisor() {
+      const uid = document.getElementById('supUserSelect').value;
+      const pin = document.getElementById('supPinInput').value.trim();
+      const usr = DB.usuarios.find(u => u.id === uid);
+      if (!usr || !isSupervisorRole(usr.rol) || (usr.pin || '9999') !== pin) {
+        registrarErrorTurno('Acceso supervisor denegado', 'Intento de desbloquear el área de supervisor con clave incorrecta.');
+        return toast('Incorrecto');
+      }
+      supervisorUnlocked = true;
+      document.getElementById('supPinInput').value = '';
+      audit('supervisor.unlock', `Acceso concedido a ${usr.nombre}`);
+      saveDB();
+      renderSupervisorArea();
+      toast('Área de supervisor desbloqueada.');
+    }
+
+    function lockSupervisor() {
+      supervisorUnlocked = false;
+      document.getElementById('supSubdrawer').classList.remove('open');
+      saveDB();
+      renderSupervisorArea();
+      switchTab('cobros');
+      toast('Área de supervisor bloqueada.');
+    }
+
+    function addPayMethod() {
+      if (!supervisorUnlocked) return;
       const nombre = document.getElementById('newPayNombre').value.trim();
-      const esEf = document.getElementById('newPayEsEfectivo').checked;
-      const esTarj = document.getElementById('newPayEsTarjeta').checked;
-      if (!nombre) return toast('Escribe el nombre del método de pago.');
-      const pm = {
+      const esEfectivo = document.getElementById('newPayEsEfectivo').checked;
+      const esTarjeta = document.getElementById('newPayEsTarjeta').checked;
+      if (!nombre) return toast('Ingresa el nombre del método de pago.');
+      if (esEfectivo && esTarjeta) return toast('Elige Efectivo o Tarjeta (Verifón), no ambos.');
+      const nuevo = {
         id: 'pm-' + Date.now(),
         nombre,
-        es_efectivo: esEf && !esTarj,
-        es_tarjeta: esTarj
+        es_efectivo: esEfectivo,
+        es_tarjeta: esTarjeta || nombre.toLowerCase().includes('tarjeta')
       };
-      DB.metodos_pago.push(pm);
+      DB.metodos_pago.push(nuevo);
+      selectedPayMethodId = nuevo.id;
       document.getElementById('newPayNombre').value = '';
       document.getElementById('newPayEsEfectivo').checked = false;
       document.getElementById('newPayEsTarjeta').checked = false;
-      audit('pago.agregar_metodo', `${nombre} (${esTarj ? 'Tarjeta' : esEf ? 'Efectivo' : 'Otro'})`);
+      audit('pago.agregar_metodo', `${nombre} (efectivo=${esEfectivo}, tarjeta=${nuevo.es_tarjeta})`);
       saveDB();
-      renderPaymentMethodChips();
+      renderContext();
       renderSupervisorArea();
-      toast(`Método "${nombre}" agregado.`);
+      toast('Método de pago agregado.');
     }
 
-    function eliminarMetodoPago(pmId) {
+    function removePayMethod(id) {
+      if (!supervisorUnlocked) return;
       if (DB.metodos_pago.length <= 1) return toast('Debe quedar al menos un método de pago.');
-      DB.metodos_pago = DB.metodos_pago.filter(m => m.id !== pmId);
-      if (selectedPayMethodId === pmId) selectedPayMethodId = DB.metodos_pago[0].id;
+      DB.metodos_pago = DB.metodos_pago.filter(m => m.id !== id);
+      if (selectedPayMethodId === id) selectedPayMethodId = DB.metodos_pago[0].id;
+      audit('pago.retirar_metodo', id);
       saveDB();
-      renderPaymentMethodChips();
+      renderContext();
       renderSupervisorArea();
-      toast('Método de pago eliminado.');
+      toast('Método retirado.');
     }
 
-    function agregarEmpleado() {
+    function addEmpleado() {
+      if (!supervisorUnlocked) return;
       const nombre = document.getElementById('newEmpNombre').value.trim();
       const rol = document.getElementById('newEmpRol').value;
       const pin = document.getElementById('newEmpPin').value.trim() || '1234';
-      if (!nombre) return toast('Escribe el nombre del empleado.');
-      DB.usuarios.push({ id: 'usr-' + Date.now(), nombre, rol, pin, comision_pct: 0 });
+      if (!nombre) return toast('Ingresa el nombre del empleado.');
+      const nuevo = {
+        id: 'usr-' + Date.now(),
+        nombre,
+        rol,
+        pin,
+        comision_pct: 0
+      };
+      DB.usuarios.push(nuevo);
       document.getElementById('newEmpNombre').value = '';
       document.getElementById('newEmpPin').value = '';
       audit('empleado.crear', `${nombre} (${rol})`);
       saveDB();
       renderAuthGate();
+      renderContext();
       renderSupervisorArea();
       toast(`Empleado ${nombre} agregado.`);
     }
 
-    function actualizarPinEmpleado(userId, nuevoPin) {
-      const u = DB.usuarios.find(x => x.id === userId);
-      if (!u) return;
-      u.pin = (nuevoPin || '').trim() || '1234';
-      audit('empleado.pin', `Contraseña actualizada para ${u.nombre}`);
+    function cambiarPinEmpleado(uid) {
+      if (!supervisorUnlocked) return;
+      const inp = document.getElementById('pin-edit-' + uid);
+      const nueva = (inp?.value || '').trim();
+      if (!nueva) return toast('Ingresa la nueva clave.');
+      const usr = DB.usuarios.find(u => u.id === uid);
+      if (!usr) return;
+      usr.pin = nueva;
+      inp.value = '';
+      audit('empleado.clave', `Clave actualizada para ${usr.nombre}`);
       saveDB();
-      toast(`Contraseña actualizada para ${u.nombre}.`);
+      renderSupervisorArea();
+      toast(`Clave actualizada para ${usr.nombre}.`);
     }
 
-    function eliminarEmpleado(userId) {
+    function retirarEmpleado(uid) {
+      if (!supervisorUnlocked) return;
       if (DB.usuarios.length <= 1) return toast('Debe quedar al menos un usuario.');
-      DB.usuarios = DB.usuarios.filter(u => u.id !== userId);
-      if (DB.ctx.usuario_id === userId) DB.ctx.usuario_id = DB.usuarios[0].id;
+      const usr = DB.usuarios.find(u => u.id === uid);
+      DB.usuarios = DB.usuarios.filter(u => u.id !== uid);
+      if (DB.ctx.usuario_id === uid) DB.ctx.usuario_id = DB.usuarios[0].id;
+      audit('empleado.retirar', usr ? usr.nombre : uid);
       saveDB();
       renderAuthGate();
+      renderContext();
       renderSupervisorArea();
-      toast('Empleado eliminado.');
-    }
-
-    function handleLogoFileSelected(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      if (file.size > 650 * 1024) {
-        event.target.value = '';
-        return toast('El logo pesa más de 650 KB. Usa una imagen más ligera.');
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        draftLogoDataUrl = typeof reader.result === 'string' ? reader.result : '';
-        renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), draftLogoDataUrl, 'Sin logo', true);
-        toast('Logo cargado. Pulsa "Guardar Configuración" para aplicarlo.');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removeClientLogo() {
-      draftLogoDataUrl = '';
-      const fileInp = document.getElementById('cfgLogoFileInput');
-      if (fileInp) fileInp.value = '';
-      renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), '', 'Sin logo', true);
-      toast('Logo quitado del borrador. Pulsa "Guardar Configuración" para guardar.');
+      toast('Empleado retirado.');
     }
 
     function guardarConfigEmpresa() {
+      if (!supervisorUnlocked) return;
       const nombre = document.getElementById('cfgEmpresaNombre').value.trim();
       const rnc = document.getElementById('cfgEmpresaRnc').value.trim();
       const ubicacion = document.getElementById('cfgEmpresaUbicacion').value.trim();
       const telefono = document.getElementById('cfgEmpresaTelefono').value.trim();
       const welcome = document.getElementById('cfgWelcomeMsg').value.trim();
-      if (!nombre) return toast('Escribe el nombre de la empresa cliente.');
+      if (!nombre) return toast('Ingresa el nombre de la empresa.');
 
       if (!DB.empresas[0]) DB.empresas[0] = { id: 'emp-1', moneda_base: 'DOP', itbis_porcentaje: 18 };
       DB.empresas[0].nombre_comercial = nombre;
@@ -5590,510 +5065,125 @@
       enqueueSync('empresas', DB.empresas[0]);
       audit('empresa.configurar', `${nombre} · RNC ${rnc || '-'}`);
       saveDB();
-      renderContext();
       renderAuthGate();
+      renderContext();
       renderSupervisorArea();
       toast('Configuración de empresa, logo y bienvenida guardada.');
     }
 
-    /* ==================== MÓDULOS SUITE RD INTEGRADOS ==================== */
-    function calcRetentions() {
-      const base = parseFloat(document.getElementById('retBase')?.value) || 0;
-      const itbis = parseFloat(document.getElementById('retItbis')?.value) || 0;
-      const retItbisPct = parseFloat(document.getElementById('retItbisPct')?.value) || 0;
-      const retIsrPct = parseFloat(document.getElementById('retIsrPct')?.value) || 0;
+    function crearProducto() {
+      if (!supervisorUnlocked) return;
+      const sku = document.getElementById('newProdSku').value.trim();
+      const nombre = document.getElementById('newProdNombre').value.trim();
+      const categoria = document.getElementById('newProdCat').value;
+      const unidad = document.getElementById('newProdUnidad').value.trim() || 'VASO';
+      const precio = Number(document.getElementById('newProdPrecio').value);
+      const costo = Number(document.getElementById('newProdCosto').value) || 0;
+      const stockInicial = Number(document.getElementById('newProdStock').value) || 0;
+      const reorden = Number(document.getElementById('newProdReorden').value) || 5;
+      const maxToppings = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxTop').value ?? 2)));
+      const maxSyrops = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxSyr').value ?? 1)));
 
-      const retItbisAmt = itbis * retItbisPct;
-      const retIsrAmt = base * retIsrPct;
-      const netPay = (base + itbis) - retItbisAmt - retIsrAmt;
+      if (!sku || !nombre || !precio) return toast('Completa SKU, nombre y precio.');
+      const prod = {
+        id: 'p-' + Date.now(),
+        sku,
+        nombre,
+        categoria,
+        unidad,
+        precio_venta: precio,
+        costo_promedio: costo,
+        itbis_aplicable: 1,
+        punto_reorden: reorden,
+        max_toppings: maxToppings,
+        max_syrops: maxSyrops,
+        activo: 1
+      };
+      DB.productos.push(prod);
+      enqueueSync('productos', prod);
 
-      const bItbis = document.getElementById('outRetItbis');
-      const bIsr = document.getElementById('outRetIsr');
-      const bNet = document.getElementById('outNetPay');
-      if (bItbis) bItbis.textContent = 'ITBIS Retenido: ' + fmt(retItbisAmt);
-      if (bIsr) bIsr.textContent = 'ISR Retenido: ' + fmt(retIsrAmt);
-      if (bNet) bNet.textContent = 'Neto a Pagar: ' + fmt(netPay);
-      return { retItbisAmt, retIsrAmt };
-    }
-
-    function setVentaDgiiStatus(ventaId, status) {
-      const v = DB.ventas.find(x => x.id === ventaId);
-      if (!v) return;
-      v.dgii_status = status;
-      saveDB();
-      renderDgiiSuite();
-      toast(`${v.ncf} marcado como ${status}.`);
-    }
-
-    function generateDgiiExport(fmtType) {
-      let lines = [];
-      if (fmtType === '607') {
-        lines = DB.ventas.filter(v => v.estado === 'completada' && v.dgii_status !== 'Anulado (608)').map(v => {
-          const d = new Date(v.created_at || Date.now()).toISOString().slice(0, 10).replace(/-/g, '');
-          return `607|${v.cliente_rnc || '000000000'}|${v.tipo_ecf}|${v.ncf}|${d}|${Number(v.subtotal || 0).toFixed(2)}|${Number(v.itbis || 0).toFixed(2)}|${Number(v.total || 0).toFixed(2)}`;
-        });
-      } else if (fmtType === '606') {
-        lines = (DB.purchases || []).map(p =>
-          `606|${p.rnc}|${p.type606.slice(0, 2)}|${p.ncf}|${p.date.replace(/-/g, '')}|${Number(p.base || 0).toFixed(2)}|${Number(p.itbis || 0).toFixed(2)}|${Number(p.retItbisAmt || 0).toFixed(2)}|${Number(p.retIsrAmt || 0).toFixed(2)}`
-        );
-      } else if (fmtType === '608') {
-        lines = DB.ventas.filter(v => v.dgii_status === 'Anulado (608)' || v.estado === 'anulada').map(v => {
-          const d = new Date(v.created_at || Date.now()).toISOString().slice(0, 10).replace(/-/g, '');
-          return `608|${v.ncf}|${d}|01 - Deterioro o Anulación`;
-        });
-      }
-      document.getElementById('dgiiExportTitle').textContent = `Vista Previa Formato ${fmtType} (DGII)`;
-      document.getElementById('dgiiExportBox').textContent = lines.length ? lines.join('
-') : `Sin registros para el formato ${fmtType}.`;
-    }
-
-    function renderDgiiSuite() {
-      calcRetentions();
-      const valid607 = DB.ventas.filter(v => v.estado === 'completada' && v.dgii_status !== 'Anulado (608)');
-      const ann608 = DB.ventas.filter(v => v.dgii_status === 'Anulado (608)' || v.estado === 'anulada');
-      const tot607 = valid607.reduce((a, b) => a + Number(b.total || 0), 0);
-      const tot606 = (DB.purchases || []).reduce((a, b) => a + Number(b.total || 0), 0);
-      const totRet = (DB.purchases || []).reduce((a, b) => a + Number(b.retItbisAmt || 0) + Number(b.retIsrAmt || 0), 0);
-
-      document.getElementById('kpi607Count').textContent = String(valid607.length);
-      document.getElementById('kpi607Total').textContent = fmt(tot607);
-      document.getElementById('kpi606Count').textContent = String((DB.purchases || []).length);
-      document.getElementById('kpi606Total').textContent = fmt(tot606);
-      document.getElementById('kpi608Count').textContent = String(ann608.length);
-      document.getElementById('kpiRetentionTotal').textContent = fmt(totRet);
-
-      const body = document.getElementById('dgiiDocsBody');
-      if (!DB.ventas.length) {
-        body.innerHTML = `<tr><td colspan="7" class="muted">Sin comprobantes emitidos aún. Emite una venta en POS para verla aquí.</td></tr>`;
-        return;
-      }
-      body.innerHTML = DB.ventas.map(v => {
-        const st = v.dgii_status || 'Aceptado DGII';
-        const cls = st === 'Aceptado DGII' ? 'b-green' : st === 'Anulado (608)' ? 'b-red' : 'b-amber';
-        const fecha = new Date(v.created_at || Date.now()).toISOString().slice(0, 10);
-        return `
-          <tr>
-            <td class="mono"><b>${v.ncf}</b></td>
-            <td class="mono">${v.tipo_ecf}</td>
-            <td>${v.cliente_rnc || v.cliente_nombre || 'Consumidor Final'}</td>
-            <td class="mono">${fecha}</td>
-            <td class="right mono"><b>${fmt(v.total)}</b></td>
-            <td><span class="badge ${cls}">${st}</span></td>
-            <td>
-              <select class="small" style="width:155px;" onchange="setVentaDgiiStatus('${v.id}', this.value)">
-                <option value="Aceptado DGII" ${st === 'Aceptado DGII' ? 'selected' : ''}>Aceptado DGII</option>
-                <option value="Pendiente Envío" ${st === 'Pendiente Envío' ? 'selected' : ''}>Pendiente Envío</option>
-                <option value="Anulado (608)" ${st === 'Anulado (608)' ? 'selected' : ''}>Anulado (608)</option>
-              </select>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function syncPhysSystemQty() {
-      const almId = document.getElementById('physWarehouse')?.value;
-      const prodId = document.getElementById('physProduct')?.value;
-      if (!almId || !prodId) return;
-      const qty = getStock(prodId, almId);
-      document.getElementById('physSystemQty').value = qty;
-      document.getElementById('physRealQty').value = qty;
-    }
-
-    function applyPhysicalCount() {
-      const almId = document.getElementById('physWarehouse').value;
-      const prodId = document.getElementById('physProduct').value;
-      const realQty = parseFloat(document.getElementById('physRealQty').value);
-      const prod = DB.productos.find(p => p.id === prodId);
-      if (!prod || isNaN(realQty) || realQty < 0) return toast('Conteo inválido.');
-
-      const sysQty = getStock(prodId, almId);
-      const diff = Number((realQty - sysQty).toFixed(2));
-      if (diff !== 0) {
+      if (stockInicial > 0) {
         moverKardex({
-          productoId: prodId,
-          almacenId: almId,
-          tipoMov: diff > 0 ? 'ajuste_positivo' : 'ajuste_negativo',
-          cantidad: Math.abs(diff),
-          ref: 'CONTEO-FISICO'
+          productoId: prod.id,
+          almacenId: getAlmacenActual().id,
+          tipoMov: 'entrada_compra',
+          cantidad: stockInicial,
+          costoUnitario: costo,
+          ref: 'ALTA-INICIAL'
         });
-        const val = Math.abs(diff) * Number(prod.costo_promedio || 0);
-        if (val > 0) {
-          addJournalEntry(`Conteo físico ${prod.nombre} (${diff > 0 ? '+' : ''}${diff})`, 'Operaciones', diff > 0
-            ? [{ account: '1104 - Inventario Mercancías', debit: val, credit: 0 }, { account: '4109 - Ajustes Inventario', debit: 0, credit: val }]
-            : [{ account: '5109 - Mermas y Ajustes', debit: val, credit: 0 }, { account: '1104 - Inventario Mercancías', debit: 0, credit: val }]
-          );
-        }
       }
+
+      document.getElementById('newProdSku').value = '';
+      document.getElementById('newProdNombre').value = '';
+      document.getElementById('newProdPrecio').value = '';
+      document.getElementById('newProdCosto').value = '';
+      audit('producto.crear', `${sku} - ${nombre} · Top:${maxToppings} Syr:${maxSyrops}`);
       saveDB();
-      renderInventorySuite();
-      renderCatalogo();
-      renderAccountingSuite();
-      toast(`Conteo físico aplicado (${diff >= 0 ? '+' : ''}${diff} und).`);
+      renderAll();
+      toast('Producto creado.');
     }
 
-    function transferStockSuite() {
-      const fromAlm = document.getElementById('trFromWh').value;
-      const toAlm = document.getElementById('trToWh').value;
-      const prodId = document.getElementById('trProductSel').value;
-      const qty = parseFloat(document.getElementById('trQtyInp').value);
+    function retirarProducto(prodId) {
+      if (!supervisorUnlocked) return;
       const prod = DB.productos.find(p => p.id === prodId);
-      if (fromAlm === toAlm) return toast('El almacén origen y destino deben ser distintos.');
-      if (!prod || isNaN(qty) || qty <= 0) return toast('Cantidad inválida.');
-      if (getStock(prodId, fromAlm) < qty) return toast('Stock insuficiente en almacén origen.');
+      if (!prod) return;
+      prod.activo = 0;
+      DB.cart = DB.cart.filter(i => i.producto_id !== prodId);
+      enqueueSync('productos', prod);
+      audit('producto.retirar', `${prod.sku} - ${prod.nombre}`);
+      saveDB();
+      renderAll();
+      toast(`Producto "${prod.nombre}" retirado.`);
+    }
 
-      moverKardex({ productoId: prodId, almacenId: fromAlm, tipoMov: 'ajuste_negativo', cantidad: qty, ref: 'TRASLADO-SAL' });
-      moverKardex({ productoId: prodId, almacenId: toAlm, tipoMov: 'ajuste_positivo', cantidad: qty, ref: 'TRASLADO-ENT' });
+    function registrarKardexManual() {
+      if (!supervisorUnlocked) return;
+      const productoId = document.getElementById('kardexProdSelect').value;
+      const tipoMov = document.getElementById('kardexTipoMov').value;
+      const cant = Number(document.getElementById('kardexCant').value);
+      const costo = document.getElementById('kardexCosto').value ? Number(document.getElementById('kardexCosto').value) : null;
+      const nota = document.getElementById('kardexNota').value.trim();
+      if (!productoId || !cant || cant <= 0) return toast('Ingresa una cantidad válida.');
 
-      const fromName = DB.almacenes.find(a => a.id === fromAlm)?.nombre || fromAlm;
-      const toName = DB.almacenes.find(a => a.id === toAlm)?.nombre || toAlm;
-      DB.transfers.unshift({
-        date: new Date().toISOString().slice(0, 10),
-        product: prod.nombre,
-        from: fromName,
-        to: toName,
-        qty
+      moverKardex({
+        productoId,
+        almacenId: getAlmacenActual().id,
+        tipoMov,
+        cantidad: cant,
+        costoUnitario: costo,
+        ref: nota || 'AJUSTE-MANUAL'
       });
+      document.getElementById('kardexCant').value = '';
+      document.getElementById('kardexNota').value = '';
+      audit('kardex.ajuste', `${tipoMov} ${cant} (${nota || 'sin nota'})`);
       saveDB();
-      renderInventorySuite();
-      renderCatalogo();
-      toast(`Trasladadas ${qty} und de ${prod.nombre} a ${toName}.`);
+      renderAll();
+      toast('Inventario actualizado.');
     }
 
-    function renderInventorySuite() {
-      const almOpts = DB.almacenes.map(a => `<option value="${a.id}">${a.nombre}</option>`).join('');
-      const pWh = document.getElementById('physWarehouse');
-      const fWh = document.getElementById('trFromWh');
-      const tWh = document.getElementById('trToWh');
-      if (pWh) { const prev = pWh.value; pWh.innerHTML = almOpts; if (prev) pWh.value = prev; }
-      if (fWh) { const prev = fWh.value; fWh.innerHTML = almOpts; if (prev) fWh.value = prev; }
-      if (tWh) { const prev = tWh.value; tWh.innerHTML = almOpts; if (prev) tWh.value = prev; else if (DB.almacenes[1]) tWh.value = DB.almacenes[1].id; }
-
-      const prodOpts = DB.productos.map(p => `<option value="${p.id}">${p.sku} - ${p.nombre}</option>`).join('');
-      const pSel = document.getElementById('physProduct');
-      const tSel = document.getElementById('trProductSel');
-      if (pSel) { const prev = pSel.value; pSel.innerHTML = prodOpts; if (prev) pSel.value = prev; }
-      if (tSel) { const prev = tSel.value; tSel.innerHTML = prodOpts; if (prev) tSel.value = prev; }
-      syncPhysSystemQty();
-
-      const body = document.getElementById('suiteInventoryBody');
-      const rows = [];
-      DB.productos.forEach(p => {
-        DB.almacenes.forEach(a => {
-          const st = getStock(p.id, a.id);
-          rows.push(`
-            <tr>
-              <td class="mono">${p.sku}</td>
-              <td><b>${p.nombre}</b></td>
-              <td>${a.nombre}</td>
-              <td class="right mono"><b>${st}</b></td>
-              <td class="right mono">${fmt(p.costo_promedio)}</td>
-              <td class="right mono">${fmt(st * Number(p.costo_promedio || 0))}</td>
-            </tr>
-          `);
-        });
-      });
-      body.innerHTML = rows.join('');
-
-      document.getElementById('suiteTransfersBody').innerHTML = DB.transfers.length
-        ? DB.transfers.map(t => `<tr><td class="mono">${t.date}</td><td>${t.product}</td><td>${t.from} → ${t.to}</td><td class="right mono">${t.qty}</td></tr>`).join('')
-        : `<tr><td colspan="4" class="muted">Sin traslados registrados</td></tr>`;
-
-      document.getElementById('suiteLabelsGrid').innerHTML = DB.productos.map(p => `
-        <div class="label-sticker">
-          <div style="font-weight:700">${p.nombre}</div>
-          <div class="barcode">||| ${p.sku} |||</div>
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span>${p.itbis_aplicable ? 'ITBIS Incl.' : 'Exento'}</span>
-            <strong class="mono">${fmt(p.itbis_aplicable ? Number(p.precio_venta) * 1.18 : Number(p.precio_venta))}</strong>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function onSuiteSupplierSelect() {
-      const s = DB.suppliers.find(x => x.id === document.getElementById('purSupplierSel')?.value);
-      if (!s) return;
-      document.getElementById('purRncInp').value = s.rnc;
-      document.getElementById('purRetItbisSel').value = String(s.retItbis || 0);
-      document.getElementById('purRetIsrSel').value = String(s.retIsr || 0);
-    }
-
-    function addSupplierSuite() {
-      const name = document.getElementById('newSupNameInp').value.trim();
-      const rnc = document.getElementById('newSupRncInp').value.trim();
-      const terms = parseInt(document.getElementById('newSupTermsInp').value, 10) || 30;
-      if (!name || !rnc) return toast('Completa nombre y RNC del proveedor.');
-      DB.suppliers.push({ id: 'sup-' + Date.now(), name, rnc, termsDays: terms, retItbis: 0, retIsr: 0 });
-      document.getElementById('newSupNameInp').value = '';
-      document.getElementById('newSupRncInp').value = '';
+    function crearCliente() {
+      if (!supervisorUnlocked) return;
+      const nombre = document.getElementById('cliNombre').value.trim();
+      const empresa = document.getElementById('cliEmpresa').value.trim();
+      const rnc = document.getElementById('cliRnc').value.trim();
+      if (!nombre) return toast('Ingresa el nombre del cliente.');
+      const cli = { id: 'cli-' + Date.now(), nombre, empresa_cliente: empresa, rnc_cedula: rnc };
+      DB.clientes.push(cli);
+      enqueueSync('clientes', cli);
+      document.getElementById('cliNombre').value = '';
+      document.getElementById('cliEmpresa').value = '';
+      document.getElementById('cliRnc').value = '';
+      audit('cliente.crear', `${nombre} (${rnc || 'sin RNC'})`);
       saveDB();
-      renderPurchasesSuite();
-      toast('Proveedor agregado.');
-    }
-
-    function registerPurchaseSuite() {
-      const sup = DB.suppliers.find(x => x.id === document.getElementById('purSupplierSel').value);
-      const rnc = document.getElementById('purRncInp').value.trim();
-      const ncf = document.getElementById('purNcfInp').value.trim() || ('E31' + String(Math.floor(Math.random() * 900000) + 100000));
-      const type606 = document.getElementById('purType606Sel').value;
-      const base = parseFloat(document.getElementById('purBaseInp').value) || 0;
-      const itbis = parseFloat(document.getElementById('purItbisInp').value) || 0;
-      const retItbisPct = parseFloat(document.getElementById('purRetItbisSel').value) || 0;
-      const retIsrPct = parseFloat(document.getElementById('purRetIsrSel').value) || 0;
-      const cc = document.getElementById('purCostCenterSel').value;
-      if (!rnc || base <= 0) return toast('Verifica RNC y monto base.');
-
-      const total = base + itbis;
-      const retItbisAmt = itbis * retItbisPct;
-      const retIsrAmt = base * retIsrPct;
-      const netPay = total - retItbisAmt - retIsrAmt;
-
-      DB.purchases.unshift({
-        ncf,
-        supplierName: sup ? sup.name : 'Proveedor',
-        rnc,
-        type606,
-        date: new Date().toISOString().slice(0, 10),
-        costCenter: cc,
-        base,
-        itbis,
-        total,
-        retItbisAmt,
-        retIsrAmt,
-        netPay,
-        status: 'Aceptado DGII',
-        paid: false
-      });
-
-      const debitAcc = type606.startsWith('04') ? '1104 - Inventario Mercancías' : '5101 - Gastos Operativos';
-      const lines = [
-        { account: debitAcc, debit: base, credit: 0 },
-        { account: '2101 - Cuentas por Pagar Proveedores', debit: 0, credit: netPay }
-      ];
-      if (itbis > 0) lines.push({ account: '1105 - ITBIS Adelantado', debit: itbis, credit: 0 });
-      if (retItbisAmt + retIsrAmt > 0) lines.push({ account: '2106 - Retenciones por Pagar', debit: 0, credit: retItbisAmt + retIsrAmt });
-
-      addJournalEntry(`Compra 606 ${ncf} (${sup ? sup.name : rnc})`, cc, lines);
-      saveDB();
-      renderPurchasesSuite();
-      renderDgiiSuite();
-      renderAccountingSuite();
-      toast(`Compra ${ncf} registrada.`);
-    }
-
-    function markPurchasePaidSuite(idx) {
-      const p = DB.purchases[idx];
-      if (!p || p.paid) return;
-      p.paid = true;
-      addJournalEntry(`Pago factura compra ${p.ncf}`, p.costCenter, [
-        { account: '2101 - Cuentas por Pagar Proveedores', debit: p.netPay, credit: 0 },
-        { account: '1102 - Bancos / Tarjetas', debit: 0, credit: p.netPay }
-      ]);
-      saveDB();
-      renderPurchasesSuite();
-      renderAccountingSuite();
-      toast(`Pago de ${fmt(p.netPay)} registrado.`);
-    }
-
-    function registerPettyCashSuite() {
-      const type = document.getElementById('pettyTypeSel').value;
-      const amt = parseFloat(document.getElementById('pettyAmountInp').value);
-      const desc = document.getElementById('pettyDescInp').value.trim() || 'Movimiento caja chica';
-      if (!amt || amt <= 0) return toast('Monto inválido.');
-
-      if (type === 'gasto') {
-        if (amt > DB.pettyCashBalance) return toast('Fondos insuficientes en caja chica.');
-        DB.pettyCashBalance -= amt;
-        addJournalEntry(`Caja chica: ${desc}`, 'Operaciones', [
-          { account: '5101 - Gastos Operativos', debit: amt, credit: 0 },
-          { account: '1106 - Caja Chica', debit: 0, credit: amt }
-        ]);
-      } else {
-        DB.pettyCashBalance += amt;
-        addJournalEntry(`Reposición caja chica: ${desc}`, 'Administración', [
-          { account: '1106 - Caja Chica', debit: amt, credit: 0 },
-          { account: '1102 - Bancos / Tarjetas', debit: 0, credit: amt }
-        ]);
-      }
-      DB.pettyHistory.unshift({ date: new Date().toISOString().slice(0, 10), type, desc, amount: amt });
-      document.getElementById('pettyAmountInp').value = '';
-      document.getElementById('pettyDescInp').value = '';
-      saveDB();
-      renderPurchasesSuite();
-      renderAccountingSuite();
-      toast('Movimiento de caja chica registrado.');
-    }
-
-    function renderPurchasesSuite() {
-      const sSel = document.getElementById('purSupplierSel');
-      if (sSel) {
-        const prev = sSel.value;
-        sSel.innerHTML = DB.suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-        if (prev && DB.suppliers.some(s => s.id === prev)) sSel.value = prev;
-        onSuiteSupplierSelect();
-      }
-
-      document.getElementById('pettyCashBalanceBadge').textContent = 'Fondo: ' + fmt(DB.pettyCashBalance);
-      document.getElementById('suitePurchasesBody').innerHTML = (DB.purchases || []).map((p, idx) => `
-        <tr>
-          <td class="mono"><b>${p.ncf}</b></td>
-          <td>${p.supplierName}</td>
-          <td class="right mono">${fmt(p.total)}</td>
-          <td class="right mono">${fmt(p.retItbisAmt + p.retIsrAmt)}</td>
-          <td class="right mono"><b>${fmt(p.netPay)}</b></td>
-          <td><span class="pill ${p.paid ? 'ok' : 'warn'}">${p.paid ? 'Pagada' : 'Pendiente'}</span></td>
-          <td class="right">${p.paid ? '-' : `<button type="button" class="btn-sm btn-primary" onclick="markPurchasePaidSuite(${idx})">Pagar</button>`}</td>
-        </tr>
-      `).join('');
-
-      document.getElementById('suitePettyBody').innerHTML = (DB.pettyHistory || []).map(h => `
-        <tr>
-          <td class="mono">${h.date}</td>
-          <td><span class="pill ${h.type === 'gasto' ? 'danger' : 'ok'}">${h.type === 'gasto' ? 'Gasto' : 'Reposición'}</span></td>
-          <td>${h.desc}</td>
-          <td class="right mono">${fmt(h.amount)}</td>
-        </tr>
-      `).join('');
-    }
-
-    function renderAccountingSuite() {
-      document.getElementById('accBcrdRateTxt').textContent = fmt(DB.bcrdRate || 60.85);
-      const ccFilter = document.getElementById('accCostCenterFilter')?.value || 'ALL';
-      const entries = ccFilter === 'ALL' ? (DB.journal || []) : (DB.journal || []).filter(j => j.costCenter === ccFilter);
-
-      const totDeb = entries.reduce((a, b) => a + Number(b.debit || 0), 0);
-      const totCred = entries.reduce((a, b) => a + Number(b.credit || 0), 0);
-      document.getElementById('accTotalDebitTxt').textContent = fmt(totDeb);
-      document.getElementById('accTotalCreditTxt').textContent = fmt(totCred);
-      const diff = Math.abs(totDeb - totCred);
-      document.getElementById('accBalanceStatusTxt').textContent = diff < 0.01 ? 'Partida doble equilibrada' : `Diferencia: ${fmt(diff)}`;
-
-      const accMap = {};
-      entries.forEach(e => {
-        const key = e.account + '||' + e.costCenter;
-        if (!accMap[key]) accMap[key] = { account: e.account, costCenter: e.costCenter, debit: 0, credit: 0 };
-        accMap[key].debit += Number(e.debit || 0);
-        accMap[key].credit += Number(e.credit || 0);
-      });
-
-      document.getElementById('trialBalanceBody').innerHTML = Object.values(accMap).map(a => `
-        <tr>
-          <td><b>${a.account}</b></td>
-          <td>${a.costCenter}</td>
-          <td class="right mono">${fmt(a.debit)}</td>
-          <td class="right mono">${fmt(a.credit)}</td>
-          <td class="right mono"><b>${fmt(a.debit - a.credit)}</b></td>
-        </tr>
-      `).join('');
-
-      document.getElementById('journalBody').innerHTML = entries.map(e => `
-        <tr>
-          <td class="mono">${e.id}</td>
-          <td class="mono">${e.date}</td>
-          <td>${e.desc}</td>
-          <td>${e.costCenter}</td>
-          <td class="right mono">${fmt(e.debit || e.credit)}</td>
-        </tr>
-      `).join('');
-    }
-
-    function reconcileVerifoneBatchSuite() {
-      const cashier = document.getElementById('batchCashierSel').value;
-      const code = document.getElementById('batchCodeInp').value.trim() || ('LOTE-' + Math.floor(Math.random() * 900 + 100));
-      const verifonAmt = parseFloat(document.getElementById('batchReportedAmtInp').value);
-      if (isNaN(verifonAmt)) return toast('Ingresa el monto reportado por Verifón.');
-
-      const posCard = DB.ventas
-        .filter(v => v.estado === 'completada' && (v.es_tarjeta || v.verifon_ticket || (v.metodo_pago_nombre || '').toLowerCase().includes('tarjeta')))
-        .reduce((a, b) => a + (b.tipo_ecf === 'E34' ? -Number(b.total) : Number(b.total)), 0);
-
-      const diff = Number((verifonAmt - posCard).toFixed(2));
-      const absDiff = Math.abs(diff);
-      const status = absDiff === 0 ? 'Verde' : absDiff <= 100 ? 'Ámbar' : 'Rojo';
-
-      DB.batches.unshift({
-        date: new Date().toISOString().slice(0, 10),
-        cashier,
-        code,
-        posCard,
-        verifon: verifonAmt,
-        diff,
-        status
-      });
-      document.getElementById('batchCodeInp').value = '';
-      document.getElementById('batchReportedAmtInp').value = '';
-      saveDB();
-      renderSemaforosSuite();
-      toast(`Lote ${code} conciliado (${status}).`);
-    }
-
-    function renderSemaforosSuite() {
-      const units = [
-        { branch: 'Sucursal Principal', cajaId: 'caja-1', label: 'Caja 1' },
-        { branch: 'Sucursal Principal', cajaId: 'caja-2', label: 'Caja 2' },
-        { branch: 'Sucursal Plaza', cajaId: 'caja-3', label: 'Caja Plaza' }
-      ];
-
-      document.getElementById('semaforosGrid').innerHTML = units.map(u => {
-        const docs = DB.ventas.filter(v => v.caja_id === u.cajaId && v.estado === 'completada');
-        const totalSales = docs.reduce((a, b) => a + (b.tipo_ecf === 'E34' ? -Number(b.total) : Number(b.total)), 0);
-        const trn = getTurnoAbierto(u.cajaId);
-        const errs = Array.isArray(trn?.errores) ? trn.errores.length : 0;
-        let dot = 's-green', text = 'Operación Óptima', pill = 'ok';
-        if (errs > 0) { dot = 's-red'; text = `${errs} Fallo(s) en Turno`; pill = 'danger'; }
-        else if (!trn) { dot = 's-amber'; text = 'Turno Cerrado / Sin Abrir'; pill = 'warn'; }
-        return `
-          <div class="card" style="background:var(--surface-2); margin-bottom:0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div>
-                <b>${u.branch} · ${u.label}</b>
-                <div class="muted mono">${docs.length} comprobantes · Ventas: ${fmt(totalSales)}</div>
-              </div>
-              <span class="pill ${pill}"><span class="semaforo-dot ${dot}"></span> ${text}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('batchesBody').innerHTML = (DB.batches || []).map(b => {
-        const cls = b.status === 'Verde' ? 's-green' : b.status === 'Ámbar' ? 's-amber' : 's-red';
-        return `
-          <tr>
-            <td class="mono">${b.date}</td>
-            <td>${b.cashier}</td>
-            <td class="mono"><b>${b.code}</b></td>
-            <td class="right mono">${fmt(b.posCard)}</td>
-            <td class="right mono">${fmt(b.verifon)}</td>
-            <td class="right mono">${fmt(b.diff)}</td>
-            <td><span class="semaforo-dot ${cls}"></span> ${b.status}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderAll() {
       renderContext();
-      renderCatalogo();
-      renderCart();
-      renderSuiteQuotes();
-      renderMesasPendientes();
-      renderCierreTurno();
-      renderHistorialVentas();
-      renderDeliveryOrdersPanel();
-      renderDgiiSuite();
-      renderInventorySuite();
-      renderPurchasesSuite();
-      renderAccountingSuite();
-      renderSemaforosSuite();
       renderSupervisorArea();
+      toast('Cliente guardado.');
     }
 
     function bindEvents() {
       document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
       document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
       document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer(false));
-      document.getElementById('btnResetSuiteDemo').addEventListener('click', resetSuiteDemo);
 
       document.querySelectorAll('.nav-item-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -6103,30 +5193,22 @@
         e.stopPropagation();
         document.getElementById('supSubdrawer').classList.toggle('open');
       });
-      document.addEventListener('click', (e) => {
-        const sub = document.getElementById('supSubdrawer');
-        if (sub && sub.classList.contains('open') && !sub.contains(e.target) && e.target.id !== 'btnSupSubmenu') {
-          sub.classList.remove('open');
-        }
-      });
       document.querySelectorAll('.sup-sub-btn').forEach(btn => {
         btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.supsec));
       });
-
-      document.getElementById('btnJumpDupAlerts').addEventListener('click', () => {
-        switchTab('supervisor');
-        selectSupervisorSection('alertas_duplicados');
-      });
-      document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
-      document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
-        DB.duplicateAlerts = [];
-        saveDB();
-        renderSupervisorArea();
-        toast('Alertas de duplicados limpiadas.');
+      document.addEventListener('click', (e) => {
+        const sub = document.getElementById('supSubdrawer');
+        const btn = document.getElementById('btnSupSubmenu');
+        if (sub && sub.classList.contains('open') && !sub.contains(e.target) && !btn.contains(e.target)) {
+          sub.classList.remove('open');
+        }
       });
 
       document.getElementById('btnGateOpenShift').addEventListener('click', submitGateOpenShift);
       document.getElementById('gatePinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitGateOpenShift();
+      });
+      document.getElementById('gateMontoCajaInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') submitGateOpenShift();
       });
 
@@ -6142,29 +5224,95 @@
       document.getElementById('btnCancelVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
       document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
       document.getElementById('verifonPopupInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          confirmVerifonAndFinalizeSale();
-        }
+        if (e.key === 'Enter') confirmVerifonAndFinalizeSale();
       });
 
-      document.getElementById('btnOpenFixPayModal').addEventListener('click', () => openFixPaymentModal(''));
+      document.getElementById('btnOpenFixPayModal').addEventListener('click', () => openFixPaymentModal());
       document.getElementById('btnCloseFixPayModal').addEventListener('click', closeFixPaymentModal);
       document.getElementById('btnCancelFixPayModal').addEventListener('click', closeFixPaymentModal);
       document.getElementById('fixPayVentaSelect').addEventListener('change', updateFixPayPreview);
       document.getElementById('btnConfirmFixPay').addEventListener('click', confirmFixPaymentToCard);
-
-      document.getElementById('btnClearDeliveryOrders').addEventListener('click', clearDeliveryOrdersHistory);
+      document.getElementById('fixPayVerifonInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') confirmFixPaymentToCard();
+      });
 
       document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
       document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
       document.getElementById('btnSaveModModal').addEventListener('click', saveItemOptionsModal);
       document.getElementById('modCustomInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          saveItemOptionsModal();
-        }
+        if (e.key === 'Enter') saveItemOptionsModal();
       });
+
+      document.getElementById('posSearch').addEventListener('input', renderCatalogo);
+      document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
+      document.getElementById('posCliente').addEventListener('change', () => {
+        if (document.getElementById('posTipoEcf').value === 'E31') syncClienteFieldsFromSelect();
+      });
+      document.getElementById('posDescuento').addEventListener('input', renderCart);
+      document.getElementById('payRecibido').addEventListener('input', () => {
+        updateDevolver();
+        renderQuickReferenceAmounts();
+      });
+      document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
+      document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
+      document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
+        DB.cart = [];
+        document.getElementById('payRecibido').value = 0;
+        saveDB();
+        renderCart();
+      });
+
+      document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesaPendiente);
+      document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
+        document.getElementById('mesasPopPanel').classList.toggle('open');
+      });
+      document.getElementById('btnCloseMesasPop').addEventListener('click', () => {
+        document.getElementById('mesasPopPanel').classList.remove('open');
+      });
+
+      document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
+      document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
+      document.getElementById('btnClearDeliveryOrders').addEventListener('click', clearDeliveryOrdersHistory);
+
+      document.getElementById('btnUnlockSupervisor').addEventListener('click', unlockSupervisor);
+      document.getElementById('supPinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') unlockSupervisor();
+      });
+      document.getElementById('btnLockSupervisor').addEventListener('click', lockSupervisor);
+      document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
+      document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
+      document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
+        if (!supervisorUnlocked) return;
+        DB.duplicateAlerts = [];
+        saveDB();
+        renderSupervisorArea();
+        toast('Alertas de duplicados limpiadas.');
+      });
+      document.getElementById('btnJumpDupAlerts').addEventListener('click', () => selectSupervisorSection('alertas_duplicados'));
+
+      document.getElementById('supSucursal').addEventListener('change', (e) => {
+        if (!supervisorUnlocked) return;
+        DB.ctx.sucursal_id = e.target.value;
+        const cajas = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
+        DB.ctx.caja_id = cajas[0]?.id || '';
+        saveDB();
+        renderAll();
+      });
+      document.getElementById('supCaja').addEventListener('change', (e) => {
+        if (!supervisorUnlocked) return;
+        DB.ctx.caja_id = e.target.value;
+        saveDB();
+        renderAll();
+      });
+
+      document.getElementById('btnAddPayMethod').addEventListener('click', addPayMethod);
+      document.getElementById('btnAddEmpleado').addEventListener('click', addEmpleado);
+      document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileChange);
+      document.getElementById('btnRemoveLogo').addEventListener('click', removeLogoDraft);
+      document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarConfigEmpresa);
+      document.getElementById('btnCrearProducto').addEventListener('click', crearProducto);
+      document.getElementById('btnRegistrarKardex').addEventListener('click', registrarKardexManual);
+      document.getElementById('btnCrearCliente').addEventListener('click', crearCliente);
 
       document.getElementById('btnToggleOffline').addEventListener('click', () => {
         DB.online = !DB.online;
@@ -6175,243 +5323,52 @@
       });
       document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
 
-      document.getElementById('posSearch').addEventListener('input', renderCatalogo);
-      document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
-      document.getElementById('posCliente').addEventListener('change', syncClienteFieldsFromSelect);
-      document.getElementById('posDescuento').addEventListener('input', renderCart);
-      document.getElementById('payRecibido').addEventListener('input', () => {
-        updateDevolver();
-        renderQuickReferenceAmounts();
-      });
-      document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
-
-      document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
-        DB.cart = [];
-        document.getElementById('posDescuento').value = 0;
-        document.getElementById('payRecibido').value = 0;
-        document.getElementById('payDevolver').value = fmt(0);
-        saveDB();
-        renderCart();
-      });
-      document.getElementById('btnGuardarCotizacionSuite').addEventListener('click', guardarCotizacionFormal);
-      document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
-
-      document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesaPendiente);
-      document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
-        document.getElementById('mesasPopPanel').classList.toggle('open');
-        renderMesasPendientes();
-      });
-      document.getElementById('btnCloseMesasPop').addEventListener('click', () => {
-        document.getElementById('mesasPopPanel').classList.remove('open');
-      });
-
-      document.getElementById('btnCerrarTurno').addEventListener('click', () => cerrarTurno(false));
-      document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
-
-      document.getElementById('btnUnlockSupervisor').addEventListener('click', () => {
-        const uid = document.getElementById('supUserSelect').value;
-        const pin = document.getElementById('supPinInput').value.trim();
-        const usr = DB.usuarios.find(u => u.id === uid && isSupervisorRole(u.rol));
-        if (!usr || (usr.pin || '9999') !== pin) return toast('Incorrecto');
-        supervisorUnlocked = true;
-        document.getElementById('supPinInput').value = '';
-        audit('supervisor.unlock', `Acceso concedido a ${usr.nombre}`);
-        saveDB();
-        renderSupervisorArea();
-        toast('Área de supervisor desbloqueada.');
-      });
-      document.getElementById('btnLockSupervisor').addEventListener('click', () => {
-        supervisorUnlocked = false;
-        saveDB();
-        renderSupervisorArea();
-        switchTab('cobros');
-      });
-
-      document.getElementById('supSucursal').addEventListener('change', (e) => {
-        DB.ctx.sucursal_id = e.target.value;
-        const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
-        DB.ctx.caja_id = cajasSuc[0]?.id || '';
-        saveDB();
-        renderAll();
-      });
-      document.getElementById('supCaja').addEventListener('change', (e) => {
-        DB.ctx.caja_id = e.target.value;
-        saveDB();
-        renderAll();
-      });
-
-      document.getElementById('btnAddPayMethod').addEventListener('click', agregarMetodoPago);
-      document.getElementById('btnAddEmpleado').addEventListener('click', agregarEmpleado);
-      document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileSelected);
-      document.getElementById('btnRemoveLogo').addEventListener('click', removeClientLogo);
-      document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarConfigEmpresa);
-
-      const supFacInp = document.getElementById('supFacturaSearch');
-      if (supFacInp) supFacInp.addEventListener('input', renderSupervisorArea);
-
-      document.getElementById('btnCrearProducto').addEventListener('click', () => {
-        const sku = document.getElementById('newProdSku').value.trim();
-        const nombre = document.getElementById('newProdNombre').value.trim();
-        const categoria = document.getElementById('newProdCat').value.trim() || 'Helados';
-        const unidad = document.getElementById('newProdUnidad').value.trim() || 'VASO';
-        const precio = Number(document.getElementById('newProdPrecio').value);
-        const costo = Number(document.getElementById('newProdCosto').value) || 0;
-        const stockIni = Number(document.getElementById('newProdStock').value) || 0;
-        const reorden = Number(document.getElementById('newProdReorden').value) || 0;
-        const maxTop = Math.max(0, Math.min(20, parseInt(document.getElementById('newProdMaxTop').value, 10) || 0));
-        const maxSyr = Math.max(0, Math.min(20, parseInt(document.getElementById('newProdMaxSyr').value, 10) || 0));
-        if (!sku || !nombre || !precio) return toast('Completa SKU, nombre y precio.');
-
-        const prod = {
-          id: 'p-' + Date.now(),
-          sku,
-          nombre,
-          categoria,
-          unidad,
-          precio_venta: precio,
-          costo_promedio: costo,
-          itbis_aplicable: 1,
-          punto_reorden: reorden,
-          max_toppings: maxTop,
-          max_syrops: maxSyr,
-          activo: 1
-        };
-        DB.productos.push(prod);
-        for (const alm of DB.almacenes) {
-          moverKardex({
-            productoId: prod.id,
-            almacenId: alm.id,
-            tipoMov: 'entrada_compra',
-            cantidad: alm.id === getAlmacenActual().id ? stockIni : 0,
-            costoUnitario: costo,
-            ref: 'ALTA-PROD'
-          });
-        }
-        enqueueSync('productos', prod);
-        audit('producto.crear', `${sku} - ${nombre} (Top:${maxTop}, Syr:${maxSyr})`);
-        saveDB();
-        renderAll();
-        toast('Producto creado.');
-      });
-
-      document.getElementById('btnRegistrarKardex').addEventListener('click', () => {
-        const productoId = document.getElementById('kardexProdSelect').value;
-        const tipoMov = document.getElementById('kardexTipoMov').value;
-        const cantidad = Number(document.getElementById('kardexCant').value);
-        const costoRaw = document.getElementById('kardexCosto').value;
-        const costoUnitario = costoRaw !== '' ? Number(costoRaw) : null;
-        const ref = document.getElementById('kardexNota').value.trim();
-        if (!cantidad || cantidad <= 0) return toast('Ingresa una cantidad mayor a 0.');
-        moverKardex({ productoId, almacenId: getAlmacenActual().id, tipoMov, cantidad, costoUnitario, ref });
-        audit('kardex.mov', `${tipoMov} ${cantidad} und`);
-        document.getElementById('kardexCant').value = '';
-        document.getElementById('kardexNota').value = '';
-        saveDB();
-        renderAll();
-        toast('Movimiento de inventario registrado.');
-      });
-
-      document.getElementById('btnCrearCliente').addEventListener('click', () => {
-        const nombre = document.getElementById('cliNombre').value.trim();
-        const empresa_cliente = document.getElementById('cliEmpresa').value.trim();
-        const rnc_cedula = document.getElementById('cliRnc').value.trim();
-        if (!nombre) return toast('Escribe el nombre del cliente.');
-        const cli = { id: 'cli-' + Date.now(), nombre: nombre.toUpperCase(), empresa_cliente, rnc_cedula };
-        DB.clientes.unshift(cli);
-        enqueueSync('clientes', cli);
-        audit('cliente.crear', `${cli.nombre} (${rnc_cedula || 'Sin RNC'})`);
-        document.getElementById('cliNombre').value = '';
-        document.getElementById('cliEmpresa').value = '';
-        document.getElementById('cliRnc').value = '';
-        saveDB();
-        renderAll();
-        toast('Cliente guardado.');
-      });
-
-      document.addEventListener('keydown', (e) => {
+      window.addEventListener('keydown', (e) => {
+        if (!sessionAuthenticated) return;
         if (e.key === 'F2') {
           e.preventDefault();
-          if (!sessionAuthenticated) return;
           switchTab('cobros');
           document.getElementById('posSearch').focus();
         }
       });
     }
 
-    function ajusteRapidoStock(prodId, cant) {
-      moverKardex({ productoId: prodId, almacenId: getAlmacenActual().id, tipoMov: 'ajuste_positivo', cantidad: cant, ref: 'AJUSTE-RAPIDO' });
-      audit('kardex.ajuste_rapido', `+${cant} und`);
-      saveDB();
-      renderAll();
-      toast(`+${cant} unidades agregadas al stock.`);
+    function renderAll() {
+      renderContext();
+      renderCatalogo();
+      renderCart();
+      renderMesasPendientes();
+      renderCierreTurno();
+      renderHistorialVentas();
+      renderDeliveryOrdersPanel();
+      renderSupervisorArea();
     }
 
-    window.addToCart = addToCart;
-    window.repeatCartItem = repeatCartItem;
-    window.openItemOptionsModal = openItemOptionsModal;
-    window.toggleDraftMod = toggleDraftMod;
-    window.toggleIceTopping = toggleIceTopping;
-    window.toggleIceSyrop = toggleIceSyrop;
-    window.toggleIceExtra = toggleIceExtra;
-    window.changeQty = changeQty;
-    window.removeCart = removeCart;
-    window.cargarMesa = cargarMesa;
-    window.liberarMesa = liberarMesa;
-    window.convertirCotizacionFormal = convertirCotizacionFormal;
-    window.abrirTicketPorId = abrirTicketPorId;
-    window.cerrarTicketModal = cerrarTicketModal;
-    window.abrirCierreTicketModal = abrirCierreTicketModal;
-    window.cerrarCierreTicketModal = cerrarCierreTicketModal;
-    window.verCopiaCierre = verCopiaCierre;
-    window.ajusteRapidoStock = ajusteRapidoStock;
-    window.actualizarPrecioProducto = actualizarPrecioProducto;
-    window.actualizarLimitesProducto = actualizarLimitesProducto;
-    window.actualizarPinEmpleado = actualizarPinEmpleado;
-    window.eliminarEmpleado = eliminarEmpleado;
-    window.selectPaymentMethod = selectPaymentMethod;
-    window.eliminarMetodoPago = eliminarMetodoPago;
-    window.setOrderChannel = setOrderChannel;
-    window.renderDeliveryOrdersPanel = renderDeliveryOrdersPanel;
-    window.openFixPaymentModal = openFixPaymentModal;
-    window.applyQuickReferenceAmount = applyQuickReferenceAmount;
-    window.updateBcrdRate = updateBcrdRate;
-    window.calcRetentions = calcRetentions;
-    window.setVentaDgiiStatus = setVentaDgiiStatus;
-    window.generateDgiiExport = generateDgiiExport;
-    window.syncPhysSystemQty = syncPhysSystemQty;
-    window.applyPhysicalCount = applyPhysicalCount;
-    window.transferStockSuite = transferStockSuite;
-    window.onSuiteSupplierSelect = onSuiteSupplierSelect;
-    window.addSupplierSuite = addSupplierSuite;
-    window.registerPurchaseSuite = registerPurchaseSuite;
-    window.markPurchasePaidSuite = markPurchasePaidSuite;
-    window.registerPettyCashSuite = registerPettyCashSuite;
-    window.renderAccountingSuite = renderAccountingSuite;
-    window.reconcileVerifoneBatchSuite = reconcileVerifoneBatchSuite;
+    function restorePersistedSessionState() {
+      const savedSession = DB.session || {};
+      const trnAbierto = getTurnoAbierto(DB.ctx.caja_id);
+
+      if (savedSession.authenticated && trnAbierto) {
+        DB.ctx.usuario_id = trnAbierto.usuario_id || DB.ctx.usuario_id;
+        sessionAuthenticated = true;
+        supervisorUnlocked = Boolean(savedSession.supervisorUnlocked);
+        activeSupSection = SUP_SECTIONS[savedSession.activeSupSection] ? savedSession.activeSupSection : 'ventas_emp';
+      } else {
+        sessionAuthenticated = false;
+        supervisorUnlocked = false;
+        activeSupSection = 'ventas_emp';
+      }
+    }
 
     renderDenoms();
     bindEvents();
-    setOrderChannel('Local');
-    updateEcfVisibility();
+    restorePersistedSessionState();
     renderAll();
-
-    const savedSession = DB.session || {};
-    supervisorUnlocked = Boolean(savedSession.supervisorUnlocked);
-    activeSupSection = SUP_SECTIONS[savedSession.activeSupSection] ? savedSession.activeSupSection : 'ventas_emp';
-    const hasOpenShift = Boolean(getTurnoAbierto(DB.ctx.caja_id));
-
-    if (savedSession.authenticated && hasOpenShift) {
-      sessionAuthenticated = true;
-      renderAuthGate();
-      const targetTab = (savedSession.activeTab === 'supervisor' && !supervisorUnlocked) ? 'cobros' : (savedSession.activeTab || 'cobros');
-      switchTab(targetTab);
-    } else {
-      sessionAuthenticated = false;
-      supervisorUnlocked = false;
-      renderAuthGate();
+    renderAuthGate();
+    if (sessionAuthenticated) {
+      switchTab(DB.session?.activeTab || 'cobros');
     }
-
-    if (DB.online && DB.syncQueue.length) {
+    if (DB.online && DB.syncQueue.length > 0) {
       flushSync(true);
     }
   </script>
