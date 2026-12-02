@@ -22,6 +22,8 @@
       --danger-bg: rgba(239, 68, 68, 0.16);
       --ok: #10b981;
       --ok-bg: rgba(16, 185, 129, 0.15);
+      --py: #ea1d2c;
+      --ue: #06c167;
       --radius: 12px;
       --shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
     }
@@ -175,6 +177,8 @@
     .pill.ok { background: var(--ok-bg); color: var(--ok); border-color: rgba(16, 185, 129, 0.3); }
     .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(245, 158, 11, 0.3); }
     .pill.danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
+    .pill.py { background: rgba(234, 29, 44, 0.16); color: #fca5a5; border-color: rgba(234, 29, 44, 0.4); }
+    .pill.ue { background: rgba(6, 193, 103, 0.16); color: #86efac; border-color: rgba(6, 193, 103, 0.4); }
 
     /* Cajón de navegación de tres barras */
     .drawer-backdrop {
@@ -375,6 +379,59 @@
     .prod-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .prod-price { font-weight: 800; color: var(--accent); font-size: 14px; }
 
+    /* Canal Delivery (PedidosYa / Uber Eats) */
+    .delivery-channel-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .channel-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .channel-chip {
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-align: center;
+    }
+    .channel-chip.active-local {
+      background: rgba(6, 182, 212, 0.22);
+      border-color: var(--primary);
+      color: var(--accent);
+    }
+    .channel-chip.active-py {
+      background: rgba(234, 29, 44, 0.24);
+      border-color: var(--py);
+      color: #fecaca;
+    }
+    .channel-chip.active-ue {
+      background: rgba(6, 193, 103, 0.24);
+      border-color: var(--ue);
+      color: #bbf7d0;
+    }
+    .delivery-extra-fields {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .delivery-extra-fields.open { display: grid; }
+
+    .delivery-panel-wrap {
+      margin-top: 16px;
+    }
+
     .order-item-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -419,6 +476,33 @@
       background: rgba(6, 182, 212, 0.2);
       border-color: var(--primary);
       color: var(--accent);
+    }
+    .extra-price-chip {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .extra-price-chip.selected {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--ok);
+      color: #a7f3d0;
+    }
+    .ice-price-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-top: 10px;
+      text-align: center;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -709,9 +793,9 @@
       line-height: 1.32;
     }
     .dark-modal-card {
-      width: 100%; max-width: 420px; background: var(--surface); color: var(--text);
+      width: 100%; max-width: 470px; background: var(--surface); color: var(--text);
       border: 1px solid var(--border); border-radius: 14px; padding: 18px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow); max-height: 92vh; overflow-y: auto;
     }
     .thermal-header {
       text-align: center;
@@ -941,16 +1025,46 @@
     </div>
   </div>
 
-  <!-- Modal Opciones / Sabores / Toppings del Ítem -->
+  <!-- Modal Opciones / Toppings / Syrops / Extras con Precio del Ítem -->
   <div class="modal-backdrop" id="itemOptionsModal">
     <div class="dark-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <div style="font-size:16px; font-weight:800;" id="modModalTitle">Opciones del producto</div>
         <button type="button" class="small secondary" id="btnCloseModModal">✕</button>
       </div>
-      <div class="muted" style="margin-bottom:10px;">Selecciona sabores, toppings o escribe una nota:</div>
-      <div class="row-flex" id="modChipsWrap" style="margin-bottom:12px;"></div>
-      <div style="margin-bottom:14px;">
+
+      <div id="iceCreamSectionsWrap" style="display:none;">
+        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Toppings (incluidos)</div>
+        <div class="row-flex" id="iceToppingsWrap" style="margin-bottom:10px;"></div>
+
+        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Syrops (incluidos)</div>
+        <div class="row-flex" id="iceSyropsWrap" style="margin-bottom:10px;"></div>
+
+        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Extras (suman al precio unitario)</div>
+        <div class="row-flex" id="iceExtrasWrap" style="margin-bottom:8px;"></div>
+
+        <div class="ice-price-preview">
+          <div>
+            <div class="muted">Precio base</div>
+            <div class="mono" style="font-weight:700;" id="icePreviewBase">RD$ 0.00</div>
+          </div>
+          <div>
+            <div class="muted">Extras</div>
+            <div class="mono" style="font-weight:700; color:var(--ok);" id="icePreviewExtras">+RD$ 0.00</div>
+          </div>
+          <div>
+            <div class="muted">Total c/u</div>
+            <div class="mono" style="font-weight:800; color:var(--accent);" id="icePreviewFinal">RD$ 0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="standardModSectionsWrap">
+        <div class="muted" style="margin-bottom:10px;">Selecciona sabores, toppings o escribe una nota:</div>
+        <div class="row-flex" id="modChipsWrap" style="margin-bottom:12px;"></div>
+      </div>
+
+      <div style="margin-top:10px; margin-bottom:14px;">
         <label class="muted">Nota / Modificador personalizado</label>
         <input id="modCustomInput" placeholder="Ej. Sin azúcar, extra pistacho..." style="width:100%; margin-top:4px;" />
       </div>
@@ -999,6 +1113,8 @@
       <span class="ctx-tag">Sucursal: <b id="hdrSucursalTxt">-</b></span>
       <span class="ctx-tag">Caja: <b id="hdrCajaTxt">-</b></span>
       <span class="ctx-tag">Usuario: <b id="hdrEmpleadoTxt">-</b></span>
+      <span class="pill py mono" id="hdrPedidosYaPill">PedidosYa: 0</span>
+      <span class="pill ue mono" id="hdrUberEatsPill">Uber Eats: 0</span>
       <button type="button" class="secondary small" id="btnSwitchUserGate" title="Cambiar de usuario o abrir Supervisor">Cambiar Usuario</button>
       <button type="button" class="secondary small" id="btnToggleOffline" title="Simular caída o regreso de internet">
         Red: <span id="netStatus">Online</span>
@@ -1082,6 +1198,38 @@
             </div>
           </h3>
 
+          <!-- Canal de Pedido: Local / PedidosYa / Uber Eats -->
+          <div class="delivery-channel-box">
+            <div class="muted" style="font-weight:700;">Canal del pedido</div>
+            <div class="channel-btn-row">
+              <button type="button" class="channel-chip active-local" id="chBtnLocal" onclick="setOrderChannel('Local')">Local</button>
+              <button type="button" class="channel-chip" id="chBtnPedidosYa" onclick="setOrderChannel('PedidosYa')">PedidosYa</button>
+              <button type="button" class="channel-chip" id="chBtnUberEats" onclick="setOrderChannel('Uber Eats')">Uber Eats</button>
+            </div>
+            <div class="delivery-extra-fields" id="deliveryFieldsBox">
+              <div>
+                <label class="muted">N° Orden App *</label>
+                <input id="deliveryOrderNumInput" placeholder="Ej. PY-40912" class="mono" style="width:100%; margin-top:3px;" />
+              </div>
+              <div>
+                <label class="muted">Repartidor / Cliente</label>
+                <input id="deliveryDriverInput" placeholder="Ej. Driver #12" style="width:100%; margin-top:3px;" />
+              </div>
+              <div>
+                <label class="muted">Estado en App</label>
+                <select id="deliveryStatusSelect" style="width:100%; margin-top:3px;">
+                  <option value="Preparando">Preparando</option>
+                  <option value="Listo para retirar">Listo para retirar</option>
+                  <option value="Entregado">Entregado</option>
+                </select>
+              </div>
+              <div>
+                <label class="muted">Comisión App (%)</label>
+                <input type="number" id="deliveryFeePctInput" value="25" min="0" max="100" step="0.5" class="mono" style="width:100%; margin-top:3px;" />
+              </div>
+            </div>
+          </div>
+
           <div class="mesas-pop" id="mesasPopPanel">
             <div class="row-flex" style="justify-content:space-between; margin-bottom:6px;">
               <strong style="font-size:12px;">Pedidos en Espera (M1 – M6)</strong>
@@ -1147,37 +1295,69 @@
             <div class="total-row grand"><span>Total:</span><span class="mono" id="sumTotal">RD$ 0.00</span></div>
           </div>
 
-          <div style="margin-top:10px;">
-            <div class="muted" style="margin-bottom:6px;">Método de pago:</div>
-            <div class="row-flex" id="posPaymentMethodsWrap"></div>
-          </div>
+          <div id="localPaymentSection">
+            <div style="margin-top:10px;">
+              <div class="muted" style="margin-bottom:6px;">Método de pago:</div>
+              <div class="row-flex" id="posPaymentMethodsWrap"></div>
+            </div>
 
-          <div class="verifon-summary-banner" id="verifonSummaryBanner" style="display:none;">
-            Al pulsar <b>Cobrar</b> se abrirá la ventana para ingresar el <b>código del ticket del verifón</b> y luego se mostrará la <b>factura para imprimir</b>.
-          </div>
+            <div class="verifon-summary-banner" id="verifonSummaryBanner" style="display:none;">
+              Al pulsar <b>Cobrar</b> se abrirá la ventana para ingresar el <b>código del ticket del verifón</b> y luego se mostrará la <b>factura para imprimir</b>.
+            </div>
 
-          <div class="grid cols-2" style="margin-top:10px;">
-            <div>
-              <div class="row-flex" style="justify-content:space-between; margin-bottom:2px;">
-                <label class="muted">Recibido RD$</label>
-                <button type="button" class="small secondary" id="btnMontoExacto">Exacto</button>
+            <div class="grid cols-2" style="margin-top:10px;">
+              <div>
+                <div class="row-flex" style="justify-content:space-between; margin-bottom:2px;">
+                  <label class="muted">Recibido RD$</label>
+                  <button type="button" class="small secondary" id="btnMontoExacto">Exacto</button>
+                </div>
+                <input type="number" id="payRecibido" value="0" min="0" step="0.01" class="mono" style="width:100%;" />
               </div>
-              <input type="number" id="payRecibido" value="0" min="0" step="0.01" class="mono" style="width:100%;" />
+              <div>
+                <label class="muted">Devuelta RD$</label>
+                <input type="text" id="payDevolver" value="RD$ 0.00" readonly class="mono" style="width:100%; background: var(--bg); font-weight: 700;" />
+              </div>
             </div>
-            <div>
-              <label class="muted">Devuelta RD$</label>
-              <input type="text" id="payDevolver" value="RD$ 0.00" readonly class="mono" style="width:100%; background: var(--bg); font-weight: 700;" />
-            </div>
-          </div>
 
-          <div id="quickReferenceAmountsWrap" class="quick-amounts-wrap" title="Montos rápidos de referencia"></div>
+            <div id="quickReferenceAmountsWrap" class="quick-amounts-wrap" title="Montos rápidos de referencia"></div>
+          </div>
 
           <div style="margin-top:12px;">
             <button type="button" class="primary btn-charge-main" id="btnCobrarVenta">
-              Cobrar <span class="mono" id="btnCobrarMontoTxt">RD$ 0.00</span>
+              <span id="btnCobrarLabelTxt">Cobrar</span> <span class="mono" id="btnCobrarMontoTxt">RD$ 0.00</span>
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- Panel de Gestión de Pedidos PedidosYa y Uber Eats -->
+      <div class="card delivery-panel-wrap">
+        <h3>
+          <span>Pedidos de PedidosYa y Uber Eats</span>
+          <div class="row-flex">
+            <select id="filterDeliveryChannel" class="small" style="width:155px;" onchange="renderDeliveryOrdersPanel()">
+              <option value="">Todos los canales</option>
+              <option value="PedidosYa">PedidosYa</option>
+              <option value="Uber Eats">Uber Eats</option>
+            </select>
+            <button type="button" class="small danger" id="btnClearDeliveryOrders">Limpiar Historial</button>
+          </div>
+        </h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Plataforma</th>
+              <th>N° Orden / Repartidor</th>
+              <th>Productos / Opciones</th>
+              <th>Estado</th>
+              <th class="right">Total</th>
+              <th class="right">Comisión Est.</th>
+              <th class="right">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="deliveryOrdersBody"></tbody>
+        </table>
       </div>
     </section>
 
@@ -1256,7 +1436,7 @@
             <tr>
               <th>Hora</th>
               <th>NCF</th>
-              <th>Mesa</th>
+              <th>Mesa / Canal</th>
               <th>Empleado</th>
               <th>Pago / Verifón</th>
               <th>Cliente / RNC</th>
@@ -1719,7 +1899,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v12';
+    const STORAGE_KEY = 'breakpos.fase1.v13';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -1727,6 +1907,19 @@
     const QUICK_MODIFIERS = [
       'Vainilla', 'Chocolate', 'Pistacho', 'Fresa', 'Coco',
       'Arándanos rojos', 'Lluvia de chocolate', 'Sirope caramelo', 'Sin azúcar'
+    ];
+    const ICE_TOPPINGS = [
+      'Lluvia de Chocolate', 'Lluvia de Colores', 'Oreo Triturado',
+      'Maní Tostado', 'Coco Rallado', 'Brownie en Cubos'
+    ];
+    const ICE_SYROPS = [
+      'Syrop de Chocolate', 'Syrop de Caramelo', 'Syrop de Fresa', 'Leche Condensada'
+    ];
+    const ICE_EXTRAS_PRICED = [
+      { id: 'ix-bola', nombre: 'Extra Bola de Helado', precio: 80 },
+      { id: 'ix-top', nombre: 'Extra Topping', precio: 40 },
+      { id: 'ix-syr', nombre: 'Extra Syrop', precio: 35 },
+      { id: 'ix-cono', nombre: 'Extra Barquilla / Cono', precio: 30 }
     ];
     const SUP_SECTIONS = {
       ventas_emp: 'Ventas por Empleado',
@@ -1742,8 +1935,14 @@
 
     let selectedPayMethodId = 'pm-efectivo';
     let selectedCategory = '';
+    let currentOrderChannel = 'Local';
     let editingCartIdx = null;
+    let modalIsIceCream = false;
+    let modalBasePrice = 0;
     let draftSelectedMods = [];
+    let draftIceToppings = [];
+    let draftIceSyrops = [];
+    let draftIceExtraIds = [];
     let sessionAuthenticated = false;
     let gateReasonTitle = 'Inicio de Sesión y Apertura de Turno';
     let gateReasonSubtitle = 'Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.';
@@ -1758,6 +1957,7 @@
       online: true,
       syncQueue: [],
       duplicateAlerts: [],
+      deliveryOrders: [],
       welcome_message: '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.',
       empresas: [{
         id: 'emp-1',
@@ -1822,7 +2022,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v12', detalle: 'Montos rápidos de referencia y flujo modal de tarjeta -> factura' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v13', detalle: 'Toppings/Syrops/Extras con precio y registro PedidosYa / Uber Eats' }
       ],
       session: {
         authenticated: false,
@@ -1838,10 +2038,11 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v12') || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
+          if (!Array.isArray(parsed.deliveryOrders)) parsed.deliveryOrders = [];
           if (!Array.isArray(parsed.empresas) || !parsed.empresas.length) {
             parsed.empresas = seedData().empresas;
           } else if (typeof parsed.empresas[0].logo_data_url !== 'string') {
@@ -1884,6 +2085,7 @@
       syncSessionStateToDB();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
       updateSyncBadge();
+      updateHeaderDeliveryPills();
     }
 
     function getCurrentActiveTab() {
@@ -1976,6 +2178,16 @@
       document.getElementById('netStatus').textContent = DB.online ? 'Online' : 'Offline';
     }
 
+    function updateHeaderDeliveryPills() {
+      const orders = Array.isArray(DB.deliveryOrders) ? DB.deliveryOrders : [];
+      const pyCount = orders.filter(o => o.canal === 'PedidosYa').length;
+      const ueCount = orders.filter(o => o.canal === 'Uber Eats').length;
+      const pyEl = document.getElementById('hdrPedidosYaPill');
+      const ueEl = document.getElementById('hdrUberEatsPill');
+      if (pyEl) pyEl.textContent = `PedidosYa: ${pyCount}`;
+      if (ueEl) ueEl.textContent = `Uber Eats: ${ueCount}`;
+    }
+
     function audit(accion, detalle) {
       const usr = DB.usuarios.find(u => u.id === DB.ctx.usuario_id);
       DB.auditoria.unshift({
@@ -2005,6 +2217,11 @@
 
     function isSupervisorRole(rol) {
       return ['owner', 'contador'].includes(rol);
+    }
+
+    function isIceCreamCategoria(cat) {
+      const c = (cat || '').toLowerCase();
+      return c === 'helados' || c === 'sundaes';
     }
 
     function esMetodoTarjeta(pm) {
@@ -2484,6 +2701,30 @@
       }
       if (sec) sec.secuencia_actual = seq + 1;
       return candidate;
+    }
+
+    function setOrderChannel(channel) {
+      currentOrderChannel = channel;
+      const bLocal = document.getElementById('chBtnLocal');
+      const bPy = document.getElementById('chBtnPedidosYa');
+      const bUe = document.getElementById('chBtnUberEats');
+      const fields = document.getElementById('deliveryFieldsBox');
+      const paySec = document.getElementById('localPaymentSection');
+      const lblBtn = document.getElementById('btnCobrarLabelTxt');
+
+      bLocal.className = 'channel-chip' + (channel === 'Local' ? ' active-local' : '');
+      bPy.className = 'channel-chip' + (channel === 'PedidosYa' ? ' active-py' : '');
+      bUe.className = 'channel-chip' + (channel === 'Uber Eats' ? ' active-ue' : '');
+
+      const isDelivery = channel === 'PedidosYa' || channel === 'Uber Eats';
+      fields.classList.toggle('open', isDelivery);
+      paySec.style.display = isDelivery ? 'none' : 'block';
+      if (lblBtn) {
+        lblBtn.textContent = isDelivery ? `Registrar (${channel})` : 'Cobrar';
+      }
+      if (isDelivery) {
+        document.getElementById('deliveryOrderNumInput').focus();
+      }
     }
 
     function getSelectedPaymentMethodObj() {
@@ -2975,6 +3216,7 @@
       renderCategoryRail();
       renderPaymentMethodChips();
       updateSyncBadge();
+      updateHeaderDeliveryPills();
     }
 
     function renderCatalogo() {
@@ -2994,11 +3236,12 @@
       const wrap = document.getElementById('posProductos');
       wrap.innerHTML = list.map(p => {
         const stock = getStock(p.id);
+        const iceHint = isIceCreamCategoria(p.categoria) ? ' · Toppings/Extras' : '';
         return `
           <button type="button" class="prod-card" onclick="addToCart('${p.id}')">
             <div>
               <div class="prod-name">${p.nombre}</div>
-              <div class="prod-meta">${p.sku} · Stock: <b>${stock}</b> ${p.unidad}</div>
+              <div class="prod-meta">${p.sku} · Stock: <b>${stock}</b> ${p.unidad}${iceHint}</div>
             </div>
             <div class="prod-price mono">${fmt(p.precio_venta)}</div>
           </button>
@@ -3009,9 +3252,30 @@
     function addToCart(prodId) {
       const prod = DB.productos.find(p => p.id === prodId);
       if (!prod) return;
-      const item = DB.cart.find(i => i.producto_id === prodId && !(i.opciones || '').trim());
+
+      if (isIceCreamCategoria(prod.categoria)) {
+        openNewIceCreamModal(prod);
+        return;
+      }
+
+      const item = DB.cart.find(i => i.producto_id === prodId && !(i.opciones || '').trim() && Number(i.extras_precio || 0) === 0);
       if (item) item.cantidad += 1;
-      else DB.cart.push({ producto_id: prod.id, nombre: prod.nombre, precio_unitario: prod.precio_venta, itbis_aplicable: prod.itbis_aplicable, cantidad: 1, opciones: '' });
+      else {
+        DB.cart.push({
+          producto_id: prod.id,
+          nombre: prod.nombre,
+          categoria: prod.categoria,
+          precio_base: Number(prod.precio_venta),
+          extras_precio: 0,
+          precio_unitario: Number(prod.precio_venta),
+          itbis_aplicable: prod.itbis_aplicable,
+          cantidad: 1,
+          opciones: '',
+          ice_toppings: [],
+          ice_syrops: [],
+          ice_extra_ids: []
+        });
+      }
       saveDB();
       renderCart();
     }
@@ -3023,19 +3287,131 @@
       renderCart();
     }
 
+    function getIceExtrasSum(ids) {
+      return (ids || []).reduce((sum, id) => {
+        const found = ICE_EXTRAS_PRICED.find(x => x.id === id);
+        return sum + (found ? Number(found.precio) : 0);
+      }, 0);
+    }
+
+    function updateIcePricePreview() {
+      const base = Number(modalBasePrice || 0);
+      const extrasSum = Number(getIceExtrasSum(draftIceExtraIds).toFixed(2));
+      const finalUnit = Number((base + extrasSum).toFixed(2));
+      const bEl = document.getElementById('icePreviewBase');
+      const eEl = document.getElementById('icePreviewExtras');
+      const fEl = document.getElementById('icePreviewFinal');
+      if (bEl) bEl.textContent = fmt(base);
+      if (eEl) eEl.textContent = `+${fmt(extrasSum)}`;
+      if (fEl) fEl.textContent = fmt(finalUnit);
+    }
+
+    function openNewIceCreamModal(prod) {
+      editingCartIdx = null;
+      modalIsIceCream = true;
+      modalBasePrice = Number(prod.precio_venta || 0);
+      draftIceToppings = [];
+      draftIceSyrops = [];
+      draftIceExtraIds = [];
+      draftSelectedMods = [];
+
+      document.getElementById('modModalTitle').textContent = `Personalizar · ${prod.nombre}`;
+      document.getElementById('iceCreamSectionsWrap').style.display = 'block';
+      document.getElementById('standardModSectionsWrap').style.display = 'none';
+      document.getElementById('modCustomInput').value = '';
+      document.getElementById('btnSaveModModal').textContent = 'Agregar al Pedido';
+
+      renderIceModalChips();
+      document.getElementById('itemOptionsModal').style.display = 'flex';
+      document.getElementById('modCustomInput').focus();
+    }
+
     function openItemOptionsModal(idx) {
       const item = DB.cart[idx];
       if (!item) return;
       editingCartIdx = idx;
-      const currentParts = (item.opciones || '').split(',').map(s => s.trim()).filter(Boolean);
-      draftSelectedMods = currentParts.filter(part => QUICK_MODIFIERS.includes(part));
-      const extraParts = currentParts.filter(part => !QUICK_MODIFIERS.includes(part));
+      const prod = DB.productos.find(p => p.id === item.producto_id);
+      const isIce = isIceCreamCategoria(item.categoria || prod?.categoria || '');
+      modalIsIceCream = isIce;
 
       document.getElementById('modModalTitle').textContent = `Opciones · ${item.nombre}`;
-      document.getElementById('modCustomInput').value = extraParts.join(', ');
-      renderModChips();
+      document.getElementById('btnSaveModModal').textContent = 'Guardar Opciones';
+
+      if (isIce) {
+        modalBasePrice = Number(item.precio_base ?? prod?.precio_venta ?? item.precio_unitario ?? 0);
+        draftIceToppings = Array.isArray(item.ice_toppings) ? [...item.ice_toppings] : [];
+        draftIceSyrops = Array.isArray(item.ice_syrops) ? [...item.ice_syrops] : [];
+        draftIceExtraIds = Array.isArray(item.ice_extra_ids) ? [...item.ice_extra_ids] : [];
+
+        const knownStrings = new Set([
+          ...ICE_TOPPINGS,
+          ...ICE_SYROPS,
+          ...ICE_EXTRAS_PRICED.map(x => `${x.nombre} (+${fmt(x.precio)})`)
+        ]);
+        const extraNotes = (item.opciones || '').split(',').map(s => s.trim()).filter(s => s && !knownStrings.has(s));
+
+        document.getElementById('iceCreamSectionsWrap').style.display = 'block';
+        document.getElementById('standardModSectionsWrap').style.display = 'none';
+        document.getElementById('modCustomInput').value = extraNotes.join(', ');
+        renderIceModalChips();
+      } else {
+        const currentParts = (item.opciones || '').split(',').map(s => s.trim()).filter(Boolean);
+        draftSelectedMods = currentParts.filter(part => QUICK_MODIFIERS.includes(part));
+        const extraParts = currentParts.filter(part => !QUICK_MODIFIERS.includes(part));
+
+        document.getElementById('iceCreamSectionsWrap').style.display = 'none';
+        document.getElementById('standardModSectionsWrap').style.display = 'block';
+        document.getElementById('modCustomInput').value = extraParts.join(', ');
+        renderModChips();
+      }
+
       document.getElementById('itemOptionsModal').style.display = 'flex';
       document.getElementById('modCustomInput').focus();
+    }
+
+    function renderIceModalChips() {
+      document.getElementById('iceToppingsWrap').innerHTML = ICE_TOPPINGS.map(t => {
+        const sel = draftIceToppings.includes(t);
+        return `<button type="button" class="mod-chip ${sel ? 'selected' : ''}" onclick="toggleIceTopping('${t.replace(/'/g, "\\'")}')">${t}</button>`;
+      }).join('');
+
+      document.getElementById('iceSyropsWrap').innerHTML = ICE_SYROPS.map(s => {
+        const sel = draftIceSyrops.includes(s);
+        return `<button type="button" class="mod-chip ${sel ? 'selected' : ''}" onclick="toggleIceSyrop('${s.replace(/'/g, "\\'")}')">${s}</button>`;
+      }).join('');
+
+      document.getElementById('iceExtrasWrap').innerHTML = ICE_EXTRAS_PRICED.map(ex => {
+        const sel = draftIceExtraIds.includes(ex.id);
+        return `
+          <button type="button" class="extra-price-chip ${sel ? 'selected' : ''}" onclick="toggleIceExtra('${ex.id}')">
+            <span>${ex.nombre}</span>
+            <span class="mono">+${fmt(ex.precio)}</span>
+          </button>
+        `;
+      }).join('');
+
+      updateIcePricePreview();
+    }
+
+    function toggleIceTopping(top) {
+      draftIceToppings = draftIceToppings.includes(top)
+        ? draftIceToppings.filter(x => x !== top)
+        : [...draftIceToppings, top];
+      renderIceModalChips();
+    }
+
+    function toggleIceSyrop(syr) {
+      draftIceSyrops = draftIceSyrops.includes(syr)
+        ? draftIceSyrops.filter(x => x !== syr)
+        : [...draftIceSyrops, syr];
+      renderIceModalChips();
+    }
+
+    function toggleIceExtra(extId) {
+      draftIceExtraIds = draftIceExtraIds.includes(extId)
+        ? draftIceExtraIds.filter(x => x !== extId)
+        : [...draftIceExtraIds, extId];
+      renderIceModalChips();
     }
 
     function renderModChips() {
@@ -3057,13 +3433,72 @@
 
     function closeItemOptionsModal() {
       editingCartIdx = null;
+      modalIsIceCream = false;
+      modalBasePrice = 0;
       draftSelectedMods = [];
+      draftIceToppings = [];
+      draftIceSyrops = [];
+      draftIceExtraIds = [];
       document.getElementById('itemOptionsModal').style.display = 'none';
     }
 
     function saveItemOptionsModal() {
-      if (editingCartIdx == null || !DB.cart[editingCartIdx]) return closeItemOptionsModal();
       const customText = document.getElementById('modCustomInput').value.trim();
+
+      if (modalIsIceCream) {
+        const selectedExtras = draftIceExtraIds
+          .map(id => ICE_EXTRAS_PRICED.find(x => x.id === id))
+          .filter(Boolean);
+        const extrasSum = Number(getIceExtrasSum(draftIceExtraIds).toFixed(2));
+        const finalUnitPrice = Number((Number(modalBasePrice || 0) + extrasSum).toFixed(2));
+
+        const combined = [
+          ...draftIceToppings,
+          ...draftIceSyrops,
+          ...selectedExtras.map(e => `${e.nombre} (+${fmt(e.precio)})`)
+        ];
+        if (customText) combined.push(customText);
+        const opcionesStr = combined.join(', ');
+
+        if (editingCartIdx === null) {
+          const titleEl = document.getElementById('modModalTitle').textContent || '';
+          const prodName = titleEl.replace(/^Personalizar\s*·\s*/i, '').trim() || 'Helado';
+          const prodObj = DB.productos.find(p => p.nombre === prodName) || DB.productos.find(p => isIceCreamCategoria(p.categoria));
+          if (prodObj) {
+            DB.cart.push({
+              producto_id: prodObj.id,
+              nombre: prodObj.nombre,
+              categoria: prodObj.categoria,
+              precio_base: Number(modalBasePrice || prodObj.precio_venta || 0),
+              extras_precio: extrasSum,
+              precio_unitario: finalUnitPrice,
+              itbis_aplicable: prodObj.itbis_aplicable,
+              cantidad: 1,
+              opciones: opcionesStr,
+              ice_toppings: [...draftIceToppings],
+              ice_syrops: [...draftIceSyrops],
+              ice_extra_ids: [...draftIceExtraIds]
+            });
+          }
+        } else if (DB.cart[editingCartIdx]) {
+          const item = DB.cart[editingCartIdx];
+          item.precio_base = Number(modalBasePrice || item.precio_base || item.precio_unitario);
+          item.extras_precio = extrasSum;
+          item.precio_unitario = finalUnitPrice;
+          item.opciones = opcionesStr;
+          item.ice_toppings = [...draftIceToppings];
+          item.ice_syrops = [...draftIceSyrops];
+          item.ice_extra_ids = [...draftIceExtraIds];
+        }
+
+        saveDB();
+        renderCart();
+        closeItemOptionsModal();
+        toast(extrasSum > 0 ? `Helado agregado con extras (+${fmt(extrasSum)}).` : 'Opciones del helado guardadas.');
+        return;
+      }
+
+      if (editingCartIdx == null || !DB.cart[editingCartIdx]) return closeItemOptionsModal();
       const combined = [...draftSelectedMods];
       if (customText) combined.push(customText);
       DB.cart[editingCartIdx].opciones = combined.join(', ');
@@ -3097,13 +3532,14 @@
           const sub = it.cantidad * it.precio_unitario;
           const tax = it.itbis_aplicable ? sub * 0.18 : 0;
           const lineTotal = sub + tax;
+          const extraTag = Number(it.extras_precio || 0) > 0 ? ` · Extras +${fmt(it.extras_precio)}` : '';
           return `
             <div class="order-item-box">
               <div class="order-item-top">
                 <div>
                   <span class="mono" style="color:var(--accent); font-weight:800; margin-right:6px;">${it.cantidad}</span>
                   <b>${it.nombre}</b>
-                  <div class="muted mono">${fmt(it.precio_unitario)} c/u · ITBIS ${fmt(tax)}</div>
+                  <div class="muted mono">${fmt(it.precio_unitario)} c/u${extraTag} · ITBIS ${fmt(tax)}</div>
                   ${it.opciones ? `<div class="order-item-mods">${it.opciones}</div>` : ''}
                 </div>
                 <div class="mono" style="font-weight:800; font-size:13.5px;">${fmt(lineTotal)}</div>
@@ -3182,7 +3618,9 @@
     }
 
     function ejecutarCobroFinal(ctx, verifonTicket = '') {
-      const { trn, tipoEcf, ncfMod, cliRnc, cliEmpresa, recibido, devolver, metodo, esTarjeta, t, mesa } = ctx;
+      const { trn, tipoEcf, ncfMod, cliRnc, cliEmpresa, recibido, devolver, metodo, esTarjeta, t, mesa, canal, orderNum, driver, appStatus, feePct } = ctx;
+      const isDelivery = canal === 'PedidosYa' || canal === 'Uber Eats';
+
       const secPreview = DB.secuencias_ncf.find(s => s.tipo_ecf === tipoEcf);
       const ncfPreview = secPreview ? (tipoEcf + String(secPreview.secuencia_actual).padStart(10, '0')) : '';
 
@@ -3190,8 +3628,8 @@
         ncf: ncfPreview,
         verifonTicket,
         total: t.total,
-        metodoNombre: metodo.nombre,
-        mesa,
+        metodoNombre: isDelivery ? canal : metodo.nombre,
+        mesa: isDelivery ? `${canal}:${orderNum}` : mesa,
         detalles: DB.cart
       });
 
@@ -3235,6 +3673,7 @@
       });
 
       const createdAt = Date.now();
+      const metodoNombreFinal = isDelivery ? canal : metodo.nombre;
       const venta = {
         id: ventaId,
         turno_id: trn.id,
@@ -3244,11 +3683,13 @@
         cajero_id: trn.usuario_id || DB.ctx.usuario_id,
         vendedor_id: trn.usuario_id || DB.ctx.usuario_id,
         cliente_id: cliId,
-        cliente_nombre: cliObj ? cliObj.nombre : (cliEmpresa || 'CONSUMIDOR FINAL'),
+        cliente_nombre: isDelivery ? (driver || `${canal} #${orderNum}`) : (cliObj ? cliObj.nombre : (cliEmpresa || 'CONSUMIDOR FINAL')),
         cliente_empresa: cliEmpresa,
         cliente_rnc: cliRnc,
         empresa_logo_data_url: empActual.logo_data_url || '',
-        mesa,
+        mesa: isDelivery ? `${canal} ${orderNum}` : mesa,
+        canal_pedido: canal,
+        delivery_order_num: orderNum || '',
         tipo_ecf: tipoEcf,
         ncf,
         ncf_modificado: tipoEcf === 'E34' ? ncfMod : null,
@@ -3256,13 +3697,13 @@
         descuento: t.desc,
         itbis: t.itbis,
         total: t.total,
-        metodo_pago_id: metodo.id,
-        metodo_pago_nombre: metodo.nombre,
-        es_tarjeta: esTarjeta,
-        verifon_ticket: esTarjeta ? verifonTicket : '',
+        metodo_pago_id: isDelivery ? 'pm-delivery' : metodo.id,
+        metodo_pago_nombre: metodoNombreFinal,
+        es_tarjeta: !isDelivery && esTarjeta,
+        verifon_ticket: !isDelivery && esTarjeta ? verifonTicket : '',
         codigo_seguridad: generateSecurityCode(`${ncf}|${t.total}|${createdAt}`),
-        recibido,
-        devuelta: devolver,
+        recibido: isDelivery ? t.total : recibido,
+        devuelta: isDelivery ? 0 : devolver,
         detalles,
         estado: 'completada',
         created_at: createdAt
@@ -3279,12 +3720,12 @@
         });
       }
 
-      if (metodo.es_efectivo) {
+      if (!isDelivery && metodo.es_efectivo) {
         const netoEfectivo = Math.max(0, Number((recibido - devolver).toFixed(2)));
         trn.efectivo_esperado = Number((trn.efectivo_esperado + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
       }
 
-      if (esTarjeta) {
+      if (!isDelivery && esTarjeta) {
         trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + (esNotaCredito ? -1 : 1);
         trn.monto_tarjeta_turno = Number(((trn.monto_tarjeta_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
       }
@@ -3292,25 +3733,49 @@
       trn.conteo_ventas = Number(trn.conteo_ventas || 0) + (esNotaCredito ? -1 : 1);
       trn.monto_ventas_turno = Number(((trn.monto_ventas_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
 
-      DB.cotizaciones.forEach(c => {
-        if (c.mesa === mesa && c.estado === 'abierta') c.estado = 'cobrada';
-      });
+      if (!isDelivery) {
+        DB.cotizaciones.forEach(c => {
+          if (c.mesa === mesa && c.estado === 'abierta') c.estado = 'cobrada';
+        });
+      }
+
+      if (isDelivery) {
+        const feeAmount = Number((t.total * ((Number(feePct) || 0) / 100)).toFixed(2));
+        const resumenItems = detalles.map(d => `${d.cantidad}x ${d.descripcion}${d.opciones ? ` (${d.opciones})` : ''}`).join(' · ');
+        DB.deliveryOrders.unshift({
+          id: 'del-' + createdAt,
+          createdAt,
+          canal,
+          orderNum,
+          driver: driver || '',
+          status: appStatus || 'Preparando',
+          feePct: Number(feePct) || 0,
+          feeAmount,
+          total: t.total,
+          ncf,
+          summary: resumenItems
+        });
+      }
 
       DB.ventas.unshift(venta);
       enqueueSync('ventas', venta);
-      audit('venta.emitir', `${ncf} · ${mesa} · ${metodo.nombre}${esTarjeta ? ' (Verifón ' + verifonTicket + ')' : ''} por ${fmt(t.total)}`);
+      audit('venta.emitir', `${ncf} · ${isDelivery ? canal + ' #' + orderNum : mesa} · ${metodoNombreFinal} por ${fmt(t.total)}`);
 
       DB.cart = [];
       document.getElementById('posDescuento').value = 0;
       document.getElementById('payRecibido').value = 0;
       document.getElementById('payDevolver').value = fmt(0);
       document.getElementById('posNcfMod').value = '';
+      if (isDelivery) {
+        document.getElementById('deliveryOrderNumInput').value = '';
+        document.getElementById('deliveryDriverInput').value = '';
+      }
 
       saveDB();
       renderAll();
       document.getElementById('posCliente').value = cliId;
       abrirTicketModal(venta);
-      toast(`Venta cobrada (${mesa}) · ${ncf}`);
+      toast(isDelivery ? `Pedido ${orderNum} (${canal}) registrado · ${ncf}` : `Venta cobrada (${mesa}) · ${ncf}`);
     }
 
     function cobrarVenta() {
@@ -3325,6 +3790,18 @@
         if (!DB.cart.length) {
           registrarErrorTurno('Ticket vacío', 'Intentó cobrar sin productos agregados en el ticket.');
           toast('El ticket está vacío.');
+          return;
+        }
+
+        const isDelivery = currentOrderChannel === 'PedidosYa' || currentOrderChannel === 'Uber Eats';
+        const orderNum = isDelivery ? document.getElementById('deliveryOrderNumInput').value.trim() : '';
+        const driver = isDelivery ? document.getElementById('deliveryDriverInput').value.trim() : '';
+        const appStatus = isDelivery ? document.getElementById('deliveryStatusSelect').value : '';
+        const feePct = isDelivery ? Math.max(0, Math.min(100, Number(document.getElementById('deliveryFeePctInput').value) || 0)) : 0;
+
+        if (isDelivery && !orderNum) {
+          registrarErrorTurno('N° de orden app faltante', `Intentó registrar pedido de ${currentOrderChannel} sin número de orden.`);
+          toast(`Ingresa el número de orden de ${currentOrderChannel}.`);
           return;
         }
 
@@ -3345,9 +3822,10 @@
         }
 
         const { recibido, devolver, metodo } = updateDevolver();
-        const esTarjeta = esMetodoTarjeta(metodo);
+        const esTarjeta = !isDelivery && esMetodoTarjeta(metodo);
         const t = calcTotales();
-        if (recibido < t.total) {
+
+        if (!isDelivery && recibido < t.total) {
           registrarErrorTurno(
             'Monto recibido insuficiente',
             `Total ${fmt(t.total)} · Recibido ${fmt(recibido)} · Faltante ${fmt(t.total - recibido)}.`
@@ -3357,7 +3835,13 @@
         }
 
         const mesa = document.getElementById('posMesa').value || 'M1';
-        const ctx = { trn, tipoEcf, ncfMod, cliRnc, cliEmpresa, recibido, devolver, metodo, esTarjeta, t, mesa };
+        const ctx = {
+          trn, tipoEcf, ncfMod, cliRnc, cliEmpresa,
+          recibido: isDelivery ? t.total : recibido,
+          devolver: isDelivery ? 0 : devolver,
+          metodo, esTarjeta, t, mesa,
+          canal: currentOrderChannel, orderNum, driver, appStatus, feePct
+        };
 
         if (esTarjeta) {
           openVerifonPopup(ctx);
@@ -3368,6 +3852,61 @@
       } finally {
         isChargingSale = false;
       }
+    }
+
+    function updateDeliveryOrderStatus(orderId, nextStatus) {
+      const ord = DB.deliveryOrders.find(o => o.id === orderId);
+      if (!ord) return;
+      ord.status = nextStatus;
+      audit('delivery.estado', `${ord.canal} #${ord.orderNum} → ${nextStatus}`);
+      saveDB();
+      renderDeliveryOrdersPanel();
+      toast(`Orden #${ord.orderNum} → ${nextStatus}`);
+    }
+
+    function clearDeliveryOrdersHistory() {
+      DB.deliveryOrders = [];
+      audit('delivery.limpiar', 'Historial de PedidosYa y Uber Eats limpiado');
+      saveDB();
+      renderDeliveryOrdersPanel();
+      toast('Historial de PedidosYa y Uber Eats limpiado.');
+    }
+
+    function renderDeliveryOrdersPanel() {
+      const tbody = document.getElementById('deliveryOrdersBody');
+      if (!tbody) return;
+      const filter = document.getElementById('filterDeliveryChannel')?.value || '';
+      const list = (DB.deliveryOrders || []).filter(o => !filter || o.canal === filter);
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="muted">No hay pedidos de PedidosYa o Uber Eats registrados</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(o => {
+        const pillCls = o.canal === 'PedidosYa' ? 'py' : 'ue';
+        const horaStr = new Date(o.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `
+          <tr>
+            <td class="muted mono">${horaStr}</td>
+            <td><span class="pill ${pillCls}">${o.canal}</span></td>
+            <td class="mono"><b>${o.orderNum}</b>${o.driver ? `<br><span class="muted">${o.driver}</span>` : ''}</td>
+            <td>${o.summary || '-'}</td>
+            <td>
+              <select class="small" style="width:145px;" onchange="updateDeliveryOrderStatus('${o.id}', this.value)">
+                <option value="Preparando" ${o.status === 'Preparando' ? 'selected' : ''}>Preparando</option>
+                <option value="Listo para retirar" ${o.status === 'Listo para retirar' ? 'selected' : ''}>Listo para retirar</option>
+                <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
+              </select>
+            </td>
+            <td class="right mono"><b>${fmt(o.total)}</b></td>
+            <td class="right mono muted">${fmt(o.feeAmount)} (${o.feePct}%)</td>
+            <td class="right">
+              <button type="button" class="small secondary" onclick="toast('${o.canal} #${o.orderNum} · Total ${fmt(o.total)} · Comisión ${fmt(o.feeAmount)}')">Ver</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function guardarMesaPendiente() {
@@ -3426,6 +3965,9 @@
         return {
           producto_id: i.producto_id,
           nombre: p ? p.nombre : i.producto_id,
+          categoria: p ? p.categoria : '',
+          precio_base: p ? Number(p.precio_venta) : Number(i.precio_unitario),
+          extras_precio: 0,
           precio_unitario: i.precio_unitario,
           itbis_aplicable: p ? p.itbis_aplicable : 1,
           cantidad: i.cantidad,
@@ -4010,7 +4552,10 @@
 
       prod.precio_venta = nuevoPrecio;
       DB.cart.forEach(item => {
-        if (item.producto_id === prodId) item.precio_unitario = nuevoPrecio;
+        if (item.producto_id === prodId) {
+          item.precio_base = nuevoPrecio;
+          item.precio_unitario = Number((nuevoPrecio + Number(item.extras_precio || 0)).toFixed(2));
+        }
       });
       enqueueSync('productos', prod);
 
@@ -4253,6 +4798,7 @@
       renderCatalogo();
       renderCart();
       renderMesasPendientes();
+      renderDeliveryOrdersPanel();
       renderCierreTurno();
       renderHistorialVentas();
       renderSupervisorArea();
@@ -4353,6 +4899,8 @@
       renderSupervisorArea();
       toast('Alertas de duplicados limpiadas.');
     });
+
+    document.getElementById('btnClearDeliveryOrders').addEventListener('click', clearDeliveryOrdersHistory);
 
     document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
       document.getElementById('mesasPopPanel').classList.toggle('open');
