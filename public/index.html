@@ -1889,7 +1889,7 @@
                 <option value="contador">contador</option>
                 <option value="owner">owner</option>
               </select>
-              <input id="newEmpPin" placeholder="Contraseña / PIN" class="mono" style="width:140px;" />
+              <input type="password" id="newEmpPin" placeholder="Clave (mín. 4)" class="mono" style="width:140px;" />
               <button type="button" class="primary small" id="btnAddEmpleado">Agregar Empleado</button>
             </div>
             <table>
@@ -2019,8 +2019,9 @@
               <label class="muted">Mensaje de bienvenida en inicio de sesión</label>
               <input id="cfgWelcomeMsg" placeholder="Ej. ¡Bienvenido al turno! Revisa tu caja antes de cobrar." style="width:100%; margin-top:4px;" />
             </div>
-            <div class="row-flex" style="margin-top:12px;">
+            <div class="row-flex" style="margin-top:12px; justify-content:space-between;">
               <button type="button" class="primary small" id="btnGuardarEmpresa">Guardar Configuración</button>
+              <button type="button" class="danger small" id="btnResetDemoData">Reiniciar Datos de Prueba (Producción)</button>
             </div>
           </div>
         </div>
@@ -2280,6 +2281,18 @@
     });
 
     let DB = loadDB();
+    if (Array.isArray(DB.usuarios)) {
+      let migratedSeed = false;
+      DB.usuarios.forEach(u => {
+        if (!u.pin_hash) {
+          const legacy = u.pin || (isSupervisorRole(u.rol) ? '9999' : '1234');
+          u.pin_hash = hashPinSync(legacy, u.id);
+          migratedSeed = true;
+        }
+        delete u.pin;
+      });
+      if (migratedSeed) saveDB();
+    }
 
     function loadDB() {
       try {
@@ -2316,6 +2329,15 @@
               supervisorUnlocked: false,
               activeSupSection: 'ventas_emp'
             };
+          }
+          if (Array.isArray(parsed.usuarios)) {
+            parsed.usuarios.forEach(u => {
+              if (!u.pin_hash) {
+                const legacy = u.pin || (isSupervisorRole(u.rol) ? '9999' : '1234');
+                u.pin_hash = hashPinSync(legacy, u.id);
+              }
+              delete u.pin;
+            });
           }
           return parsed;
         }
@@ -2465,6 +2487,43 @@
 
     function fmtNum(n) {
       return Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function hashPinSync(pin, salt = 'breakpos-v1') {
+      const raw = `${salt}:${String(pin || '').trim()}`;
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 'h$' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+    }
+
+    function verifyUserPin(usr, inputPin) {
+      if (!usr) return false;
+      const clean = String(inputPin || '').trim();
+      if (!clean) return false;
+      if (usr.pin_hash) return usr.pin_hash === hashPinSync(clean, usr.id);
+      const fallback = usr.pin || (isSupervisorRole(usr.rol) ? '9999' : '1234');
+      if (fallback === clean) {
+        usr.pin_hash = hashPinSync(clean, usr.id);
+        delete usr.pin;
+        saveDB();
+        return true;
+      }
+      return false;
     }
 
     function toast(msg) {
@@ -2731,15 +2790,47 @@
       gate.style.display = sessionAuthenticated ? 'none' : 'flex';
     }
 
+    const authRateLimit = { attempts: 0, lockedUntil: 0 };
+
+    function checkAuthLockout() {
+      const now = Date.now();
+      if (authRateLimit.lockedUntil > now) {
+        const secs = Math.ceil((authRateLimit.lockedUntil - now) / 1000);
+        toast(`Demasiados intentos fallidos. Espera ${secs}s para reintentar.`);
+        return true;
+      }
+      return false;
+    }
+
+    function registerFailedAuthAttempt(contexto) {
+      authRateLimit.attempts += 1;
+      audit('seguridad.intento_fallido', `${contexto} (intento #${authRateLimit.attempts})`);
+      if (authRateLimit.attempts >= 5) {
+        authRateLimit.lockedUntil = Date.now() + 30000;
+        authRateLimit.attempts = 0;
+        toast('Acceso bloqueado por 30 segundos por seguridad.');
+      } else {
+        toast(`Clave incorrecta (${5 - authRateLimit.attempts} intentos restantes).`);
+      }
+      saveDB();
+    }
+
+    function resetAuthAttempts() {
+      authRateLimit.attempts = 0;
+      authRateLimit.lockedUntil = 0;
+    }
+
     function submitGateOpenShift() {
+      if (checkAuthLockout()) return;
       const uid = document.getElementById('gateUserSelect').value;
       const pin = document.getElementById('gatePinInput').value.trim();
       const montoCaja = Number(document.getElementById('gateMontoCajaInput').value);
       const usr = DB.usuarios.find(u => u.id === uid);
 
-      if (!usr || (usr.pin || '1234') !== pin) {
-        return toast('Incorrecto');
+      if (!usr || !verifyUserPin(usr, pin)) {
+        return registerFailedAuthAttempt(`Login en caja (${usr ? usr.nombre : uid})`);
       }
+      resetAuthAttempts();
       if (isNaN(montoCaja) || montoCaja < 0) {
         return toast('Incorrecto');
       }
@@ -2830,27 +2921,31 @@
     }
 
     function confirmSwitchUserModal() {
+      if (checkAuthLockout()) return;
       const uid = document.getElementById('switchUserSelect').value;
       const pin = document.getElementById('switchUserPinInput').value.trim();
       const usr = DB.usuarios.find(u => u.id === uid);
-      if (!usr) return toast('Incorrecto');
+      if (!usr) return toast('Usuario inválido.');
 
-      const matchedSup = DB.usuarios.find(u => isSupervisorRole(u.rol) && (u.pin || '9999') === pin);
-      if (matchedSup) {
+      if (isSupervisorRole(usr.rol)) {
+        if (!verifyUserPin(usr, pin)) {
+          return registerFailedAuthAttempt(`Cambio/Supervisor (${usr.nombre})`);
+        }
+        resetAuthAttempts();
         supervisorUnlocked = true;
         closeSwitchUserModal();
-        saveDB();
         renderSupervisorArea();
         switchTab('supervisor');
-        audit('supervisor.unlock', `Área de Supervisor abierta por ${matchedSup.nombre}`);
+        audit('supervisor.unlock', `Área de Supervisor abierta por ${usr.nombre}`);
         saveDB();
         toast('Área de Supervisor abierta.');
         return;
       }
 
-      if ((usr.pin || '1234') !== pin) {
-        return toast('Incorrecto');
+      if (!verifyUserPin(usr, pin)) {
+        return registerFailedAuthAttempt(`Confirmación usuario (${usr.nombre})`);
       }
+      resetAuthAttempts();
 
       DB.ctx.usuario_id = usr.id;
       supervisorUnlocked = isSupervisorRole(usr.rol);
@@ -5202,30 +5297,30 @@
 
       document.getElementById('empleadosPinBody').innerHTML = DB.usuarios.map(u => `
         <tr>
-          <td><b>${u.nombre}</b></td>
-          <td>${u.rol}</td>
-          <td class="mono">${u.pin || '1234'}</td>
+          <td><b>${escapeHtml(u.nombre)}</b></td>
+          <td>${escapeHtml(u.rol)}</td>
+          <td class="mono">${u.pin_hash ? '•••••• (Protegida)' : '••••'}</td>
           <td class="right">
-            <input type="password" id="pin-edit-${u.id}" placeholder="Nueva clave" style="width:95px; padding:4px 8px;" />
-            <button type="button" class="small secondary" onclick="cambiarPinEmpleado('${u.id}')">Clave</button>
-            ${DB.usuarios.length > 1 ? `<button type="button" class="small danger" onclick="retirarEmpleado('${u.id}')">Retirar</button>` : ''}
+            <input type="password" id="pin-edit-${escapeHtml(u.id)}" placeholder="Nueva clave (mín. 4)" style="width:130px; padding:4px 8px;" />
+            <button type="button" class="small secondary" onclick="cambiarPinEmpleado('${escapeHtml(u.id)}')">Clave</button>
+            ${DB.usuarios.length > 1 ? `<button type="button" class="small danger" onclick="retirarEmpleado('${escapeHtml(u.id)}')">Retirar</button>` : ''}
           </td>
         </tr>
       `).join('');
 
       document.getElementById('clientesBody').innerHTML = DB.clientes.map(c => `
         <tr>
-          <td><b>${c.nombre}</b>${c.empresa_cliente ? `<br><span class="muted">${c.empresa_cliente}</span>` : ''}</td>
-          <td class="muted mono">${c.rnc_cedula || '-'}</td>
+          <td><b>${escapeHtml(c.nombre)}</b>${c.empresa_cliente ? `<br><span class="muted">${escapeHtml(c.empresa_cliente)}</span>` : ''}</td>
+          <td class="muted mono">${escapeHtml(c.rnc_cedula || '-')}</td>
         </tr>
       `).join('');
 
       document.getElementById('auditBody').innerHTML = DB.auditoria.slice(0, 30).map(a => `
         <tr>
           <td class="muted mono">${new Date(a.ts).toLocaleTimeString()}</td>
-          <td>${a.usuario}</td>
-          <td class="mono"><b>${a.accion}</b></td>
-          <td>${a.detalle}</td>
+          <td>${escapeHtml(a.usuario)}</td>
+          <td class="mono"><b>${escapeHtml(a.accion)}</b></td>
+          <td>${escapeHtml(a.detalle)}</td>
         </tr>
       `).join('');
     }
@@ -5274,13 +5369,15 @@
     }
 
     function unlockSupervisor() {
+      if (checkAuthLockout()) return;
       const uid = document.getElementById('supUserSelect').value;
       const pin = document.getElementById('supPinInput').value.trim();
       const usr = DB.usuarios.find(u => u.id === uid);
-      if (!usr || !isSupervisorRole(usr.rol) || (usr.pin || '9999') !== pin) {
-        registrarErrorTurno('Acceso supervisor denegado', 'Intento de desbloquear el área de supervisor con clave incorrecta.');
-        return toast('Incorrecto');
+      if (!usr || !isSupervisorRole(usr.rol) || !verifyUserPin(usr, pin)) {
+        registrarErrorTurno('Acceso supervisor denegado', `Intento fallido para ${usr ? usr.nombre : uid}.`);
+        return registerFailedAuthAttempt(`Desbloqueo supervisor (${usr ? usr.nombre : uid})`);
       }
+      resetAuthAttempts();
       supervisorUnlocked = true;
       document.getElementById('supPinInput').value = '';
       audit('supervisor.unlock', `Acceso concedido a ${usr.nombre}`);
@@ -5339,13 +5436,15 @@
       if (!supervisorUnlocked) return;
       const nombre = document.getElementById('newEmpNombre').value.trim();
       const rol = document.getElementById('newEmpRol').value;
-      const pin = document.getElementById('newEmpPin').value.trim() || '1234';
+      const pin = document.getElementById('newEmpPin').value.trim();
       if (!nombre) return toast('Ingresa el nombre del empleado.');
+      if (pin.length < 4) return toast('La contraseña/PIN debe tener al menos 4 caracteres.');
+      const id = 'usr-' + Date.now();
       const nuevo = {
-        id: 'usr-' + Date.now(),
+        id,
         nombre,
         rol,
-        pin,
+        pin_hash: hashPinSync(pin, id),
         comision_pct: 0
       };
       DB.usuarios.push(nuevo);
@@ -5363,10 +5462,11 @@
       if (!supervisorUnlocked) return;
       const inp = document.getElementById('pin-edit-' + uid);
       const nueva = (inp?.value || '').trim();
-      if (!nueva) return toast('Ingresa la nueva clave.');
+      if (nueva.length < 4) return toast('La nueva clave debe tener al menos 4 caracteres.');
       const usr = DB.usuarios.find(u => u.id === uid);
       if (!usr) return;
-      usr.pin = nueva;
+      usr.pin_hash = hashPinSync(nueva, usr.id);
+      delete usr.pin;
       inp.value = '';
       audit('empleado.clave', `Clave actualizada para ${usr.nombre}`);
       saveDB();
@@ -5655,6 +5755,34 @@
       document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileChange);
       document.getElementById('btnRemoveLogo').addEventListener('click', removeLogoDraft);
       document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarConfigEmpresa);
+      document.getElementById('btnResetDemoData')?.addEventListener('click', () => {
+        if (!supervisorUnlocked) return;
+        if (!confirm('¿Seguro que deseas borrar ventas, turnos, gastos, alertas y reiniciar las secuencias NCF a 1? Se conservarán empresa, empleados, productos y métodos de pago.')) return;
+
+        DB.ventas = [];
+        DB.turnos_caja = [];
+        DB.gastos_menores = [];
+        DB.duplicateAlerts = [];
+        DB.deliveryOrders = [];
+        DB.kardex_movimientos = [];
+        DB.cotizaciones = [];
+        DB.cart = [];
+        DB.syncQueue = [];
+        DB.secuencias_ncf.forEach(s => { s.secuencia_actual = 1; });
+        DB.auditoria = [{
+          ts: Date.now(),
+          usuario: 'Supervisor',
+          accion: 'sistema.reset_produccion',
+          detalle: 'Datos operativos reiniciados para puesta en producción'
+        }];
+
+        sessionAuthenticated = false;
+        supervisorUnlocked = false;
+        saveDB();
+        renderAll();
+        renderAuthGate('Sistema listo para producción', 'Inicia el primer turno con el fondo real de caja.');
+        toast('Datos de prueba eliminados. Sistema listo para producción.');
+      });
       document.getElementById('btnCrearProducto').addEventListener('click', crearProducto);
       document.getElementById('btnRegistrarKardex').addEventListener('click', registrarKardexManual);
       document.getElementById('btnCrearCliente').addEventListener('click', crearCliente);
