@@ -424,6 +424,7 @@
       border-top: 1px dashed var(--border);
     }
     .delivery-extra-fields.open { display: grid; }
+    .delivery-full-span { grid-column: 1 / -1; }
 
     .order-item-box {
       background: var(--surface-2);
@@ -611,73 +612,110 @@
       gap: 8px;
     }
 
-    /* Inicio de sesión vibrante y con movimiento sutil */
+    /* Inicio de sesión a pantalla completa y con movimiento vivo */
     @keyframes authAuroraShift {
-      0% { background-position: 0% 50%, 100% 50%, 0 0; }
-      50% { background-position: 100% 20%, 0% 80%, 0 0; }
-      100% { background-position: 0% 50%, 100% 50%, 0 0; }
+      0% { background-position: 0% 50%, 100% 50%, 0% 0%; }
+      50% { background-position: 100% 20%, 0% 80%, 100% 100%; }
+      100% { background-position: 0% 50%, 100% 50%, 0% 0%; }
+    }
+    @keyframes floatOrbA {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(36px, -28px) scale(1.12); }
+    }
+    @keyframes floatOrbB {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-42px, 24px) scale(1.15); }
     }
     @keyframes authCardEnter {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 0.55; }
+      50% { transform: scale(1.38); opacity: 0.55; }
     }
 
     .auth-gate {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
+      min-height: 100dvh;
       background-image:
-        radial-gradient(circle at 15% 18%, rgba(6, 182, 212, 0.24), transparent 42%),
-        radial-gradient(circle at 86% 78%, rgba(16, 185, 129, 0.16), transparent 45%),
-        linear-gradient(180deg, rgba(4, 9, 16, 0.96), rgba(6, 13, 24, 0.98));
-      background-size: 160% 160%, 160% 160%, 100% 100%;
-      animation: authAuroraShift 14s ease-in-out infinite;
-      backdrop-filter: blur(12px);
+        radial-gradient(circle at 15% 18%, rgba(6, 182, 212, 0.28), transparent 44%),
+        radial-gradient(circle at 86% 78%, rgba(16, 185, 129, 0.2), transparent 46%),
+        linear-gradient(135deg, rgba(4, 10, 18, 0.96), rgba(8, 20, 34, 0.96), rgba(5, 12, 22, 0.98));
+      background-size: 160% 160%, 160% 160%, 180% 180%;
+      animation: authAuroraShift 12s ease-in-out infinite;
+      backdrop-filter: blur(14px);
       z-index: 90;
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      overflow-y: auto;
+      align-items: stretch;
+      justify-content: stretch;
+      padding: 0;
+      overflow: hidden;
+    }
+    .auth-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(55px);
+      z-index: 0;
+    }
+    .auth-orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -60px;
+      left: -60px;
+      background: rgba(6, 182, 212, 0.25);
+      animation: floatOrbA 9s ease-in-out infinite;
+    }
+    .auth-orb-2 {
+      width: 380px;
+      height: 380px;
+      bottom: -80px;
+      right: -60px;
+      background: rgba(56, 189, 248, 0.2);
+      animation: floatOrbB 11s ease-in-out infinite;
     }
     .auth-showcase {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 900px;
+      height: 100%;
+      max-width: none;
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      background: rgba(12, 22, 34, 0.95);
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(6, 182, 212, 0.12);
-      animation: authCardEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      grid-template-columns: 1.15fr 0.85fr;
+      background: rgba(10, 19, 30, 0.86);
+      border: none;
+      border-radius: 0;
+      overflow-y: auto;
+      box-shadow: none;
+      animation: authCardEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @media (max-width: 820px) {
-      .auth-showcase { grid-template-columns: 1fr; max-width: 440px; }
+    @media (max-width: 860px) {
+      .auth-showcase { grid-template-columns: 1fr; }
     }
     .auth-brand-panel {
       position: relative;
       background:
         radial-gradient(circle at 20% 15%, rgba(6, 182, 212, 0.24), transparent 55%),
-        linear-gradient(160deg, rgba(6, 182, 212, 0.14) 0%, rgba(12, 22, 34, 0.96) 52%, rgba(8, 15, 25, 1) 100%);
-      border-right: 1px solid var(--border);
-      padding: 24px;
+        linear-gradient(160deg, rgba(6, 182, 212, 0.14) 0%, rgba(12, 22, 34, 0.94) 55%, rgba(8, 15, 25, 0.98) 100%);
+      border-right: 1px solid rgba(56, 189, 248, 0.2);
+      padding: 36px 40px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 18px;
+      gap: 24px;
     }
-    @media (max-width: 820px) {
-      .auth-brand-panel { border-right: none; border-bottom: 1px solid var(--border); padding: 18px; }
+    @media (max-width: 860px) {
+      .auth-brand-panel { border-right: none; border-bottom: 1px solid var(--border); padding: 22px; }
     }
     .btc-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
       background: rgba(6, 182, 212, 0.16);
       border: 1px solid rgba(6, 182, 212, 0.45);
@@ -689,34 +727,35 @@
       width: fit-content;
     }
     .live-dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--ok);
-      box-shadow: 0 0 8px var(--ok);
-      animation: pulseDot 2s infinite;
+      box-shadow: 0 0 10px var(--ok);
+      animation: pulseDot 1.8s infinite;
     }
     .btc-hero-title {
-      font-size: 25px;
+      font-size: 32px;
       font-weight: 900;
-      letter-spacing: -0.35px;
-      margin: 12px 0 6px;
-      line-height: 1.15;
+      letter-spacing: -0.4px;
+      margin: 14px 0 8px;
+      line-height: 1.12;
       background: linear-gradient(90deg, #ffffff 0%, #bae6fd 65%, #38bdf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .btc-hero-desc {
-      font-size: 13px;
+      font-size: 13.5px;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.55;
       margin: 0;
+      max-width: 580px;
     }
     .btc-highlights {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      margin-top: 14px;
+      gap: 11px;
+      margin-top: 18px;
     }
     @media (max-width: 480px) {
       .btc-highlights { grid-template-columns: 1fr; }
@@ -724,29 +763,29 @@
     .btc-feat {
       background: rgba(6, 11, 18, 0.72);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 11px;
+      border-radius: 12px;
+      padding: 11px 13px;
       transition: border-color .18s ease, transform .18s ease, background .18s ease;
     }
     .btc-feat:hover {
-      border-color: rgba(6, 182, 212, 0.55);
-      background: rgba(18, 32, 48, 0.85);
+      border-color: rgba(6, 182, 212, 0.6);
+      background: rgba(18, 32, 48, 0.88);
       transform: translateY(-2px);
     }
-    .btc-feat b { display: block; font-size: 12px; color: var(--text); }
-    .btc-feat span { font-size: 11px; color: var(--muted); }
+    .btc-feat b { display: block; font-size: 12.5px; color: var(--text); }
+    .btc-feat span { font-size: 11.5px; color: var(--muted); }
     .client-preview-card {
       background: rgba(18, 32, 48, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       gap: 12px;
     }
     .client-preview-logo {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       border-radius: 10px;
       background: #ffffff;
       border: 1px solid var(--border);
@@ -769,14 +808,19 @@
       padding: 4px;
     }
     .auth-form-panel {
-      padding: 24px;
+      padding: 36px 40px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      background: linear-gradient(180deg, rgba(16, 29, 44, 0.75) 0%, rgba(10, 19, 30, 0.98) 100%);
+      align-items: center;
+      background: linear-gradient(180deg, rgba(16, 29, 44, 0.78) 0%, rgba(10, 19, 30, 0.96) 100%);
     }
-    @media (max-width: 820px) {
-      .auth-form-panel { padding: 18px; }
+    .auth-form-inner {
+      width: 100%;
+      max-width: 410px;
+    }
+    @media (max-width: 860px) {
+      .auth-form-panel { padding: 22px; }
     }
     .gate-welcome {
       background: linear-gradient(90deg, rgba(6, 182, 212, 0.16), rgba(56, 189, 248, 0.06));
@@ -832,6 +876,9 @@
     }
     #verifonPopupModal {
       z-index: 105;
+    }
+    #fixPaymentModal {
+      z-index: 108;
     }
     #ticketModal {
       z-index: 112;
@@ -982,8 +1029,10 @@
   </style>
 </head>
 <body>
-  <!-- Inicio de sesión con vida y presencia de Breaking Technology Company -->
+  <!-- Inicio de sesión a pantalla completa con movimiento vivo -->
   <div class="auth-gate" id="authGate">
+    <div class="auth-orb auth-orb-1"></div>
+    <div class="auth-orb auth-orb-2"></div>
     <div class="auth-showcase">
       <div class="auth-brand-panel">
         <div>
@@ -994,25 +1043,25 @@
           <div class="btc-hero-title">BreakPOS · Precisión en Cada Cobro</div>
           <p class="btc-hero-desc">
             Sistema diseñado por <b>Breaking Technology Company</b> con control de turnos en vivo,
-            comprobantes fiscales e-CF, límites de toppings y syrops por producto y respaldo continuo.
+            comprobantes fiscales e-CF, límites de toppings y syrops por producto, mesas en espera y respaldo continuo.
           </p>
 
           <div class="btc-highlights">
             <div class="btc-feat">
               <b>Turnos y Arqueo en Vivo</b>
-              <span>Conteo de billetes, cuadre al instante y ticket de cierre.</span>
+              <span>Conteo de billetes, cuadre al instante y corrección de pagos.</span>
             </div>
             <div class="btc-feat">
               <b>Toppings, Syrops y Extras</b>
               <span>Cantidades incluidas editables y cobro automático de extras.</span>
             </div>
             <div class="btc-feat">
-              <b>PedidosYa y Uber Eats</b>
-              <span>Gestión dedicada desde el menú de tres rayas.</span>
+              <b>Mesas en Espera (M1–M6)</b>
+              <span>Asignación automática, edición y elección de mesa a cobrar.</span>
             </div>
             <div class="btc-feat">
-              <b>Anti-Duplicados + Offline</b>
-              <span>Bloqueo de NCF/verifón repetidos y cola de sincronización.</span>
+              <b>PedidosYa y Uber Eats</b>
+              <span>Monto real en app con explicación y vista en el menú de 3 rayas.</span>
             </div>
           </div>
         </div>
@@ -1031,27 +1080,29 @@
       </div>
 
       <div class="auth-form-panel">
-        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
-          <div style="font-size:18px; font-weight:800;" id="authGateTitle">Inicio de Sesión y Apertura de Turno</div>
-          <span class="fixed-dev-small" id="fixedDevLabel">Breaking Technology Company</span>
+        <div class="auth-form-inner">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+            <div style="font-size:19px; font-weight:800;" id="authGateTitle">Inicio de Sesión y Apertura de Turno</div>
+            <span class="fixed-dev-small" id="fixedDevLabel">Breaking Technology Company</span>
+          </div>
+          <div class="gate-welcome" id="gateWelcomeBanner">¡Bienvenido! Listo para iniciar operación.</div>
+          <div class="muted" id="authGateSubtitle" style="margin-bottom:12px;">
+            Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="muted">Usuario</label>
+            <select id="gateUserSelect" style="width:100%; margin-top:4px;"></select>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="muted">Contraseña / PIN</label>
+            <input type="password" id="gatePinInput" placeholder="Ingresa tu contraseña o PIN" style="width:100%; margin-top:4px;" />
+          </div>
+          <div style="margin-bottom:14px;">
+            <label class="muted">Monto recibido en caja RD$</label>
+            <input type="number" id="gateMontoCajaInput" value="0" min="0" step="50" class="mono" style="width:100%; margin-top:4px;" />
+          </div>
+          <button type="button" class="primary" style="width:100%; padding:12px 14px; font-size:14px;" id="btnGateOpenShift">Abrir Turno</button>
         </div>
-        <div class="gate-welcome" id="gateWelcomeBanner">¡Bienvenido! Listo para iniciar operación.</div>
-        <div class="muted" id="authGateSubtitle" style="margin-bottom:12px;">
-          Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.
-        </div>
-        <div style="margin-bottom:10px;">
-          <label class="muted">Usuario</label>
-          <select id="gateUserSelect" style="width:100%; margin-top:4px;"></select>
-        </div>
-        <div style="margin-bottom:10px;">
-          <label class="muted">Contraseña / PIN</label>
-          <input type="password" id="gatePinInput" placeholder="Ingresa tu contraseña o PIN" style="width:100%; margin-top:4px;" />
-        </div>
-        <div style="margin-bottom:14px;">
-          <label class="muted">Monto recibido en caja RD$</label>
-          <input type="number" id="gateMontoCajaInput" value="0" min="0" step="50" class="mono" style="width:100%; margin-top:4px;" />
-        </div>
-        <button type="button" class="primary" style="width:100%; padding:12px 14px; font-size:14px;" id="btnGateOpenShift">Abrir Turno</button>
       </div>
     </div>
   </div>
@@ -1077,6 +1128,35 @@
       <div class="row-flex" style="justify-content:flex-end;">
         <button type="button" class="secondary small" id="btnCancelVerifonModal">Cancelar</button>
         <button type="button" class="primary small" id="btnConfirmVerifonAndPrint">Confirmar y Abrir Factura</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Corregir Error de Pago (Efectivo -> Tarjeta) -->
+  <div class="modal-backdrop" id="fixPaymentModal">
+    <div class="dark-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="font-size:16px; font-weight:800;">Corregir Error de Pago · Efectivo a Tarjeta</div>
+        <button type="button" class="small secondary" id="btnCloseFixPayModal">✕</button>
+      </div>
+      <div class="muted" style="margin-bottom:12px;">
+        Si cobraste una venta en <b>Efectivo</b> por error y el cliente pagó con <b>Tarjeta</b>, cámbiala aquí para descontar el efectivo esperado y evitar descuadre al cerrar.
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="muted">Selecciona la venta en Efectivo del turno</label>
+        <select id="fixPayVentaSelect" style="width:100%; margin-top:4px;"></select>
+      </div>
+      <div class="kpi-box" style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+        <span class="muted">Monto de la venta</span>
+        <span class="mono" style="font-size:15px; font-weight:800; color:var(--accent);" id="fixPayMontoTxt">RD$ 0.00</span>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="muted">Código / Ticket del verifón</label>
+        <input id="fixPayVerifonInput" placeholder="Ej. VF-902311" class="mono" style="width:100%; margin-top:4px;" />
+      </div>
+      <div class="row-flex" style="justify-content:flex-end;">
+        <button type="button" class="secondary small" id="btnCancelFixPayModal">Cancelar</button>
+        <button type="button" class="primary small" id="btnConfirmFixPay">Aplicar Corrección a Tarjeta</button>
       </div>
     </div>
   </div>
@@ -1250,16 +1330,9 @@
           <h3>
             <span>Pedido</span>
             <div class="row-flex">
-              <select id="posMesa" title="Mesa de atención" class="small">
-                <option value="M1">Mesa M1</option>
-                <option value="M2">Mesa M2</option>
-                <option value="M3">Mesa M3</option>
-                <option value="M4">Mesa M4</option>
-                <option value="M5">Mesa M5</option>
-                <option value="M6">Mesa M6</option>
-              </select>
-              <button type="button" class="secondary small" id="btnGuardarMesa">En espera</button>
-              <button type="button" class="secondary small" id="btnToggleMesasPop">Mesas (0/6)</button>
+              <span class="pill ok mono" id="posMesaBadge">Mesa M1</span>
+              <button type="button" class="secondary small" id="btnGuardarMesa" title="Pone el pedido en espera en la próxima mesa libre">En espera</button>
+              <button type="button" class="secondary small" id="btnToggleMesasPop" title="Ver, editar o elegir qué mesa cobrar">Mesas (0/6)</button>
             </div>
           </h3>
 
@@ -1277,6 +1350,10 @@
                 <input id="deliveryOrderNumInput" placeholder="Ej. PY-40912" class="mono" style="width:100%; margin-top:3px;" />
               </div>
               <div>
+                <label class="muted">Monto en App RD$ *</label>
+                <input type="number" id="deliveryAppAmountInput" placeholder="Ej. 450.00" min="0" step="0.01" class="mono" style="width:100%; margin-top:3px;" />
+              </div>
+              <div>
                 <label class="muted">Repartidor / Cliente</label>
                 <input id="deliveryDriverInput" placeholder="Ej. Driver #12" style="width:100%; margin-top:3px;" />
               </div>
@@ -1288,16 +1365,19 @@
                   <option value="Entregado">Entregado</option>
                 </select>
               </div>
-              <div>
-                <label class="muted">Comisión App (%)</label>
-                <input type="number" id="deliveryFeePctInput" value="25" min="0" max="100" step="0.5" class="mono" style="width:100%; margin-top:3px;" />
+              <div class="delivery-full-span">
+                <label class="muted">Explicación del monto que aparece en la app (descuentos, promos, ajustes)</label>
+                <input id="deliveryAmountReasonInput" placeholder="Ej. Cupón de descuento de la app de RD$ 80 o promo 2x1..." style="width:100%; margin-top:3px;" />
               </div>
             </div>
           </div>
 
           <div class="mesas-pop" id="mesasPopPanel">
             <div class="row-flex" style="justify-content:space-between; margin-bottom:6px;">
-              <strong style="font-size:12px;">Pedidos en Espera (M1 – M6)</strong>
+              <div>
+                <strong style="font-size:12px;">Pedidos en Espera (M1 – M6)</strong>
+                <div class="muted" style="font-size:11px;">Elige la mesa a cobrar primero o edita su pedido</div>
+              </div>
               <button type="button" class="small secondary" id="btnCloseMesasPop">Ocultar</button>
             </div>
             <table>
@@ -1402,7 +1482,10 @@
         <div class="card">
           <h3>
             <span>Seguimiento en Vivo del Turno</span>
-            <span class="pill ok mono" id="turnoLiveDiffPill">Sin conteo</span>
+            <div class="row-flex">
+              <button type="button" class="secondary small" id="btnOpenFixPayModal">Corregir Efectivo → Tarjeta</button>
+              <span class="pill ok mono" id="turnoLiveDiffPill">Sin conteo</span>
+            </div>
           </h3>
           <div id="cierreTurnoResumenBox" class="muted">Cargando...</div>
           <div class="live-status-box" id="turnoLiveMonitorBox">Cargando estado previo al cierre...</div>
@@ -1507,8 +1590,8 @@
               <th>N° Orden / Repartidor</th>
               <th>Productos / Opciones</th>
               <th>Estado</th>
-              <th class="right">Total</th>
-              <th class="right">Comisión Est.</th>
+              <th class="right">Monto en App</th>
+              <th>Explicación del Monto</th>
               <th class="right">Acción</th>
             </tr>
           </thead>
@@ -1976,7 +2059,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v14';
+    const STORAGE_KEY = 'breakpos.fase1.v15';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -2104,7 +2187,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v14', detalle: 'Menú delivery en 3 rayas, impresión verifón->factura y límites de toppings/syrops por producto' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v15', detalle: 'App monto+explicación, login full-screen animado, mesas auto/editar/elegir y corrección efectivo->tarjeta' }
       ],
       session: {
         authenticated: false,
@@ -2120,7 +2203,7 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v13') || localStorage.getItem('breakpos.fase1.v12') || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v14') || localStorage.getItem('breakpos.fase1.v13') || localStorage.getItem('breakpos.fase1.v12') || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
@@ -2184,7 +2267,7 @@
 
     function enqueueSync(col, record) {
       if (col === 'ventas' && record?.ncf) {
-        const yaEnCola = DB.syncQueue.some(x => x.col === 'ventas' && x.data?.ncf === record.ncf);
+        const yaEnCola = DB.syncQueue.some(x => x.col === 'ventas' && x.data?.ncf === record.ncf && x.data?.id === record.id);
         if (yaEnCola) {
           registrarAlertaDuplicado({
             motivo: 'Cola de sincronización duplicada',
@@ -2820,6 +2903,11 @@
         lblBtn.textContent = isDelivery ? `Registrar (${channel})` : 'Cobrar';
       }
       if (isDelivery) {
+        const appAmtInp = document.getElementById('deliveryAppAmountInput');
+        if (appAmtInp && (!appAmtInp.value || Number(appAmtInp.value) === 0)) {
+          const t = calcTotales().total;
+          if (t > 0) appAmtInp.value = t.toFixed(2);
+        }
         document.getElementById('deliveryOrderNumInput').focus();
       }
     }
@@ -3253,6 +3341,15 @@
       });
     }
 
+    function getNextFreeMesaName() {
+      const ocupadas = new Set(
+        DB.cotizaciones
+          .filter(c => c.estado === 'abierta')
+          .map(c => c.mesa || c.numero)
+      );
+      return MESAS.find(m => !ocupadas.has(m)) || null;
+    }
+
     function renderContext() {
       const emp = DB.empresas[0] || {};
       document.getElementById('empresaHeaderTitle').textContent = emp.nombre_comercial || emp.razon_social || 'Empresa Cliente';
@@ -3284,8 +3381,11 @@
         quickSub.textContent = `${caja ? caja.nombre : 'Caja'} · Turno de ${usr ? usr.nombre : '-'}${horaStr ? ` desde ${horaStr}` : ''}`;
       }
 
-      const mesaSel = document.getElementById('posMesa');
-      mesaSel.value = MESAS.includes(DB.ctx.mesa) ? DB.ctx.mesa : 'M1';
+      const mesaBadge = document.getElementById('posMesaBadge');
+      if (mesaBadge) {
+        const nextMesa = getNextFreeMesaName();
+        mesaBadge.textContent = nextMesa ? `Próxima: ${nextMesa}` : 'Mesas llenas';
+      }
 
       const cliSel = document.getElementById('posCliente');
       const prevCli = cliSel.value;
@@ -3748,7 +3848,7 @@
     }
 
     function ejecutarCobroFinal(ctx, verifonTicket = '') {
-      const { trn, tipoEcf, ncfMod, cliRnc, cliEmpresa, recibido, devolver, metodo, esTarjeta, t, mesa, canal, orderNum, driver, appStatus, feePct } = ctx;
+      const { trn, tipoEcf, ncfMod, cliRnc, cliEmpresa, recibido, devolver, metodo, esTarjeta, t, mesa, canal, orderNum, driver, appStatus, appAmount, appReason } = ctx;
       const isDelivery = canal === 'PedidosYa' || canal === 'Uber Eats';
 
       const secPreview = DB.secuencias_ncf.find(s => s.tipo_ecf === tipoEcf);
@@ -3757,7 +3857,7 @@
       const dupCheck = verificarPosibleDuplicado({
         ncf: ncfPreview,
         verifonTicket,
-        total: t.total,
+        total: isDelivery ? appAmount : t.total,
         metodoNombre: isDelivery ? canal : metodo.nombre,
         mesa: isDelivery ? `${canal}:${orderNum}` : mesa,
         detalles: DB.cart
@@ -3767,7 +3867,7 @@
         registrarAlertaDuplicado({
           motivo: dupCheck.motivo,
           referencia: dupCheck.referencia,
-          monto: t.total,
+          monto: isDelivery ? appAmount : t.total,
           detalle: dupCheck.detalle
         });
         toast(`Bloqueado: ${dupCheck.motivo}. Se notificó al supervisor.`);
@@ -3804,6 +3904,8 @@
 
       const createdAt = Date.now();
       const metodoNombreFinal = isDelivery ? canal : metodo.nombre;
+      const totalCobradoFinal = isDelivery ? Number(appAmount) : Number(t.total);
+
       const venta = {
         id: ventaId,
         turno_id: trn.id,
@@ -3820,19 +3922,21 @@
         mesa: isDelivery ? `${canal} ${orderNum}` : mesa,
         canal_pedido: canal,
         delivery_order_num: orderNum || '',
+        delivery_app_reason: appReason || '',
         tipo_ecf: tipoEcf,
         ncf,
         ncf_modificado: tipoEcf === 'E34' ? ncfMod : null,
-        subtotal: t.subtotal,
-        descuento: t.desc,
-        itbis: t.itbis,
-        total: t.total,
+        subtotal: isDelivery ? Number((totalCobradoFinal / 1.18).toFixed(2)) : t.subtotal,
+        descuento: isDelivery ? 0 : t.desc,
+        itbis: isDelivery ? Number((totalCobradoFinal - (totalCobradoFinal / 1.18)).toFixed(2)) : t.itbis,
+        total: totalCobradoFinal,
         metodo_pago_id: isDelivery ? 'pm-delivery' : metodo.id,
         metodo_pago_nombre: metodoNombreFinal,
+        es_efectivo: !isDelivery && Boolean(metodo.es_efectivo),
         es_tarjeta: !isDelivery && esTarjeta,
         verifon_ticket: !isDelivery && esTarjeta ? verifonTicket : '',
-        codigo_seguridad: generateSecurityCode(`${ncf}|${t.total}|${createdAt}`),
-        recibido: isDelivery ? t.total : recibido,
+        codigo_seguridad: generateSecurityCode(`${ncf}|${totalCobradoFinal}|${createdAt}`),
+        recibido: isDelivery ? totalCobradoFinal : recibido,
         devuelta: isDelivery ? 0 : devolver,
         detalles,
         estado: 'completada',
@@ -3857,11 +3961,11 @@
 
       if (!isDelivery && esTarjeta) {
         trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + (esNotaCredito ? -1 : 1);
-        trn.monto_tarjeta_turno = Number(((trn.monto_tarjeta_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
+        trn.monto_tarjeta_turno = Number(((trn.monto_tarjeta_turno || 0) + (esNotaCredito ? -totalCobradoFinal : totalCobradoFinal)).toFixed(2));
       }
 
       trn.conteo_ventas = Number(trn.conteo_ventas || 0) + (esNotaCredito ? -1 : 1);
-      trn.monto_ventas_turno = Number(((trn.monto_ventas_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
+      trn.monto_ventas_turno = Number(((trn.monto_ventas_turno || 0) + (esNotaCredito ? -totalCobradoFinal : totalCobradoFinal)).toFixed(2));
 
       if (!isDelivery) {
         DB.cotizaciones.forEach(c => {
@@ -3870,7 +3974,6 @@
       }
 
       if (isDelivery) {
-        const feeAmount = Number((t.total * ((Number(feePct) || 0) / 100)).toFixed(2));
         const resumenItems = detalles.map(d => `${d.cantidad}x ${d.descripcion}${d.opciones ? ` (${d.opciones})` : ''}`).join(' · ');
         DB.deliveryOrders.unshift({
           id: 'del-' + createdAt,
@@ -3879,9 +3982,8 @@
           orderNum,
           driver: driver || '',
           status: appStatus || 'Preparando',
-          feePct: Number(feePct) || 0,
-          feeAmount,
-          total: t.total,
+          appAmount: totalCobradoFinal,
+          appReason: appReason || 'Monto exacto de la app',
           ncf,
           summary: resumenItems
         });
@@ -3889,7 +3991,7 @@
 
       DB.ventas.unshift(venta);
       enqueueSync('ventas', venta);
-      audit('venta.emitir', `${ncf} · ${isDelivery ? canal + ' #' + orderNum : mesa} · ${metodoNombreFinal} por ${fmt(t.total)}`);
+      audit('venta.emitir', `${ncf} · ${isDelivery ? canal + ' #' + orderNum : mesa} · ${metodoNombreFinal} por ${fmt(totalCobradoFinal)}`);
 
       DB.cart = [];
       document.getElementById('posDescuento').value = 0;
@@ -3898,7 +4000,9 @@
       document.getElementById('posNcfMod').value = '';
       if (isDelivery) {
         document.getElementById('deliveryOrderNumInput').value = '';
+        document.getElementById('deliveryAppAmountInput').value = '';
         document.getElementById('deliveryDriverInput').value = '';
+        document.getElementById('deliveryAmountReasonInput').value = '';
       }
 
       saveDB();
@@ -3925,13 +4029,24 @@
 
         const isDelivery = currentOrderChannel === 'PedidosYa' || currentOrderChannel === 'Uber Eats';
         const orderNum = isDelivery ? document.getElementById('deliveryOrderNumInput').value.trim() : '';
+        const appAmountRaw = isDelivery ? Number(document.getElementById('deliveryAppAmountInput').value) : 0;
         const driver = isDelivery ? document.getElementById('deliveryDriverInput').value.trim() : '';
         const appStatus = isDelivery ? document.getElementById('deliveryStatusSelect').value : '';
-        const feePct = isDelivery ? Math.max(0, Math.min(100, Number(document.getElementById('deliveryFeePctInput').value) || 0)) : 0;
+        const appReason = isDelivery ? document.getElementById('deliveryAmountReasonInput').value.trim() : '';
 
         if (isDelivery && !orderNum) {
           registrarErrorTurno('N° de orden app faltante', `Intentó registrar pedido de ${currentOrderChannel} sin número de orden.`);
           toast(`Ingresa el número de orden de ${currentOrderChannel}.`);
+          return;
+        }
+        if (isDelivery && (isNaN(appAmountRaw) || appAmountRaw <= 0)) {
+          registrarErrorTurno('Monto en app faltante', `Intentó registrar pedido de ${currentOrderChannel} sin monto válido en la app.`);
+          toast('Ingresa el monto que aparece en la app.');
+          return;
+        }
+        if (isDelivery && !appReason) {
+          registrarErrorTurno('Explicación de monto faltante', `Registró ${currentOrderChannel} sin explicar por qué aparece ese monto en la app.`);
+          toast('Explica por qué aparece ese monto en la app (descuentos, promos, etc.).');
           return;
         }
 
@@ -3964,13 +4079,14 @@
           return;
         }
 
-        const mesa = document.getElementById('posMesa').value || 'M1';
+        const mesa = DB.ctx.mesa || 'M1';
         const ctx = {
           trn, tipoEcf, ncfMod, cliRnc, cliEmpresa,
-          recibido: isDelivery ? t.total : recibido,
+          recibido: isDelivery ? appAmountRaw : recibido,
           devolver: isDelivery ? 0 : devolver,
           metodo, esTarjeta, t, mesa,
-          canal: currentOrderChannel, orderNum, driver, appStatus, feePct
+          canal: currentOrderChannel, orderNum, driver, appStatus,
+          appAmount: appAmountRaw, appReason
         };
 
         if (esTarjeta) {
@@ -3982,6 +4098,84 @@
       } finally {
         isChargingSale = false;
       }
+    }
+
+    function openFixPaymentModal(presetVentaId = '') {
+      const trn = getTurnoAbierto();
+      const sel = document.getElementById('fixPayVentaSelect');
+      const efectivoVentas = DB.ventas.filter(v =>
+        v.estado === 'completada' &&
+        v.tipo_ecf !== 'E34' &&
+        v.canal_pedido !== 'PedidosYa' &&
+        v.canal_pedido !== 'Uber Eats' &&
+        (v.es_efectivo || (v.metodo_pago_nombre || '').toLowerCase().includes('efectivo')) &&
+        (!trn || v.turno_id === trn.id)
+      );
+
+      if (!efectivoVentas.length) {
+        return toast('No hay ventas en efectivo en el turno actual para corregir.');
+      }
+
+      sel.innerHTML = efectivoVentas.map(v => {
+        const hora = new Date(v.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `<option value="${v.id}">${v.ncf} · ${hora} · ${v.mesa || 'M1'} · ${fmt(v.total)}</option>`;
+      }).join('');
+
+      if (presetVentaId && efectivoVentas.some(v => v.id === presetVentaId)) {
+        sel.value = presetVentaId;
+      }
+      updateFixPayPreview();
+      document.getElementById('fixPayVerifonInput').value = '';
+      document.getElementById('fixPaymentModal').style.display = 'flex';
+      setTimeout(() => document.getElementById('fixPayVerifonInput').focus(), 40);
+    }
+
+    function updateFixPayPreview() {
+      const vid = document.getElementById('fixPayVentaSelect').value;
+      const v = DB.ventas.find(x => x.id === vid);
+      document.getElementById('fixPayMontoTxt').textContent = fmt(v ? v.total : 0);
+    }
+
+    function closeFixPaymentModal() {
+      document.getElementById('fixPaymentModal').style.display = 'none';
+      document.getElementById('fixPayVerifonInput').value = '';
+    }
+
+    function confirmFixPaymentToCard() {
+      const vid = document.getElementById('fixPayVentaSelect').value;
+      const verifCode = document.getElementById('fixPayVerifonInput').value.trim();
+      const v = DB.ventas.find(x => x.id === vid);
+      if (!v) return toast('Selecciona una venta válida.');
+      if (!verifCode) return toast('Ingresa el código / ticket del verifón.');
+
+      const monto = Number(v.total || 0);
+      const dev = Number(v.devuelta || 0);
+      const rec = Number(v.recibido || monto);
+      const netoEfectivoAnterior = Math.max(0, Number((rec - dev).toFixed(2)));
+
+      v.metodo_pago_id = 'pm-tarjeta';
+      v.metodo_pago_nombre = 'Tarjeta';
+      v.es_efectivo = false;
+      v.es_tarjeta = true;
+      v.verifon_ticket = verifCode;
+      v.recibido = monto;
+      v.devuelta = 0;
+
+      const trn = DB.turnos_caja.find(t => t.id === v.turno_id) || getTurnoAbierto();
+      if (trn) {
+        trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) - netoEfectivoAnterior).toFixed(2));
+        trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + 1;
+        trn.monto_tarjeta_turno = Number((Number(trn.monto_tarjeta_turno || 0) + monto).toFixed(2));
+      }
+
+      enqueueSync('ventas', v);
+      if (trn) enqueueSync('turnos_caja', trn);
+      audit('pago.corregir_efectivo_a_tarjeta', `${v.ncf} (${fmt(monto)}) cambiado de Efectivo a Tarjeta · Verifón ${verifCode}`);
+
+      closeFixPaymentModal();
+      saveDB();
+      renderAll();
+      toast(`Venta ${v.ncf} corregida a Tarjeta. Caja ajustada sin descuadre.`);
     }
 
     function updateDeliveryOrderStatus(orderId, nextStatus) {
@@ -4016,6 +4210,7 @@
       tbody.innerHTML = list.map(o => {
         const pillCls = o.canal === 'PedidosYa' ? 'py' : 'ue';
         const horaStr = new Date(o.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const montoApp = Number(o.appAmount ?? o.total ?? 0);
         return `
           <tr>
             <td class="muted mono">${horaStr}</td>
@@ -4029,10 +4224,10 @@
                 <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
               </select>
             </td>
-            <td class="right mono"><b>${fmt(o.total)}</b></td>
-            <td class="right mono muted">${fmt(o.feeAmount)} (${o.feePct}%)</td>
+            <td class="right mono"><b>${fmt(montoApp)}</b></td>
+            <td>${o.appReason || '-'}</td>
             <td class="right">
-              <button type="button" class="small secondary" onclick="toast('${o.canal} #${o.orderNum} · Total ${fmt(o.total)} · Comisión ${fmt(o.feeAmount)}')">Ver</button>
+              <button type="button" class="small secondary" onclick="toast('${o.canal} #${o.orderNum} · App ${fmt(montoApp)} · ${o.appReason || ''}')">Ver</button>
             </td>
           </tr>
         `;
@@ -4041,36 +4236,38 @@
 
     function guardarMesaPendiente() {
       if (!DB.cart.length) return toast('Agrega productos para poner el pedido en espera.');
-      const mesa = document.getElementById('posMesa').value || 'M1';
-      if (!MESAS.includes(mesa)) return toast('Mesa no válida (M1 a M6).');
-      const t = calcTotales();
-      const existente = DB.cotizaciones.find(c => c.mesa === mesa && c.estado === 'abierta');
+      const nextMesa = getNextFreeMesaName();
+      if (!nextMesa) return toast('Las 6 mesas (M1–M6) están ocupadas. Cobra o libera una primero.');
 
-      if (existente) {
-        existente.cliente_id = document.getElementById('posCliente').value;
-        existente.subtotal = t.subtotal;
-        existente.descuento = t.desc;
-        existente.itbis = t.itbis;
-        existente.total = t.total;
-        existente.items = DB.cart.map(i => ({ producto_id: i.producto_id, cantidad: i.cantidad, precio_unitario: i.precio_unitario, opciones: i.opciones || '' }));
-        audit('mesa.actualizar', `${mesa} · ${fmt(t.total)}`);
-      } else {
-        const cot = {
-          id: 'mesa-' + mesa + '-' + Date.now(),
-          mesa,
-          numero: mesa,
-          cliente_id: document.getElementById('posCliente').value,
-          vendedor_id: DB.ctx.usuario_id,
-          subtotal: t.subtotal,
-          descuento: t.desc,
-          itbis: t.itbis,
-          total: t.total,
-          estado: 'abierta',
-          items: DB.cart.map(i => ({ producto_id: i.producto_id, cantidad: i.cantidad, precio_unitario: i.precio_unitario, opciones: i.opciones || '' }))
-        };
-        DB.cotizaciones.unshift(cot);
-        audit('mesa.pendiente', `${mesa} · ${fmt(t.total)}`);
-      }
+      const t = calcTotales();
+      const cot = {
+        id: 'mesa-' + nextMesa + '-' + Date.now(),
+        mesa: nextMesa,
+        numero: nextMesa,
+        cliente_id: document.getElementById('posCliente').value,
+        vendedor_id: DB.ctx.usuario_id,
+        subtotal: t.subtotal,
+        descuento: t.desc,
+        itbis: t.itbis,
+        total: t.total,
+        estado: 'abierta',
+        items: DB.cart.map(i => ({
+          producto_id: i.producto_id,
+          nombre: i.nombre,
+          categoria: i.categoria,
+          precio_base: i.precio_base,
+          extras_precio: i.extras_precio || 0,
+          precio_unitario: i.precio_unitario,
+          itbis_aplicable: i.itbis_aplicable,
+          cantidad: i.cantidad,
+          opciones: i.opciones || '',
+          ice_toppings: Array.isArray(i.ice_toppings) ? [...i.ice_toppings] : [],
+          ice_syrops: Array.isArray(i.ice_syrops) ? [...i.ice_syrops] : [],
+          ice_extra_ids: Array.isArray(i.ice_extra_ids) ? [...i.ice_extra_ids] : []
+        }))
+      };
+      DB.cotizaciones.unshift(cot);
+      audit('mesa.pendiente_auto', `${nextMesa} · ${fmt(t.total)}`);
 
       DB.cart = [];
       document.getElementById('posDescuento').value = 0;
@@ -4078,36 +4275,43 @@
       document.getElementById('payDevolver').value = fmt(0);
       saveDB();
       renderAll();
-      toast(`Pedido en espera guardado en ${mesa}.`);
+      toast(`Pedido enviado automáticamente a ${nextMesa}.`);
     }
 
-    function cargarMesa(cotId) {
+    function cargarMesa(cotId, modoEdicion = false) {
       const cot = DB.cotizaciones.find(c => c.id === cotId);
       if (!cot) return;
       DB.ctx.mesa = cot.mesa || 'M1';
-      document.getElementById('posMesa').value = DB.ctx.mesa;
       if (cot.cliente_id) {
         document.getElementById('posCliente').value = cot.cliente_id;
         syncClienteFieldsFromSelect();
       }
+      document.getElementById('posDescuento').value = cot.descuento || 0;
       DB.cart = cot.items.map(i => {
         const p = DB.productos.find(x => x.id === i.producto_id);
         return {
           producto_id: i.producto_id,
-          nombre: p ? p.nombre : i.producto_id,
-          categoria: p ? p.categoria : '',
-          precio_base: p ? Number(p.precio_venta) : Number(i.precio_unitario),
-          extras_precio: 0,
+          nombre: i.nombre || (p ? p.nombre : i.producto_id),
+          categoria: i.categoria || (p ? p.categoria : ''),
+          precio_base: i.precio_base ?? (p ? Number(p.precio_venta) : Number(i.precio_unitario)),
+          extras_precio: Number(i.extras_precio || 0),
           precio_unitario: i.precio_unitario,
-          itbis_aplicable: p ? p.itbis_aplicable : 1,
+          itbis_aplicable: i.itbis_aplicable ?? (p ? p.itbis_aplicable : 1),
           cantidad: i.cantidad,
-          opciones: i.opciones || ''
+          opciones: i.opciones || '',
+          ice_toppings: Array.isArray(i.ice_toppings) ? [...i.ice_toppings] : [],
+          ice_syrops: Array.isArray(i.ice_syrops) ? [...i.ice_syrops] : [],
+          ice_extra_ids: Array.isArray(i.ice_extra_ids) ? [...i.ice_extra_ids] : []
         };
       });
+      if (modoEdicion) {
+        cot.estado = 'cobrada';
+        audit('mesa.editar', `${DB.ctx.mesa} cargada para editar`);
+      }
       document.getElementById('mesasPopPanel').classList.remove('open');
       saveDB();
-      renderCart();
-      toast(`Mesa ${DB.ctx.mesa} cargada en el pedido.`);
+      renderAll();
+      toast(modoEdicion ? `Editando pedido de ${DB.ctx.mesa}. Pulsa "En espera" para re-guardar.` : `Mesa ${DB.ctx.mesa} lista para cobrar.`);
     }
 
     function liberarMesa(cotId) {
@@ -4117,6 +4321,7 @@
       DB.cotizaciones.splice(idx, 1);
       saveDB();
       renderMesasPendientes();
+      renderContext();
       toast(`${mesa} liberada.`);
     }
 
@@ -4131,7 +4336,7 @@
       tbody.innerHTML = abiertas.map(c => {
         const resumen = (c.items || []).map(i => {
           const p = DB.productos.find(x => x.id === i.producto_id);
-          return `${p ? p.nombre : i.producto_id} x${i.cantidad}`;
+          return `${p ? p.nombre : i.producto_id} x${i.cantidad}${i.opciones ? ` [${i.opciones}]` : ''}`;
         }).join(', ');
         return `
           <tr>
@@ -4139,7 +4344,8 @@
             <td class="muted">${resumen || '-'}</td>
             <td class="right mono"><b>${fmt(c.total)}</b></td>
             <td class="right">
-              <button type="button" class="small primary" onclick="cargarMesa('${c.id}')">Cobrar</button>
+              <button type="button" class="small primary" onclick="cargarMesa('${c.id}', false)">Cobrar esta</button>
+              <button type="button" class="small secondary" onclick="cargarMesa('${c.id}', true)">Editar</button>
               <button type="button" class="small secondary" onclick="liberarMesa('${c.id}')">Liberar</button>
             </td>
           </tr>
@@ -4378,9 +4584,13 @@
         const nom = v.cliente_nombre || 'Consumidor Final';
         const rnc = v.cliente_rnc || '-';
         const cajero = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
+        const esEfectivo = Boolean(v.es_efectivo || (v.metodo_pago_nombre || '').toLowerCase().includes('efectivo'));
         const pagoTxt = v.verifon_ticket
           ? `<b>${v.metodo_pago_nombre || 'Tarjeta'}</b><br><span class="muted mono">Verifón: ${v.verifon_ticket}</span>`
           : `<b>${v.metodo_pago_nombre || 'Efectivo'}</b>`;
+        const fixBtn = (v.estado === 'completada' && v.tipo_ecf !== 'E34' && esEfectivo)
+          ? `<button type="button" class="small secondary" onclick="openFixPaymentModal('${v.id}')">A Tarjeta</button>`
+          : '';
         return `
           <tr>
             <td class="muted mono">${new Date(v.created_at).toLocaleTimeString()}</td>
@@ -4392,6 +4602,7 @@
             <td class="right mono"><b>${fmt(v.total)}</b></td>
             <td><span class="pill ${v.estado === 'completada' ? 'ok' : 'danger'}">${v.estado}</span></td>
             <td class="right">
+              ${fixBtn}
               <button type="button" class="small secondary" onclick="abrirTicketModal(DB.ventas.find(x => x.id === '${v.id}'))">Ver Ticket</button>
             </td>
           </tr>
@@ -4723,23 +4934,24 @@
       const pin = document.getElementById('supPinInput').value.trim();
       const usr = DB.usuarios.find(u => u.id === uid);
       if (!usr || !isSupervisorRole(usr.rol) || (usr.pin || '9999') !== pin) {
+        registrarErrorTurno('Acceso supervisor denegado', 'Intento de desbloquear el área de supervisor con clave incorrecta.');
         return toast('Incorrecto');
       }
       supervisorUnlocked = true;
       document.getElementById('supPinInput').value = '';
-      draftLogoDataUrl = DB.empresas[0]?.logo_data_url || '';
-      audit('supervisor.unlock', `Acceso a Área de Supervisor por ${usr.nombre}`);
+      audit('supervisor.unlock', `Acceso concedido a ${usr.nombre}`);
       saveDB();
       renderSupervisorArea();
-      toast('Área de Supervisor desbloqueada.');
+      toast('Área de supervisor desbloqueada.');
     }
 
     function lockSupervisor() {
       supervisorUnlocked = false;
       document.getElementById('supSubdrawer').classList.remove('open');
-      switchTab('cobros');
+      saveDB();
       renderSupervisorArea();
-      toast('Área de Supervisor bloqueada.');
+      switchTab('cobros');
+      toast('Área de supervisor bloqueada.');
     }
 
     function addPayMethod() {
@@ -4748,28 +4960,35 @@
       const esEfectivo = document.getElementById('newPayEsEfectivo').checked;
       const esTarjeta = document.getElementById('newPayEsTarjeta').checked;
       if (!nombre) return toast('Ingresa el nombre del método de pago.');
-      const pm = { id: 'pm-' + Date.now(), nombre, es_efectivo: esEfectivo, es_tarjeta: esTarjeta };
-      DB.metodos_pago.push(pm);
+      if (esEfectivo && esTarjeta) return toast('Elige Efectivo o Tarjeta (Verifón), no ambos.');
+      const nuevo = {
+        id: 'pm-' + Date.now(),
+        nombre,
+        es_efectivo: esEfectivo,
+        es_tarjeta: esTarjeta || nombre.toLowerCase().includes('tarjeta')
+      };
+      DB.metodos_pago.push(nuevo);
+      selectedPayMethodId = nuevo.id;
       document.getElementById('newPayNombre').value = '';
       document.getElementById('newPayEsEfectivo').checked = false;
       document.getElementById('newPayEsTarjeta').checked = false;
-      audit('pago.agregar', nombre);
+      audit('pago.agregar_metodo', `${nombre} (efectivo=${esEfectivo}, tarjeta=${nuevo.es_tarjeta})`);
       saveDB();
-      renderAll();
-      toast(`Método "${nombre}" agregado.`);
+      renderContext();
+      renderSupervisorArea();
+      toast('Método de pago agregado.');
     }
 
-    function removePayMethod(pmId) {
+    function removePayMethod(id) {
       if (!supervisorUnlocked) return;
       if (DB.metodos_pago.length <= 1) return toast('Debe quedar al menos un método de pago.');
-      const idx = DB.metodos_pago.findIndex(m => m.id === pmId);
-      if (idx === -1) return;
-      const [removed] = DB.metodos_pago.splice(idx, 1);
-      if (selectedPayMethodId === pmId) selectedPayMethodId = DB.metodos_pago[0].id;
-      audit('pago.retirar', removed.nombre);
+      DB.metodos_pago = DB.metodos_pago.filter(m => m.id !== id);
+      if (selectedPayMethodId === id) selectedPayMethodId = DB.metodos_pago[0].id;
+      audit('pago.retirar_metodo', id);
       saveDB();
-      renderAll();
-      toast(`Método "${removed.nombre}" retirado.`);
+      renderContext();
+      renderSupervisorArea();
+      toast('Método retirado.');
     }
 
     function addEmpleado() {
@@ -4778,66 +4997,127 @@
       const rol = document.getElementById('newEmpRol').value;
       const pin = document.getElementById('newEmpPin').value.trim() || '1234';
       if (!nombre) return toast('Ingresa el nombre del empleado.');
-      const emp = { id: 'usr-' + Date.now(), nombre, rol, pin, comision_pct: 0 };
-      DB.usuarios.push(emp);
+      const nuevo = {
+        id: 'usr-' + Date.now(),
+        nombre,
+        rol,
+        pin,
+        comision_pct: 0
+      };
+      DB.usuarios.push(nuevo);
       document.getElementById('newEmpNombre').value = '';
       document.getElementById('newEmpPin').value = '';
-      audit('empleado.agregar', `${nombre} (${rol})`);
+      audit('empleado.crear', `${nombre} (${rol})`);
       saveDB();
-      renderAll();
+      renderAuthGate();
+      renderContext();
+      renderSupervisorArea();
       toast(`Empleado ${nombre} agregado.`);
     }
 
-    function retirarEmpleado(userId) {
+    function cambiarPinEmpleado(uid) {
       if (!supervisorUnlocked) return;
-      if (DB.usuarios.length <= 1) return toast('Debe quedar al menos un usuario en el sistema.');
-      const idx = DB.usuarios.findIndex(u => u.id === userId);
-      if (idx === -1) return;
-      const [removed] = DB.usuarios.splice(idx, 1);
-      if (DB.ctx.usuario_id === userId) DB.ctx.usuario_id = DB.usuarios[0].id;
-      audit('empleado.retirar', removed.nombre);
+      const inp = document.getElementById('pin-edit-' + uid);
+      const nueva = (inp?.value || '').trim();
+      if (!nueva) return toast('Ingresa la nueva clave.');
+      const usr = DB.usuarios.find(u => u.id === uid);
+      if (!usr) return;
+      usr.pin = nueva;
+      inp.value = '';
+      audit('empleado.clave', `Clave actualizada para ${usr.nombre}`);
       saveDB();
-      renderAll();
-      toast(`Empleado ${removed.nombre} retirado.`);
+      renderSupervisorArea();
+      toast(`Clave actualizada para ${usr.nombre}.`);
+    }
+
+    function retirarEmpleado(uid) {
+      if (!supervisorUnlocked) return;
+      if (DB.usuarios.length <= 1) return toast('Debe quedar al menos un usuario.');
+      const usr = DB.usuarios.find(u => u.id === uid);
+      DB.usuarios = DB.usuarios.filter(u => u.id !== uid);
+      if (DB.ctx.usuario_id === uid) DB.ctx.usuario_id = DB.usuarios[0].id;
+      audit('empleado.retirar', usr ? usr.nombre : uid);
+      saveDB();
+      renderAuthGate();
+      renderContext();
+      renderSupervisorArea();
+      toast('Empleado retirado.');
+    }
+
+    function guardarConfigEmpresa() {
+      if (!supervisorUnlocked) return;
+      const nombre = document.getElementById('cfgEmpresaNombre').value.trim();
+      const rnc = document.getElementById('cfgEmpresaRnc').value.trim();
+      const ubicacion = document.getElementById('cfgEmpresaUbicacion').value.trim();
+      const telefono = document.getElementById('cfgEmpresaTelefono').value.trim();
+      const welcome = document.getElementById('cfgWelcomeMsg').value.trim();
+      if (!nombre) return toast('Ingresa el nombre de la empresa.');
+
+      if (!DB.empresas[0]) DB.empresas[0] = { id: 'emp-1', moneda_base: 'DOP', itbis_porcentaje: 18 };
+      DB.empresas[0].nombre_comercial = nombre;
+      DB.empresas[0].razon_social = nombre;
+      DB.empresas[0].rnc = rnc;
+      DB.empresas[0].ubicacion = ubicacion;
+      DB.empresas[0].telefono = telefono;
+      DB.empresas[0].logo_data_url = draftLogoDataUrl || '';
+      DB.welcome_message = welcome || '¡Bienvenido al sistema!';
+
+      enqueueSync('empresas', DB.empresas[0]);
+      audit('empresa.configurar', `${nombre} · RNC ${rnc || '-'}`);
+      saveDB();
+      renderAuthGate();
+      renderContext();
+      renderSupervisorArea();
+      toast('Configuración de empresa, logo y bienvenida guardada.');
     }
 
     function crearProducto() {
       if (!supervisorUnlocked) return;
       const sku = document.getElementById('newProdSku').value.trim();
       const nombre = document.getElementById('newProdNombre').value.trim();
-      const cat = document.getElementById('newProdCat').value;
-      const unidad = document.getElementById('newProdUnidad').value.trim() || 'UND';
-      const precio = Number(document.getElementById('newProdPrecio').value) || 0;
+      const categoria = document.getElementById('newProdCat').value;
+      const unidad = document.getElementById('newProdUnidad').value.trim() || 'VASO';
+      const precio = Number(document.getElementById('newProdPrecio').value);
       const costo = Number(document.getElementById('newProdCosto').value) || 0;
-      const stockIni = Number(document.getElementById('newProdStock').value) || 0;
-      const reorden = Number(document.getElementById('newProdReorden').value) || 0;
-      const maxTop = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxTop').value ?? 2)));
-      const maxSyr = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxSyr').value ?? 1)));
+      const stockInicial = Number(document.getElementById('newProdStock').value) || 0;
+      const reorden = Number(document.getElementById('newProdReorden').value) || 5;
+      const maxToppings = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxTop').value ?? 2)));
+      const maxSyrops = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxSyr').value ?? 1)));
 
-      if (!sku || !nombre || precio <= 0) return toast('Completa SKU, nombre y precio de venta.');
+      if (!sku || !nombre || !precio) return toast('Completa SKU, nombre y precio.');
       const prod = {
         id: 'p-' + Date.now(),
-        sku, nombre, categoria: cat, unidad,
-        precio_venta: precio, costo_promedio: costo,
-        itbis_aplicable: 1, punto_reorden: reorden,
-        max_toppings: maxTop, max_syrops: maxSyr,
+        sku,
+        nombre,
+        categoria,
+        unidad,
+        precio_venta: precio,
+        costo_promedio: costo,
+        itbis_aplicable: 1,
+        punto_reorden: reorden,
+        max_toppings: maxToppings,
+        max_syrops: maxSyrops,
         activo: 1
       };
-      DB.productos.unshift(prod);
+      DB.productos.push(prod);
       enqueueSync('productos', prod);
-      if (stockIni > 0) {
+
+      if (stockInicial > 0) {
         moverKardex({
           productoId: prod.id,
           almacenId: getAlmacenActual().id,
           tipoMov: 'entrada_compra',
-          cantidad: stockIni,
+          cantidad: stockInicial,
           costoUnitario: costo,
-          ref: 'INV-INICIAL'
+          ref: 'ALTA-INICIAL'
         });
       }
-      audit('producto.crear', `${sku} - ${nombre} (Top:${maxTop}, Syr:${maxSyr})`);
+
       document.getElementById('newProdSku').value = '';
       document.getElementById('newProdNombre').value = '';
+      document.getElementById('newProdPrecio').value = '';
+      document.getElementById('newProdCosto').value = '';
+      audit('producto.crear', `${sku} - ${nombre} · Top:${maxToppings} Syr:${maxSyrops}`);
       saveDB();
       renderAll();
       toast('Producto creado.');
@@ -4849,95 +5129,208 @@
       if (!prod) return;
       prod.activo = 0;
       DB.cart = DB.cart.filter(i => i.producto_id !== prodId);
+      enqueueSync('productos', prod);
       audit('producto.retirar', `${prod.sku} - ${prod.nombre}`);
       saveDB();
       renderAll();
-      toast(`Producto ${prod.nombre} retirado.`);
+      toast(`Producto "${prod.nombre}" retirado.`);
     }
 
     function registrarKardexManual() {
       if (!supervisorUnlocked) return;
-      const prodId = document.getElementById('kardexProdSelect').value;
+      const productoId = document.getElementById('kardexProdSelect').value;
       const tipoMov = document.getElementById('kardexTipoMov').value;
-      const cant = Number(document.getElementById('kardexCant').value) || 0;
-      const costoRaw = document.getElementById('kardexCosto').value;
-      const costo = costoRaw !== '' ? Number(costoRaw) : null;
-      const nota = document.getElementById('kardexNota').value.trim() || 'Ajuste de inventario';
-      if (cant <= 0) return toast('Ingresa una cantidad mayor a 0.');
+      const cant = Number(document.getElementById('kardexCant').value);
+      const costo = document.getElementById('kardexCosto').value ? Number(document.getElementById('kardexCosto').value) : null;
+      const nota = document.getElementById('kardexNota').value.trim();
+      if (!productoId || !cant || cant <= 0) return toast('Ingresa una cantidad válida.');
 
       moverKardex({
-        productoId: prodId,
+        productoId,
         almacenId: getAlmacenActual().id,
         tipoMov,
         cantidad: cant,
         costoUnitario: costo,
-        ref: nota
+        ref: nota || 'AJUSTE-MANUAL'
       });
-      audit('inventario.ajuste', `${tipoMov} (${cant}) · ${nota}`);
       document.getElementById('kardexCant').value = '';
       document.getElementById('kardexNota').value = '';
+      audit('kardex.ajuste', `${tipoMov} ${cant} (${nota || 'sin nota'})`);
       saveDB();
       renderAll();
-      toast('Ajuste de inventario registrado.');
-    }
-
-    function guardarConfigEmpresa() {
-      if (!supervisorUnlocked) return;
-      const nombre = document.getElementById('cfgEmpresaNombre').value.trim();
-      const rnc = document.getElementById('cfgEmpresaRnc').value.trim();
-      const ubicacion = document.getElementById('cfgEmpresaUbicacion').value.trim();
-      const telefono = document.getElementById('cfgEmpresaTelefono').value.trim();
-      const welcome = document.getElementById('cfgWelcomeMsg').value.trim();
-      if (!nombre) return toast('Ingresa el nombre de la empresa que usará el sistema.');
-      DB.empresas[0].nombre_comercial = nombre;
-      DB.empresas[0].razon_social = nombre;
-      if (rnc) DB.empresas[0].rnc = rnc;
-      DB.empresas[0].ubicacion = ubicacion;
-      DB.empresas[0].telefono = telefono;
-      DB.empresas[0].logo_data_url = draftLogoDataUrl || '';
-      if (welcome) DB.welcome_message = welcome;
-      audit('empresa.config', `Configuración y logo actualizados: ${nombre}`);
-      saveDB();
-      renderAll();
-      renderAuthGate();
-      toast('Configuración y logo guardados.');
-    }
-
-    function cambiarPinEmpleado(userId) {
-      if (!supervisorUnlocked) return;
-      const inp = document.getElementById('pin-edit-' + userId);
-      const nuevoPin = inp ? inp.value.trim() : '';
-      if (!nuevoPin || nuevoPin.length < 4) return toast('La clave debe tener al menos 4 caracteres.');
-      const usr = DB.usuarios.find(u => u.id === userId);
-      if (!usr) return;
-      usr.pin = nuevoPin;
-      if (inp) inp.value = '';
-      audit('empleado.pin', `Clave actualizada para ${usr.nombre}`);
-      saveDB();
-      renderSupervisorArea();
-      toast(`Clave actualizada para ${usr.nombre}.`);
+      toast('Inventario actualizado.');
     }
 
     function crearCliente() {
       if (!supervisorUnlocked) return;
       const nombre = document.getElementById('cliNombre').value.trim();
-      const empresaCliente = document.getElementById('cliEmpresa').value.trim();
+      const empresa = document.getElementById('cliEmpresa').value.trim();
       const rnc = document.getElementById('cliRnc').value.trim();
-      if (!nombre && !empresaCliente && !rnc) return toast('Completa los datos del cliente.');
-      const cliId = guardarClienteConRncSiAplica('cli-1', empresaCliente || nombre, rnc);
-      if (!rnc) {
-        const cli = { id: 'cli-' + Date.now(), nombre: nombre || empresaCliente, empresa_cliente: empresaCliente, rnc_cedula: '' };
-        DB.clientes.unshift(cli);
-        enqueueSync('clientes', cli);
-      }
-      audit('cliente.crear', `${nombre || empresaCliente}${rnc ? ' · RNC ' + rnc : ''}`);
+      if (!nombre) return toast('Ingresa el nombre del cliente.');
+      const cli = { id: 'cli-' + Date.now(), nombre, empresa_cliente: empresa, rnc_cedula: rnc };
+      DB.clientes.push(cli);
+      enqueueSync('clientes', cli);
       document.getElementById('cliNombre').value = '';
       document.getElementById('cliEmpresa').value = '';
       document.getElementById('cliRnc').value = '';
+      audit('cliente.crear', `${nombre} (${rnc || 'sin RNC'})`);
       saveDB();
-      renderAll();
-      if (cliId) document.getElementById('posCliente').value = cliId;
+      renderContext();
+      renderSupervisorArea();
       toast('Cliente guardado.');
+    }
+
+    function bindEvents() {
+      document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
+      document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
+      document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer(false));
+
+      document.querySelectorAll('.nav-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btnSupSubmenu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('supSubdrawer').classList.toggle('open');
+      });
+      document.querySelectorAll('.sup-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.supsec));
+      });
+      document.addEventListener('click', (e) => {
+        const sub = document.getElementById('supSubdrawer');
+        const btn = document.getElementById('btnSupSubmenu');
+        if (sub && sub.classList.contains('open') && !sub.contains(e.target) && !btn.contains(e.target)) {
+          sub.classList.remove('open');
+        }
+      });
+
+      document.getElementById('btnGateOpenShift').addEventListener('click', submitGateOpenShift);
+      document.getElementById('gatePinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitGateOpenShift();
+      });
+      document.getElementById('gateMontoCajaInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitGateOpenShift();
+      });
+
+      document.getElementById('btnSwitchUserGate').addEventListener('click', openSwitchUserModal);
+      document.getElementById('btnCloseSwitchModal').addEventListener('click', closeSwitchUserModal);
+      document.getElementById('btnCancelSwitchModal').addEventListener('click', closeSwitchUserModal);
+      document.getElementById('btnConfirmSwitchUser').addEventListener('click', confirmSwitchUserModal);
+      document.getElementById('switchUserPinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') confirmSwitchUserModal();
+      });
+
+      document.getElementById('btnCloseVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
+      document.getElementById('btnCancelVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
+      document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
+      document.getElementById('verifonPopupInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') confirmVerifonAndFinalizeSale();
+      });
+
+      document.getElementById('btnOpenFixPayModal').addEventListener('click', () => openFixPaymentModal());
+      document.getElementById('btnCloseFixPayModal').addEventListener('click', closeFixPaymentModal);
+      document.getElementById('btnCancelFixPayModal').addEventListener('click', closeFixPaymentModal);
+      document.getElementById('fixPayVentaSelect').addEventListener('change', updateFixPayPreview);
+      document.getElementById('btnConfirmFixPay').addEventListener('click', confirmFixPaymentToCard);
+      document.getElementById('fixPayVerifonInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') confirmFixPaymentToCard();
+      });
+
+      document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
+      document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
+      document.getElementById('btnSaveModModal').addEventListener('click', saveItemOptionsModal);
+      document.getElementById('modCustomInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') saveItemOptionsModal();
+      });
+
+      document.getElementById('posSearch').addEventListener('input', renderCatalogo);
+      document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
+      document.getElementById('posCliente').addEventListener('change', () => {
+        if (document.getElementById('posTipoEcf').value === 'E31') syncClienteFieldsFromSelect();
+      });
+      document.getElementById('posDescuento').addEventListener('input', renderCart);
+      document.getElementById('payRecibido').addEventListener('input', () => {
+        updateDevolver();
+        renderQuickReferenceAmounts();
+      });
+      document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
+      document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
+      document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
+        DB.cart = [];
+        document.getElementById('payRecibido').value = 0;
+        saveDB();
+        renderCart();
+      });
+
+      document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesaPendiente);
+      document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
+        document.getElementById('mesasPopPanel').classList.toggle('open');
+      });
+      document.getElementById('btnCloseMesasPop').addEventListener('click', () => {
+        document.getElementById('mesasPopPanel').classList.remove('open');
+      });
+
+      document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
+      document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
+      document.getElementById('btnClearDeliveryOrders').addEventListener('click', clearDeliveryOrdersHistory);
+
+      document.getElementById('btnUnlockSupervisor').addEventListener('click', unlockSupervisor);
+      document.getElementById('supPinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') unlockSupervisor();
+      });
+      document.getElementById('btnLockSupervisor').addEventListener('click', lockSupervisor);
+      document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
+      document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
+      document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
+        if (!supervisorUnlocked) return;
+        DB.duplicateAlerts = [];
+        saveDB();
+        renderSupervisorArea();
+        toast('Alertas de duplicados limpiadas.');
+      });
+      document.getElementById('btnJumpDupAlerts').addEventListener('click', () => selectSupervisorSection('alertas_duplicados'));
+
+      document.getElementById('supSucursal').addEventListener('change', (e) => {
+        if (!supervisorUnlocked) return;
+        DB.ctx.sucursal_id = e.target.value;
+        const cajas = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
+        DB.ctx.caja_id = cajas[0]?.id || '';
+        saveDB();
+        renderAll();
+      });
+      document.getElementById('supCaja').addEventListener('change', (e) => {
+        if (!supervisorUnlocked) return;
+        DB.ctx.caja_id = e.target.value;
+        saveDB();
+        renderAll();
+      });
+
+      document.getElementById('btnAddPayMethod').addEventListener('click', addPayMethod);
+      document.getElementById('btnAddEmpleado').addEventListener('click', addEmpleado);
+      document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileChange);
+      document.getElementById('btnRemoveLogo').addEventListener('click', removeLogoDraft);
+      document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarConfigEmpresa);
+      document.getElementById('btnCrearProducto').addEventListener('click', crearProducto);
+      document.getElementById('btnRegistrarKardex').addEventListener('click', registrarKardexManual);
+      document.getElementById('btnCrearCliente').addEventListener('click', crearCliente);
+
+      document.getElementById('btnToggleOffline').addEventListener('click', () => {
+        DB.online = !DB.online;
+        saveDB();
+        renderAuthGate();
+        toast(DB.online ? 'Conexión restaurada (Online).' : 'Modo Offline activado.');
+        if (DB.online) flushSync(true);
+      });
+      document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
+
+      window.addEventListener('keydown', (e) => {
+        if (!sessionAuthenticated) return;
+        if (e.key === 'F2') {
+          e.preventDefault();
+          switchTab('cobros');
+          document.getElementById('posSearch').focus();
+        }
+      });
     }
 
     function renderAll() {
@@ -4945,184 +5338,36 @@
       renderCatalogo();
       renderCart();
       renderMesasPendientes();
-      renderDeliveryOrdersPanel();
       renderCierreTurno();
       renderHistorialVentas();
+      renderDeliveryOrdersPanel();
       renderSupervisorArea();
     }
 
-    function restorePersistedSession() {
-      draftLogoDataUrl = DB.empresas[0]?.logo_data_url || '';
-      const turnoAbierto = getTurnoAbierto(DB.ctx.caja_id);
-      if (turnoAbierto && turnoAbierto.usuario_id) {
-        DB.ctx.usuario_id = turnoAbierto.usuario_id;
+    function restorePersistedSessionState() {
+      const savedSession = DB.session || {};
+      const trnAbierto = getTurnoAbierto(DB.ctx.caja_id);
+
+      if (savedSession.authenticated && trnAbierto) {
+        DB.ctx.usuario_id = trnAbierto.usuario_id || DB.ctx.usuario_id;
         sessionAuthenticated = true;
+        supervisorUnlocked = Boolean(savedSession.supervisorUnlocked);
+        activeSupSection = SUP_SECTIONS[savedSession.activeSupSection] ? savedSession.activeSupSection : 'ventas_emp';
       } else {
-        sessionAuthenticated = Boolean(DB.session?.authenticated);
+        sessionAuthenticated = false;
+        supervisorUnlocked = false;
+        activeSupSection = 'ventas_emp';
       }
-
-      supervisorUnlocked = sessionAuthenticated ? Boolean(DB.session?.supervisorUnlocked) : false;
-      activeSupSection = SUP_SECTIONS[DB.session?.activeSupSection] ? DB.session.activeSupSection : 'ventas_emp';
-
-      const desiredTab = DB.session?.activeTab || 'cobros';
-      if (sessionAuthenticated) {
-        switchTab(desiredTab === 'supervisor' && !supervisorUnlocked ? 'cobros' : desiredTab);
-      }
-      renderAuthGate();
-      saveDB();
     }
-
-    document.getElementById('btnGateOpenShift').addEventListener('click', submitGateOpenShift);
-    document.getElementById('gatePinInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') submitGateOpenShift();
-    });
-
-    document.getElementById('btnSwitchUserGate').addEventListener('click', openSwitchUserModal);
-    document.getElementById('btnCloseSwitchModal').addEventListener('click', closeSwitchUserModal);
-    document.getElementById('btnCancelSwitchModal').addEventListener('click', closeSwitchUserModal);
-    document.getElementById('btnConfirmSwitchUser').addEventListener('click', confirmSwitchUserModal);
-    document.getElementById('switchUserPinInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') confirmSwitchUserModal();
-    });
-
-    document.getElementById('btnCloseVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
-    document.getElementById('btnCancelVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
-    document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
-    document.getElementById('verifonPopupInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') confirmVerifonAndFinalizeSale();
-    });
-
-    document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
-    document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
-    document.getElementById('btnSaveModModal').addEventListener('click', saveItemOptionsModal);
-    document.getElementById('modCustomInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') saveItemOptionsModal();
-    });
-
-    document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
-    document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
-    document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer(false));
-    document.querySelectorAll('.nav-item-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    document.getElementById('btnSupSubmenu').addEventListener('click', e => {
-      e.stopPropagation();
-      document.getElementById('supSubdrawer').classList.toggle('open');
-    });
-    document.querySelectorAll('.sup-sub-btn').forEach(btn => {
-      btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.supsec));
-    });
-    document.addEventListener('click', e => {
-      const menu = document.getElementById('supSubdrawer');
-      const btn = document.getElementById('btnSupSubmenu');
-      if (menu && menu.classList.contains('open') && !menu.contains(e.target) && e.target !== btn) {
-        menu.classList.remove('open');
-      }
-    });
-
-    document.getElementById('btnToggleOffline').addEventListener('click', () => {
-      DB.online = !DB.online;
-      saveDB();
-      renderAuthGate();
-      toast(DB.online ? 'Conexión restaurada: sincronizando...' : 'Modo Offline activado.');
-      if (DB.online) flushSync(true);
-    });
-    document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
-
-    document.getElementById('posSearch').addEventListener('input', renderCatalogo);
-    document.getElementById('posMesa').addEventListener('change', e => { DB.ctx.mesa = e.target.value; saveDB(); });
-    document.getElementById('posCliente').addEventListener('change', () => {
-      syncClienteFieldsFromSelect();
-      saveDB();
-    });
-    document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
-    document.getElementById('posDescuento').addEventListener('input', renderCart);
-    document.getElementById('payRecibido').addEventListener('input', () => {
-      updateDevolver();
-      renderQuickReferenceAmounts();
-    });
-    document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
-    document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
-      DB.cart = [];
-      document.getElementById('posDescuento').value = 0;
-      document.getElementById('payRecibido').value = 0;
-      document.getElementById('payDevolver').value = fmt(0);
-      saveDB();
-      renderCart();
-    });
-    document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
-    document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesaPendiente);
-    document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
-      document.getElementById('mesasPopPanel').classList.toggle('open');
-    });
-    document.getElementById('btnCloseMesasPop').addEventListener('click', () => {
-      document.getElementById('mesasPopPanel').classList.remove('open');
-    });
-    document.getElementById('btnClearDeliveryOrders').addEventListener('click', clearDeliveryOrdersHistory);
-
-    document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
-    document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
-
-    document.getElementById('btnUnlockSupervisor').addEventListener('click', unlockSupervisor);
-    document.getElementById('btnLockSupervisor').addEventListener('click', lockSupervisor);
-    document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
-    document.getElementById('btnJumpDupAlerts').addEventListener('click', () => selectSupervisorSection('alertas_duplicados'));
-    document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
-    document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
-      if (!supervisorUnlocked) return;
-      DB.duplicateAlerts = [];
-      audit('duplicados.limpiar', 'Alertas de facturas duplicadas limpiadas');
-      saveDB();
-      renderSupervisorArea();
-      toast('Alertas de duplicados limpiadas.');
-    });
-
-    document.getElementById('supSucursal').addEventListener('change', e => {
-      if (!supervisorUnlocked) return;
-      DB.ctx.sucursal_id = e.target.value;
-      const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
-      DB.ctx.caja_id = cajasSuc[0]?.id || '';
-      saveDB();
-      renderAll();
-    });
-    document.getElementById('supCaja').addEventListener('change', e => {
-      if (!supervisorUnlocked) return;
-      DB.ctx.caja_id = e.target.value;
-      saveDB();
-      renderAll();
-    });
-
-    document.getElementById('btnAddPayMethod').addEventListener('click', addPayMethod);
-    document.getElementById('btnAddEmpleado').addEventListener('click', addEmpleado);
-    document.getElementById('btnCrearProducto').addEventListener('click', crearProducto);
-    document.getElementById('btnRegistrarKardex').addEventListener('click', registrarKardexManual);
-    document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileChange);
-    document.getElementById('btnRemoveLogo').addEventListener('click', removeLogoDraft);
-    document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarConfigEmpresa);
-    document.getElementById('btnCrearCliente').addEventListener('click', crearCliente);
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'F2') {
-        e.preventDefault();
-        switchTab('cobros');
-        document.getElementById('posSearch').focus();
-      } else if (e.key === 'Escape') {
-        setDrawer(false);
-        document.getElementById('supSubdrawer').classList.remove('open');
-        closeSwitchUserModal();
-        closeItemOptionsModal();
-        closeVerifonPopup(true);
-        cerrarTicketModal();
-        cerrarCierreTicketModal();
-      }
-    });
 
     renderDenoms();
-    updateEcfVisibility();
-    setOrderChannel('Local');
+    bindEvents();
+    restorePersistedSessionState();
     renderAll();
-    restorePersistedSession();
+    renderAuthGate();
+    if (sessionAuthenticated) {
+      switchTab(DB.session?.activeTab || 'cobros');
+    }
     if (DB.online && DB.syncQueue.length > 0) {
       flushSync(true);
     }
