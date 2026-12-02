@@ -420,6 +420,14 @@
       padding: 10px 12px;
     }
     .kpi-val { font-size: 18px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+    .live-status-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12.5px;
+    }
     .mesas-pop {
       margin-top: 10px;
       background: var(--surface-2);
@@ -681,7 +689,7 @@
       <span class="muted mono">F2</span>
     </button>
     <button type="button" class="nav-item-btn" data-tab="cierre_turno">
-      <span>2. Cierre de Turno</span>
+      <span>2. Seguimiento y Cierre</span>
       <span class="muted mono">RD$</span>
     </button>
     <button type="button" class="nav-item-btn" data-tab="historial">
@@ -703,7 +711,7 @@
             <input id="posSearch" placeholder="🔍 Buscar producto o SKU (F2)..." />
           </div>
           <span class="pill ok" id="turnoStatusPill">Turno activo</span>
-          <span class="pill ok mono" id="ecfPillStatus">Anti-duplicado activo</span>
+          <span class="pill ok mono" id="turnoLiveHealthPill">Caja al día · 0 fallos</span>
         </div>
       </div>
 
@@ -836,29 +844,36 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 2: CIERRE DE TURNO -->
+    <!-- SECCIÓN 2: SEGUIMIENTO Y CIERRE DE TURNO -->
     <section id="tab-cierre_turno" class="tab-panel" style="display:none;">
       <div class="grid cols-2" style="margin-bottom:14px;">
         <div class="card">
-          <h3><span>Resumen de Tu Turno</span></h3>
+          <h3>
+            <span>Seguimiento en Vivo del Turno</span>
+            <span class="pill ok mono" id="turnoLiveDiffPill">Sin conteo</span>
+          </h3>
           <div id="cierreTurnoResumenBox" class="muted">Cargando...</div>
+          <div class="live-status-box" id="turnoLiveMonitorBox">Cargando estado previo al cierre...</div>
         </div>
 
         <div class="card">
           <h3>
-            <span>Errores Detectados en el Turno</span>
-            <span class="pill danger mono" id="turnoErrorCountPill">Errores: 0</span>
+            <span>Fallos y Alertas en Tu Turno</span>
+            <span class="pill danger mono" id="turnoErrorCountPill">Fallos: 0</span>
           </h3>
-          <div class="muted">Aquí puedes revisar si cometiste algún error o intento duplicado durante el turno.</div>
+          <div class="muted">Revisa aquí si hubo algún fallo o intento bloqueado antes de cerrar tu turno.</div>
           <div class="error-list-box" id="turnoErroresList"></div>
         </div>
       </div>
 
       <div class="card">
         <h3>
-          <span>Cierre de Turno · Conteo por Billete y Moneda (RD$)</span>
+          <span>Conteo de Caja por Billete y Moneda (RD$) · Previo al Cierre</span>
           <span class="pill ok mono" id="arqueoTotalPill">Contado: RD$ 0.00</span>
         </h3>
+        <div class="muted" style="margin-bottom:10px;">
+          Ve ingresando los billetes y monedas que tienes en caja: arriba verás al instante si cuadra, si falta dinero o si sobra dinero.
+        </div>
         <div class="denom-grid" id="denomGrid"></div>
         <div style="margin-top:12px;">
           <label class="muted">Observaciones de cierre de turno</label>
@@ -1301,7 +1316,7 @@
       <div class="ticket-line"><span>Pagos con tarjeta:</span><span class="mono" id="ctkTarjeta"></span></div>
       <div class="ticket-line"><span>Ventas del turno:</span><span class="mono" id="ctkVentas"></span></div>
       <div class="ticket-line"><span>Monto ventas turno:</span><span class="mono" id="ctkMontoVentas"></span></div>
-      <div class="ticket-line"><span>Errores en turno:</span><span class="mono" id="ctkErroresCant"></span></div>
+      <div class="ticket-line"><span>Fallos en turno:</span><span class="mono" id="ctkErroresCant"></span></div>
       <div id="ctkErroresDetalle" class="ticket-cli-box" style="display:none; margin-top:6px;"></div>
       <div class="cierre-status-box" id="ctkDiagnosticoBox"></div>
       <div class="ticket-footer-brand" id="ctkFooterBrand"></div>
@@ -1315,7 +1330,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v8';
+    const STORAGE_KEY = 'breakpos.fase1.v9';
     // Si tu Worker está en otro dominio, escribe aquí la URL base (ej. 'https://breakpos-worker.tu-cuenta.workers.dev')
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
@@ -1407,7 +1422,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v8', detalle: 'Entorno inicializado con anti-duplicado' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v9', detalle: 'Entorno inicializado con seguimiento en vivo de turno' }
       ],
       session: {
         authenticated: false,
@@ -1423,7 +1438,7 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v7');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v8');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
@@ -1612,6 +1627,7 @@
       });
       saveDB();
       renderCierreTurno();
+      renderContext();
     }
 
     function registrarAlertaDuplicado({ motivo, referencia, monto = 0, detalle = '', ts = Date.now() }) {
@@ -1766,7 +1782,7 @@
         return {
           estadoCorto: 'Cuadrado',
           titulo: 'CAJA CUADRADA (SIN FALTANTE NI RESTANTE)',
-          explicacion: `El efectivo contado (${fmt(contado)}) coincide exactamente con el efectivo esperado (${fmt(esperado)}: monto inicial ${fmt(trn.fondo_inicial)} más ventas cobradas en efectivo).${errores.length ? ` Nota: se registraron ${errores.length} error(es) operativos durante el turno que conviene revisar.` : ''}`
+          explicacion: `El efectivo contado (${fmt(contado)}) coincide exactamente con el efectivo esperado (${fmt(esperado)}: monto inicial ${fmt(trn.fondo_inicial)} más ventas cobradas en efectivo).${errores.length ? ` Nota: se registraron ${errores.length} fallo(s) durante el turno que conviene revisar.` : ''}`
         };
       }
 
@@ -1774,10 +1790,10 @@
         const faltante = Math.abs(dif);
         const causas = [];
         if (errores.some(e => (e.motivo || '').toLowerCase().includes('insuficiente'))) {
-          causas.push('hubo intentos de cobro con monto insuficiente registrados en errores');
+          causas.push('hubo intentos de cobro con monto insuficiente registrados en fallos');
         }
-        if (errores.some(e => (e.motivo || '').toLowerCase().includes('verifón') || (e.motivo || '').toLowerCase().includes('ncf') || (e.motivo || '').toLowerCase().includes('rnc'))) {
-          causas.push('se presentaron errores de registro o facturación en el turno');
+        if (errores.some(e => (e.motivo || '').toLowerCase().includes('verifón') || (e.motivo || '').toLowerCase().includes('ncf') || (e.motivo || '').toLowerCase().includes('rnc') || (e.motivo || '').toLowerCase().includes('duplicado'))) {
+          causas.push('se presentaron alertas o fallos de registro/cobro en el turno');
         }
         causas.push('pudo haber devuelta entregada de más, un cobro en efectivo no registrado o un retiro/gasto sin anotar');
         return {
@@ -2242,7 +2258,7 @@
       const errBox = document.getElementById('ctkErroresDetalle');
       if (errores.length) {
         errBox.style.display = 'block';
-        errBox.innerHTML = `<div><b>Detalle de errores del turno:</b></div>` + errores.map(e =>
+        errBox.innerHTML = `<div><b>Detalle de fallos del turno:</b></div>` + errores.map(e =>
           `<div>• <b>${e.motivo}:</b> ${e.detalle}</div>`
         ).join('');
       } else {
@@ -2329,12 +2345,23 @@
       else if (!cliSel.value && DB.clientes[0]) cliSel.value = DB.clientes[0].id;
 
       const pill = document.getElementById('turnoStatusPill');
+      const healthPill = document.getElementById('turnoLiveHealthPill');
+      const errCount = Array.isArray(trn?.errores) ? trn.errores.length : 0;
+
       if (trn) {
         pill.className = 'pill ok';
         pill.textContent = `Turno abierto · ${trn.conteo_ventas || 0} ventas`;
+        if (healthPill) {
+          healthPill.className = 'pill ' + (errCount > 0 ? 'warn' : 'ok') + ' mono';
+          healthPill.textContent = `Caja al día · ${errCount} fallo(s)`;
+        }
       } else {
         pill.className = 'pill danger';
         pill.textContent = 'Sin turno abierto';
+        if (healthPill) {
+          healthPill.className = 'pill danger mono';
+          healthPill.textContent = 'Sin turno';
+        }
       }
       renderCategoryRail();
       renderPaymentMethodChips();
@@ -2810,16 +2837,71 @@
 
     function calcArqueo() {
       let total = 0;
+      let hasAnyInput = false;
       document.querySelectorAll('.denom-input').forEach(inp => {
         const d = Number(inp.dataset.denom);
-        const cant = Math.max(0, Number(inp.value) || 0);
+        const raw = Number(inp.value) || 0;
+        if (raw > 0) hasAnyInput = true;
+        const cant = Math.max(0, raw);
         const sub = d * cant;
         total += sub;
         const subEl = document.getElementById('dsub-' + d);
         if (subEl) subEl.textContent = fmt(sub);
       });
       document.getElementById('arqueoTotalPill').textContent = `Contado: ${fmt(total)}`;
+      renderLiveTurnoStatus(total, hasAnyInput);
       return total;
+    }
+
+    function renderLiveTurnoStatus(contadoActual = 0, hasAnyInput = false) {
+      const trn = getTurnoAbierto();
+      const diffPill = document.getElementById('turnoLiveDiffPill');
+      const monitorBox = document.getElementById('turnoLiveMonitorBox');
+      if (!diffPill || !monitorBox) return;
+
+      if (!trn) {
+        diffPill.className = 'pill danger mono';
+        diffPill.textContent = 'Sin turno';
+        monitorBox.innerHTML = `<span class="muted">Abre un turno para ver el seguimiento en vivo.</span>`;
+        return;
+      }
+
+      const esperado = Number(trn.efectivo_esperado || 0);
+      const errores = Array.isArray(trn.errores) ? trn.errores : [];
+      const dif = Number((contadoActual - esperado).toFixed(2));
+
+      if (!hasAnyInput && contadoActual === 0) {
+        diffPill.className = 'pill ' + (errores.length ? 'warn' : 'ok') + ' mono';
+        diffPill.textContent = errores.length ? `${errores.length} fallo(s)` : 'En seguimiento';
+      } else if (dif === 0) {
+        diffPill.className = 'pill ok mono';
+        diffPill.textContent = 'Cuadrado (RD$ 0.00)';
+      } else if (dif < 0) {
+        diffPill.className = 'pill danger mono';
+        diffPill.textContent = `Faltan ${fmt(Math.abs(dif))}`;
+      } else {
+        diffPill.className = 'pill warn mono';
+        diffPill.textContent = `Sobran ${fmt(dif)}`;
+      }
+
+      const lines = [];
+      if (!hasAnyInput && contadoActual === 0) {
+        lines.push(`<div><b>Estado previo al cierre:</b> Efectivo esperado en caja: <span class="mono"><b>${fmt(esperado)}</b></span>. Empieza a contar billetes/monedas abajo para verificar si falta o sobra dinero.</div>`);
+      } else if (dif < 0) {
+        lines.push(`<div style="color:var(--danger);"><b>⚠️ Te falta dinero en caja:</b> Faltan <span class="mono"><b>${fmt(Math.abs(dif))}</b></span> respecto al efectivo esperado (<span class="mono">${fmt(esperado)}</span>).</div>`);
+      } else if (dif > 0) {
+        lines.push(`<div style="color:var(--warn);"><b>⚠️ Hay dinero restante (sobrante):</b> Hay <span class="mono"><b>${fmt(dif)}</b></span> por encima del efectivo esperado (<span class="mono">${fmt(esperado)}</span>).</div>`);
+      } else {
+        lines.push(`<div style="color:var(--ok);"><b>✅ Caja cuadrada al momento:</b> El conteo (<span class="mono">${fmt(contadoActual)}</span>) coincide con el efectivo esperado (<span class="mono">${fmt(esperado)}</span>).</div>`);
+      }
+
+      if (errores.length > 0) {
+        lines.push(`<div style="margin-top:5px; color:var(--warn);"><b>Fallos detectados en el turno:</b> ${errores.length} (revisa el panel derecho antes de cerrar).</div>`);
+      } else {
+        lines.push(`<div style="margin-top:5px;" class="muted"><b>Fallos detectados:</b> 0 fallos registrados hasta ahora.</div>`);
+      }
+
+      monitorBox.innerHTML = lines.join('');
     }
 
     function renderCierreTurno() {
@@ -2830,8 +2912,9 @@
 
       if (!trn) {
         box.innerHTML = `<span class="pill danger">SIN TURNO ABIERTO</span> · Abre un turno desde el inicio de sesión.`;
-        errPill.textContent = 'Errores: 0';
+        errPill.textContent = 'Fallos: 0';
         errList.innerHTML = `<div class="muted">Sin turno activo.</div>`;
+        renderLiveTurnoStatus(0, false);
         return;
       }
 
@@ -2850,7 +2933,7 @@
         <div>Ventas realizadas en tu turno: <b class="mono">${conteo}</b> · Monto: <b class="mono">${fmt(montoTurno)}</b></div>
       `;
 
-      errPill.textContent = `Errores: ${errores.length}`;
+      errPill.textContent = `Fallos: ${errores.length}`;
       errList.innerHTML = errores.length
         ? errores.map(e => `
           <div class="error-item">
@@ -2861,7 +2944,9 @@
             <span class="muted mono">${new Date(e.ts).toLocaleTimeString()}</span>
           </div>
         `).join('')
-        : `<div class="muted">No se registraron errores en este turno.</div>`;
+        : `<div class="muted">No se registraron fallos en este turno.</div>`;
+
+      calcArqueo();
     }
 
     function cerrarTurno() {
