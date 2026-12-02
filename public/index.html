@@ -187,7 +187,7 @@
       position: absolute;
       top: 42px;
       left: 0;
-      width: 260px;
+      width: 275px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -207,6 +207,9 @@
       border: 1px solid transparent;
       color: var(--text);
       font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
     .sup-sub-btn:hover { background: var(--surface-2); border-color: var(--border); }
     .sup-sub-btn.active {
@@ -455,6 +458,18 @@
       gap: 8px;
     }
     .error-item:last-child { border-bottom: none; }
+    .dup-alert-banner {
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
     /* Bloqueo de sesión y apertura de turno */
     .auth-gate {
@@ -688,7 +703,7 @@
             <input id="posSearch" placeholder="🔍 Buscar producto o SKU (F2)..." />
           </div>
           <span class="pill ok" id="turnoStatusPill">Turno activo</span>
-          <span class="pill ok mono" id="ecfPillStatus">e-CF / NCF al día</span>
+          <span class="pill ok mono" id="ecfPillStatus">Anti-duplicado activo</span>
         </div>
       </div>
 
@@ -834,7 +849,7 @@
             <span>Errores Detectados en el Turno</span>
             <span class="pill danger mono" id="turnoErrorCountPill">Errores: 0</span>
           </h3>
-          <div class="muted">Aquí puedes revisar si cometiste algún error durante el turno y cuál fue.</div>
+          <div class="muted">Aquí puedes revisar si cometiste algún error o intento duplicado durante el turno.</div>
           <div class="error-list-box" id="turnoErroresList"></div>
         </div>
       </div>
@@ -921,19 +936,28 @@
       </div>
 
       <div id="supervisorWorkspace" style="display:none;">
+        <div class="dup-alert-banner" id="supDupAlertBanner" style="display:none;">
+          <div>
+            <b style="color:var(--danger);">⚠️ ALERTA DE FACTURAS DUPLICADAS DETECTADAS</b>
+            <div class="muted" id="supDupAlertText">Hay intentos bloqueados o facturas repetidas registradas para revisión.</div>
+          </div>
+          <button type="button" class="danger small" id="btnJumpDupAlerts">Ver Alertas</button>
+        </div>
+
         <div class="sup-top-bar card">
           <div class="row-flex">
             <div class="sup-menu-wrap">
               <button type="button" class="hamburger-btn" id="btnSupSubmenu" title="Secciones del supervisor">☰</button>
               <div class="sup-subdrawer" id="supSubdrawer">
-                <button type="button" class="sup-sub-btn active" data-supsec="ventas_emp">Ventas por Empleado</button>
-                <button type="button" class="sup-sub-btn" data-supsec="registro_facturas">Registro de Facturas</button>
-                <button type="button" class="sup-sub-btn" data-supsec="cierres_copia">Cierres de Turno (Copias)</button>
-                <button type="button" class="sup-sub-btn" data-supsec="caja_pagos">Caja y Métodos de Pago</button>
-                <button type="button" class="sup-sub-btn" data-supsec="empleados">Empleados</button>
-                <button type="button" class="sup-sub-btn" data-supsec="productos_kardex">Productos y Ajuste de Inventario</button>
-                <button type="button" class="sup-sub-btn" data-supsec="empresa_bienvenida">Empresa y Bienvenida</button>
-                <button type="button" class="sup-sub-btn" data-supsec="clientes_auditoria">Clientes y Auditoría</button>
+                <button type="button" class="sup-sub-btn active" data-supsec="ventas_emp"><span>Ventas por Empleado</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="registro_facturas"><span>Registro de Facturas</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="alertas_duplicados"><span>Alertas de Duplicados</span><span class="pill danger mono" id="supDupBadge">0</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="cierres_copia"><span>Cierres de Turno (Copias)</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="caja_pagos"><span>Caja y Métodos de Pago</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="empleados"><span>Empleados</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="productos_kardex"><span>Productos y Ajuste de Inventario</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="empresa_bienvenida"><span>Empresa y Bienvenida</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="clientes_auditoria"><span>Clientes y Auditoría</span></button>
               </div>
             </div>
             <div>
@@ -984,6 +1008,34 @@
                 </tr>
               </thead>
               <tbody id="supRegistroFacturasBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="supsec-alertas_duplicados" class="sup-section" style="display:none;">
+          <div class="card">
+            <h3>
+              <span>Control y Alertas de Facturas Duplicadas</span>
+              <div class="row-flex">
+                <button type="button" class="primary small" id="btnScanDuplicates">Escanear Historial</button>
+                <button type="button" class="secondary small" id="btnClearDupAlerts">Limpiar Alertas</button>
+              </div>
+            </h3>
+            <p class="muted" style="margin-top:0;">
+              El sistema bloquea automáticamente NCF repetidos, tickets de verifón repetidos y cobros idénticos en menos de 12 segundos, avisando aquí al supervisor.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Cajero</th>
+                  <th>Motivo</th>
+                  <th>Referencia (NCF / Verifón)</th>
+                  <th class="right">Monto</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="supDupAlertsBody"></tbody>
             </table>
           </div>
         </div>
@@ -1263,7 +1315,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v7';
+    const STORAGE_KEY = 'breakpos.fase1.v8';
     // Si tu Worker está en otro dominio, escribe aquí la URL base (ej. 'https://breakpos-worker.tu-cuenta.workers.dev')
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
@@ -1276,6 +1328,7 @@
     const SUP_SECTIONS = {
       ventas_emp: 'Ventas por Empleado',
       registro_facturas: 'Registro de Facturas',
+      alertas_duplicados: 'Alertas de Duplicados',
       cierres_copia: 'Cierres de Turno (Copias)',
       caja_pagos: 'Caja y Métodos de Pago',
       empleados: 'Empleados',
@@ -1294,10 +1347,12 @@
     let supervisorUnlocked = false;
     let activeSupSection = 'ventas_emp';
     let pendingNextUserAfterClose = false;
+    let isChargingSale = false;
 
     const seedData = () => ({
       online: true,
       syncQueue: [],
+      duplicateAlerts: [],
       welcome_message: '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.',
       empresas: [{ id: 'emp-1', razon_social: 'Empresa Cliente SRL', nombre_comercial: 'Empresa Cliente', rnc: '131998877', moneda_base: 'DOP', itbis_porcentaje: 18 }],
       sucursales: [
@@ -1352,7 +1407,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v7', detalle: 'Entorno inicializado' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v8', detalle: 'Entorno inicializado con anti-duplicado' }
       ],
       session: {
         authenticated: false,
@@ -1368,9 +1423,10 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v6');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v7');
         if (raw) {
           const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
           if (!Array.isArray(parsed.metodos_pago) || !parsed.metodos_pago.length) {
             parsed.metodos_pago = [
               { id: 'pm-efectivo', nombre: 'Efectivo', es_efectivo: true, es_tarjeta: false },
@@ -1421,6 +1477,18 @@
     }
 
     function enqueueSync(col, record) {
+      if (col === 'ventas' && record?.ncf) {
+        const yaEnCola = DB.syncQueue.some(x => x.col === 'ventas' && x.data?.ncf === record.ncf);
+        if (yaEnCola) {
+          registrarAlertaDuplicado({
+            motivo: 'Cola de sincronización duplicada',
+            referencia: record.ncf,
+            monto: Number(record.total || 0),
+            detalle: `Se intentó encolar nuevamente la factura ${record.ncf} ya pendiente de sincronizar.`
+          });
+          return;
+        }
+      }
       DB.syncQueue.push({ col, id: record.id, data: record, updated_at: Date.now() });
       saveDB();
       if (DB.online) {
@@ -1544,6 +1612,148 @@
       });
       saveDB();
       renderCierreTurno();
+    }
+
+    function registrarAlertaDuplicado({ motivo, referencia, monto = 0, detalle = '', ts = Date.now() }) {
+      const usr = DB.usuarios.find(u => u.id === DB.ctx.usuario_id);
+      const cajeroNombre = usr ? usr.nombre : 'Cajero';
+      const existeReciente = DB.duplicateAlerts.some(a =>
+        a.motivo === motivo &&
+        (a.referencia || '') === (referencia || '') &&
+        Math.abs((a.ts || 0) - ts) < 4000
+      );
+      if (!existeReciente) {
+        DB.duplicateAlerts.unshift({
+          id: 'dup-' + ts + '-' + Math.random().toString(36).slice(2, 5),
+          ts,
+          cajero: cajeroNombre,
+          motivo,
+          referencia: referencia || '-',
+          monto: Number(monto || 0),
+          detalle
+        });
+        if (DB.duplicateAlerts.length > 200) DB.duplicateAlerts.length = 200;
+      }
+      registrarErrorTurno(`Alerta duplicado: ${motivo}`, detalle);
+      audit('factura.duplicada_bloqueada', `${motivo} · ${referencia || '-'} · ${detalle}`);
+      saveDB();
+      renderSupervisorArea();
+    }
+
+    function buildCartFingerprint(detallesOrCart, total, metodoNombre, mesa) {
+      const itemsNorm = (detallesOrCart || [])
+        .map(d => `${d.producto_id}:${Number(d.cantidad)}:${Number(d.precio_unitario)}:${(d.opciones || '').trim().toLowerCase()}`)
+        .sort()
+        .join('|');
+      return `${mesa || 'M1'}|${metodoNombre || ''}|${Number(total || 0).toFixed(2)}|${itemsNorm}`;
+    }
+
+    function verificarPosibleDuplicado({ ncf, verifonTicket, total, metodoNombre, mesa, detalles }) {
+      const ncfNorm = (ncf || '').trim().toUpperCase();
+      if (ncfNorm && DB.ventas.some(v => (v.ncf || '').trim().toUpperCase() === ncfNorm)) {
+        return {
+          motivo: 'NCF repetido',
+          referencia: ncfNorm,
+          detalle: `El comprobante ${ncfNorm} ya existe en el registro de facturas.`
+        };
+      }
+
+      const verifNorm = (verifonTicket || '').trim().toUpperCase();
+      if (verifNorm) {
+        const ventaConVerif = DB.ventas.find(v => (v.verifon_ticket || '').trim().toUpperCase() === verifNorm);
+        if (ventaConVerif) {
+          return {
+            motivo: 'Ticket de verifón repetido',
+            referencia: `Verifón ${verifNorm}`,
+            detalle: `El ticket de verifón ${verifNorm} ya fue usado en la factura ${ventaConVerif.ncf}.`
+          };
+        }
+      }
+
+      const fpActual = buildCartFingerprint(detalles, total, metodoNombre, mesa);
+      const ahora = Date.now();
+      const ventaRecienteIgual = DB.ventas.find(v => {
+        if (v.estado !== 'completada') return false;
+        const deltaSeg = (ahora - Number(v.created_at || 0)) / 1000;
+        if (deltaSeg < 0 || deltaSeg > 12) return false;
+        const fpPrev = buildCartFingerprint(v.detalles, v.total, v.metodo_pago_nombre, v.mesa);
+        return fpPrev === fpActual;
+      });
+
+      if (ventaRecienteIgual) {
+        return {
+          motivo: 'Cobro idéntico en menos de 12s',
+          referencia: ventaRecienteIgual.ncf,
+          detalle: `Intento de cobrar un pedido idéntico (${fmt(total)}) pocos segundos después de la factura ${ventaRecienteIgual.ncf}.`
+        };
+      }
+
+      return null;
+    }
+
+    function escanearHistorialDuplicados() {
+      const hallazgos = [];
+      const porNcf = new Map();
+      const porVerifon = new Map();
+      const completadas = DB.ventas.filter(v => v.estado === 'completada').slice().reverse();
+
+      for (const v of completadas) {
+        const ncfKey = (v.ncf || '').trim().toUpperCase();
+        if (ncfKey) {
+          if (porNcf.has(ncfKey)) {
+            hallazgos.push({
+              motivo: 'NCF repetido en historial',
+              referencia: ncfKey,
+              monto: Number(v.total || 0),
+              detalle: `NCF ${ncfKey} aparece más de una vez (facturas ${porNcf.get(ncfKey)} y ${v.id}).`,
+              ts: v.created_at || Date.now()
+            });
+          } else {
+            porNcf.set(ncfKey, v.id);
+          }
+        }
+
+        const verKey = (v.verifon_ticket || '').trim().toUpperCase();
+        if (verKey) {
+          if (porVerifon.has(verKey)) {
+            hallazgos.push({
+              motivo: 'Verifón repetido en historial',
+              referencia: `Verifón ${verKey}`,
+              monto: Number(v.total || 0),
+              detalle: `Ticket de verifón ${verKey} repetido en las facturas ${porVerifon.get(verKey)} y ${v.ncf}.`,
+              ts: v.created_at || Date.now()
+            });
+          } else {
+            porVerifon.set(verKey, v.ncf);
+          }
+        }
+      }
+
+      for (let i = 1; i < completadas.length; i++) {
+        const prev = completadas[i - 1];
+        const curr = completadas[i];
+        const seg = Math.abs(Number(curr.created_at || 0) - Number(prev.created_at || 0)) / 1000;
+        if (seg <= 12) {
+          const fp1 = buildCartFingerprint(prev.detalles, prev.total, prev.metodo_pago_nombre, prev.mesa);
+          const fp2 = buildCartFingerprint(curr.detalles, curr.total, curr.metodo_pago_nombre, curr.mesa);
+          if (fp1 === fp2) {
+            hallazgos.push({
+              motivo: 'Facturas idénticas en menos de 12s',
+              referencia: `${prev.ncf} / ${curr.ncf}`,
+              monto: Number(curr.total || 0),
+              detalle: `Se emitieron dos facturas con el mismo detalle y total en ${seg.toFixed(1)}s.`,
+              ts: curr.created_at || Date.now()
+            });
+          }
+        }
+      }
+
+      for (const h of hallazgos) {
+        registrarAlertaDuplicado(h);
+      }
+      saveDB();
+      renderSupervisorArea();
+      toast(hallazgos.length ? `Se detectaron ${hallazgos.length} caso(s) duplicado(s).` : 'Escaneo listo: no hay facturas duplicadas.');
     }
 
     function calcularDiagnosticoCierre(trn) {
@@ -1828,10 +2038,15 @@
 
     function nextNcf(tipo) {
       const sec = DB.secuencias_ncf.find(s => s.tipo_ecf === tipo);
-      if (!sec) return tipo + '0000000001';
-      const num = String(sec.secuencia_actual).padStart(10, '0');
-      sec.secuencia_actual += 1;
-      return tipo + num;
+      let seq = sec ? sec.secuencia_actual : 1;
+      let candidate = tipo + String(seq).padStart(10, '0');
+      const usedSet = new Set(DB.ventas.map(v => (v.ncf || '').trim().toUpperCase()));
+      while (usedSet.has(candidate)) {
+        seq += 1;
+        candidate = tipo + String(seq).padStart(10, '0');
+      }
+      if (sec) sec.secuencia_actual = seq + 1;
+      return candidate;
     }
 
     function getSelectedPaymentMethodObj() {
@@ -2292,154 +2507,188 @@
     }
 
     function cobrarVenta() {
-      const trn = getTurnoAbierto();
-      if (!trn) {
-        toast('No hay turno abierto.');
-        return;
-      }
-      if (!DB.cart.length) {
-        registrarErrorTurno('Ticket vacío', 'Intentó cobrar sin productos agregados en el ticket.');
-        return toast('El ticket está vacío.');
-      }
+      if (isChargingSale) return;
+      isChargingSale = true;
+      try {
+        const trn = getTurnoAbierto();
+        if (!trn) {
+          toast('No hay turno abierto.');
+          return;
+        }
+        if (!DB.cart.length) {
+          registrarErrorTurno('Ticket vacío', 'Intentó cobrar sin productos agregados en el ticket.');
+          toast('El ticket está vacío.');
+          return;
+        }
 
-      const tipoEcf = document.getElementById('posTipoEcf').value;
-      const ncfMod = document.getElementById('posNcfMod').value.trim();
-      const cliRnc = tipoEcf === 'E31' ? document.getElementById('posClienteRnc').value.trim() : '';
-      const cliEmpresa = tipoEcf === 'E31' ? document.getElementById('posClienteEmpresa').value.trim() : '';
+        const tipoEcf = document.getElementById('posTipoEcf').value;
+        const ncfMod = document.getElementById('posNcfMod').value.trim();
+        const cliRnc = tipoEcf === 'E31' ? document.getElementById('posClienteRnc').value.trim() : '';
+        const cliEmpresa = tipoEcf === 'E31' ? document.getElementById('posClienteEmpresa').value.trim() : '';
 
-      if (tipoEcf === 'E31' && !cliRnc) {
-        registrarErrorTurno('RNC faltante en Crédito Fiscal', 'Seleccionó E31 sin ingresar el RNC del cliente.');
-        return toast('Ingresa el RNC del cliente para Crédito Fiscal (E31).');
-      }
-      if (tipoEcf === 'E34' && !ncfMod) {
-        registrarErrorTurno('NCF modificado faltante', 'Seleccionó E34 sin indicar el NCF a modificar.');
-        return toast('Indica el NCF modificado para la Nota de Crédito (E34).');
-      }
+        if (tipoEcf === 'E31' && !cliRnc) {
+          registrarErrorTurno('RNC faltante en Crédito Fiscal', 'Seleccionó E31 sin ingresar el RNC del cliente.');
+          toast('Ingresa el RNC del cliente para Crédito Fiscal (E31).');
+          return;
+        }
+        if (tipoEcf === 'E34' && !ncfMod) {
+          registrarErrorTurno('NCF modificado faltante', 'Seleccionó E34 sin indicar el NCF a modificar.');
+          toast('Indica el NCF modificado para la Nota de Crédito (E34).');
+          return;
+        }
 
-      const { recibido, devolver, metodo } = updateDevolver();
-      const esTarjeta = esMetodoTarjeta(metodo);
-      const verifonTicket = document.getElementById('posVerifonTicket').value.trim();
+        const { recibido, devolver, metodo } = updateDevolver();
+        const esTarjeta = esMetodoTarjeta(metodo);
+        const verifonTicket = document.getElementById('posVerifonTicket').value.trim();
 
-      if (esTarjeta && !verifonTicket) {
-        registrarErrorTurno(
-          'Ticket de verifón faltante',
-          `Seleccionó ${metodo.nombre} sin registrar el número de ticket del verifón.`
-        );
-        return toast('Ingresa el número de ticket del verifón para pagos con tarjeta.');
-      }
+        if (esTarjeta && !verifonTicket) {
+          registrarErrorTurno(
+            'Ticket de verifón faltante',
+            `Seleccionó ${metodo.nombre} sin registrar el número de ticket del verifón.`
+          );
+          toast('Ingresa el número de ticket del verifón para pagos con tarjeta.');
+          return;
+        }
 
-      const t = calcTotales();
-      if (recibido < t.total) {
-        registrarErrorTurno(
-          'Monto recibido insuficiente',
-          `Total ${fmt(t.total)} · Recibido ${fmt(recibido)} · Faltante ${fmt(t.total - recibido)}.`
-        );
-        return toast(`Falta por cubrir: ${fmt(t.total - recibido)}`);
-      }
+        const t = calcTotales();
+        if (recibido < t.total) {
+          registrarErrorTurno(
+            'Monto recibido insuficiente',
+            `Total ${fmt(t.total)} · Recibido ${fmt(recibido)} · Faltante ${fmt(t.total - recibido)}.`
+          );
+          toast(`Falta por cubrir: ${fmt(t.total - recibido)}`);
+          return;
+        }
 
-      let cliId = document.getElementById('posCliente').value;
-      if (tipoEcf === 'E31' && cliRnc) {
-        cliId = guardarClienteConRncSiAplica(cliId, cliEmpresa, cliRnc);
-      }
-      const cliObj = DB.clientes.find(c => c.id === cliId);
-      const mesa = document.getElementById('posMesa').value || 'M1';
-      const ncf = nextNcf(tipoEcf);
-      const alm = getAlmacenActual();
-      const ventaId = crypto.randomUUID ? crypto.randomUUID() : ('vta-' + Date.now());
+        const mesa = document.getElementById('posMesa').value || 'M1';
+        const secPreview = DB.secuencias_ncf.find(s => s.tipo_ecf === tipoEcf);
+        const ncfPreview = secPreview ? (tipoEcf + String(secPreview.secuencia_actual).padStart(10, '0')) : '';
 
-      const detalles = DB.cart.map((it, i) => {
-        const prod = DB.productos.find(p => p.id === it.producto_id);
-        const sub = Number((it.cantidad * it.precio_unitario).toFixed(2));
-        const tax = it.itbis_aplicable ? Number((sub * 0.18).toFixed(2)) : 0;
-        return {
-          id: `${ventaId}-det-${i + 1}`,
-          producto_id: it.producto_id,
-          descripcion: it.nombre,
-          opciones: it.opciones || '',
-          cantidad: it.cantidad,
-          precio_unitario: it.precio_unitario,
-          costo_unitario: Number(prod?.costo_promedio || 0),
-          descuento: 0,
-          itbis: tax,
-          total_linea: Number((sub + tax).toFixed(2))
-        };
-      });
-
-      const venta = {
-        id: ventaId,
-        turno_id: trn.id,
-        caja_id: DB.ctx.caja_id,
-        sucursal_id: DB.ctx.sucursal_id,
-        almacen_id: alm.id,
-        cajero_id: trn.usuario_id || DB.ctx.usuario_id,
-        vendedor_id: trn.usuario_id || DB.ctx.usuario_id,
-        cliente_id: cliId,
-        cliente_nombre: cliObj ? cliObj.nombre : (cliEmpresa || 'Consumidor Final'),
-        cliente_empresa: cliEmpresa,
-        cliente_rnc: cliRnc,
-        mesa,
-        tipo_ecf: tipoEcf,
-        ncf,
-        ncf_modificado: tipoEcf === 'E34' ? ncfMod : null,
-        subtotal: t.subtotal,
-        descuento: t.desc,
-        itbis: t.itbis,
-        total: t.total,
-        metodo_pago_id: metodo.id,
-        metodo_pago_nombre: metodo.nombre,
-        es_tarjeta: esTarjeta,
-        verifon_ticket: esTarjeta ? verifonTicket : '',
-        recibido,
-        devuelta: devolver,
-        detalles,
-        estado: 'completada',
-        created_at: Date.now()
-      };
-
-      const esNotaCredito = tipoEcf === 'E34';
-      for (const it of DB.cart) {
-        moverKardex({
-          productoId: it.producto_id,
-          almacenId: alm.id,
-          tipoMov: esNotaCredito ? 'devolucion_venta' : 'salida_venta',
-          cantidad: it.cantidad,
-          ref: ncf
+        const dupCheck = verificarPosibleDuplicado({
+          ncf: ncfPreview,
+          verifonTicket,
+          total: t.total,
+          metodoNombre: metodo.nombre,
+          mesa,
+          detalles: DB.cart
         });
+
+        if (dupCheck) {
+          registrarAlertaDuplicado({
+            motivo: dupCheck.motivo,
+            referencia: dupCheck.referencia,
+            monto: t.total,
+            detalle: dupCheck.detalle
+          });
+          toast(`Bloqueado: ${dupCheck.motivo}. Se notificó al supervisor.`);
+          return;
+        }
+
+        let cliId = document.getElementById('posCliente').value;
+        if (tipoEcf === 'E31' && cliRnc) {
+          cliId = guardarClienteConRncSiAplica(cliId, cliEmpresa, cliRnc);
+        }
+        const cliObj = DB.clientes.find(c => c.id === cliId);
+        const ncf = nextNcf(tipoEcf);
+        const alm = getAlmacenActual();
+        const ventaId = crypto.randomUUID ? crypto.randomUUID() : ('vta-' + Date.now());
+
+        const detalles = DB.cart.map((it, i) => {
+          const prod = DB.productos.find(p => p.id === it.producto_id);
+          const sub = Number((it.cantidad * it.precio_unitario).toFixed(2));
+          const tax = it.itbis_aplicable ? Number((sub * 0.18).toFixed(2)) : 0;
+          return {
+            id: `${ventaId}-det-${i + 1}`,
+            producto_id: it.producto_id,
+            descripcion: it.nombre,
+            opciones: it.opciones || '',
+            cantidad: it.cantidad,
+            precio_unitario: it.precio_unitario,
+            costo_unitario: Number(prod?.costo_promedio || 0),
+            descuento: 0,
+            itbis: tax,
+            total_linea: Number((sub + tax).toFixed(2))
+          };
+        });
+
+        const venta = {
+          id: ventaId,
+          turno_id: trn.id,
+          caja_id: DB.ctx.caja_id,
+          sucursal_id: DB.ctx.sucursal_id,
+          almacen_id: alm.id,
+          cajero_id: trn.usuario_id || DB.ctx.usuario_id,
+          vendedor_id: trn.usuario_id || DB.ctx.usuario_id,
+          cliente_id: cliId,
+          cliente_nombre: cliObj ? cliObj.nombre : (cliEmpresa || 'Consumidor Final'),
+          cliente_empresa: cliEmpresa,
+          cliente_rnc: cliRnc,
+          mesa,
+          tipo_ecf: tipoEcf,
+          ncf,
+          ncf_modificado: tipoEcf === 'E34' ? ncfMod : null,
+          subtotal: t.subtotal,
+          descuento: t.desc,
+          itbis: t.itbis,
+          total: t.total,
+          metodo_pago_id: metodo.id,
+          metodo_pago_nombre: metodo.nombre,
+          es_tarjeta: esTarjeta,
+          verifon_ticket: esTarjeta ? verifonTicket : '',
+          recibido,
+          devuelta: devolver,
+          detalles,
+          estado: 'completada',
+          created_at: Date.now()
+        };
+
+        const esNotaCredito = tipoEcf === 'E34';
+        for (const it of DB.cart) {
+          moverKardex({
+            productoId: it.producto_id,
+            almacenId: alm.id,
+            tipoMov: esNotaCredito ? 'devolucion_venta' : 'salida_venta',
+            cantidad: it.cantidad,
+            ref: ncf
+          });
+        }
+
+        if (metodo.es_efectivo) {
+          const netoEfectivo = Math.max(0, Number((recibido - devolver).toFixed(2)));
+          trn.efectivo_esperado = Number((trn.efectivo_esperado + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
+        }
+
+        if (esTarjeta) {
+          trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + (esNotaCredito ? -1 : 1);
+          trn.monto_tarjeta_turno = Number(((trn.monto_tarjeta_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
+        }
+
+        trn.conteo_ventas = Number(trn.conteo_ventas || 0) + (esNotaCredito ? -1 : 1);
+        trn.monto_ventas_turno = Number(((trn.monto_ventas_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
+
+        DB.cotizaciones.forEach(c => {
+          if (c.mesa === mesa && c.estado === 'abierta') c.estado = 'cobrada';
+        });
+
+        DB.ventas.unshift(venta);
+        enqueueSync('ventas', venta);
+        audit('venta.emitir', `${ncf} · ${mesa} · ${metodo.nombre}${esTarjeta ? ' (Verifón ' + verifonTicket + ')' : ''} por ${fmt(t.total)}`);
+
+        DB.cart = [];
+        document.getElementById('posDescuento').value = 0;
+        document.getElementById('payRecibido').value = 0;
+        document.getElementById('payDevolver').value = fmt(0);
+        document.getElementById('posNcfMod').value = '';
+        document.getElementById('posVerifonTicket').value = '';
+
+        saveDB();
+        renderAll();
+        document.getElementById('posCliente').value = cliId;
+        abrirTicketModal(venta);
+        toast(`Venta cobrada (${mesa}) · ${ncf}`);
+      } finally {
+        isChargingSale = false;
       }
-
-      if (metodo.es_efectivo) {
-        const netoEfectivo = Math.max(0, Number((recibido - devolver).toFixed(2)));
-        trn.efectivo_esperado = Number((trn.efectivo_esperado + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
-      }
-
-      if (esTarjeta) {
-        trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + (esNotaCredito ? -1 : 1);
-        trn.monto_tarjeta_turno = Number(((trn.monto_tarjeta_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
-      }
-
-      trn.conteo_ventas = Number(trn.conteo_ventas || 0) + (esNotaCredito ? -1 : 1);
-      trn.monto_ventas_turno = Number(((trn.monto_ventas_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
-
-      DB.cotizaciones.forEach(c => {
-        if (c.mesa === mesa && c.estado === 'abierta') c.estado = 'cobrada';
-      });
-
-      DB.ventas.unshift(venta);
-      enqueueSync('ventas', venta);
-      audit('venta.emitir', `${ncf} · ${mesa} · ${metodo.nombre}${esTarjeta ? ' (Verifón ' + verifonTicket + ')' : ''} por ${fmt(t.total)}`);
-
-      DB.cart = [];
-      document.getElementById('posDescuento').value = 0;
-      document.getElementById('payRecibido').value = 0;
-      document.getElementById('payDevolver').value = fmt(0);
-      document.getElementById('posNcfMod').value = '';
-      document.getElementById('posVerifonTicket').value = '';
-
-      saveDB();
-      renderAll();
-      document.getElementById('posCliente').value = cliId;
-      abrirTicketModal(venta);
-      toast(`Venta cobrada (${mesa}) · ${ncf}`);
     }
 
     function guardarMesaPendiente() {
@@ -2742,6 +2991,22 @@
     }
 
     function renderSupervisorArea() {
+      const dupCount = Array.isArray(DB.duplicateAlerts) ? DB.duplicateAlerts.length : 0;
+      const badgeEl = document.getElementById('supDupBadge');
+      if (badgeEl) badgeEl.textContent = String(dupCount);
+
+      const bannerEl = document.getElementById('supDupAlertBanner');
+      const bannerTxt = document.getElementById('supDupAlertText');
+      if (bannerEl && bannerTxt) {
+        if (dupCount > 0 && supervisorUnlocked) {
+          bannerEl.style.display = 'flex';
+          const last = DB.duplicateAlerts[0];
+          bannerTxt.textContent = `${dupCount} alerta(s) de duplicado registrada(s). Última: ${last.motivo} (${last.referencia}) por ${last.cajero}.`;
+        } else {
+          bannerEl.style.display = 'none';
+        }
+      }
+
       const supSel = document.getElementById('supUserSelect');
       const prevSup = supSel.value;
       const supervisors = DB.usuarios.filter(u => isSupervisorRole(u.rol));
@@ -2754,6 +3019,22 @@
       if (!supervisorUnlocked) return;
 
       selectSupervisorSection(activeSupSection);
+
+      const dupBody = document.getElementById('supDupAlertsBody');
+      if (dupBody) {
+        dupBody.innerHTML = dupCount
+          ? DB.duplicateAlerts.map(a => `
+            <tr>
+              <td class="muted mono">${new Date(a.ts).toLocaleString()}</td>
+              <td><b>${a.cajero}</b></td>
+              <td><span class="pill danger">${a.motivo}</span></td>
+              <td class="mono"><b>${a.referencia}</b></td>
+              <td class="right mono">${fmt(a.monto)}</td>
+              <td>${a.detalle}</td>
+            </tr>
+          `).join('')
+          : `<tr><td colspan="6" class="muted">Sin alertas de facturas duplicadas</td></tr>`;
+      }
 
       document.getElementById('supVentasPorEmpleadoBody').innerHTML = DB.usuarios.map(u => {
         const turnoAbiertoEmp = DB.turnos_caja.find(t => t.usuario_id === u.id && t.estado === 'abierto');
@@ -3258,6 +3539,19 @@
       if (subdrawer && btn && !subdrawer.contains(e.target) && !btn.contains(e.target)) {
         subdrawer.classList.remove('open');
       }
+    });
+
+    document.getElementById('btnJumpDupAlerts').addEventListener('click', () => {
+      selectSupervisorSection('alertas_duplicados');
+    });
+    document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
+    document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
+      if (!supervisorUnlocked) return;
+      DB.duplicateAlerts = [];
+      audit('duplicados.limpiar', 'Alertas de duplicados marcadas como revisadas');
+      saveDB();
+      renderSupervisorArea();
+      toast('Alertas de duplicados limpiadas.');
     });
 
     document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
