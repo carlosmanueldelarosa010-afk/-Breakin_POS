@@ -2383,9 +2383,15 @@
 
       const endpoint = getSyncEndpoint();
       try {
+        const currentUsr = DB.usuarios.find(u => u.id === DB.ctx.usuario_id) || {};
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-user-id': DB.ctx.usuario_id || '',
+            'x-user-role': currentUsr.rol || 'cajero',
+            'x-branch-id': DB.ctx.sucursal_id || 'suc-1'
+          },
           body: JSON.stringify({
             empresa_id: DB.empresas?.[0]?.id || 'emp-1',
             sucursal_id: DB.ctx.sucursal_id,
