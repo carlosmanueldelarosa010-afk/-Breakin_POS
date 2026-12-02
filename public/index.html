@@ -140,6 +140,33 @@
       color: var(--primary-ink);
       border-color: var(--primary);
     }
+
+    /* Montos rápidos de referencia */
+    .quick-amounts-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .quick-amt-btn {
+      padding: 5px 9px;
+      font-size: 11.5px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .quick-amt-btn:hover {
+      border-color: var(--primary);
+      color: var(--accent);
+      background: var(--surface-3);
+    }
+    .quick-amt-btn.active {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--primary);
+      color: var(--accent);
+    }
+
     .pill {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
@@ -401,12 +428,14 @@
     .total-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 10px; }
     .total-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 12.5px; }
     .total-row.grand { font-size: 17px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; color: var(--accent); }
-    .verifon-box {
+    .verifon-summary-banner {
       margin-top: 10px;
       background: rgba(6, 182, 212, 0.08);
       border: 1px solid rgba(6, 182, 212, 0.35);
       border-radius: 10px;
-      padding: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--accent);
     }
     .denom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
     .denom-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--surface-2); }
@@ -668,6 +697,9 @@
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
       display: none; align-items: center; justify-content: center; z-index: 95; padding: 16px;
     }
+    #verifonPopupModal {
+      z-index: 105;
+    }
     .modal-card {
       width: 100%; max-width: 340px; background: #ffffff; color: #111827;
       border-radius: 8px; padding: 14px 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
@@ -884,6 +916,31 @@
     </div>
   </div>
 
+  <!-- Modal Emergente de Código de Ticket del Verifón (Tarjeta -> Luego Factura) -->
+  <div class="modal-backdrop" id="verifonPopupModal">
+    <div class="dark-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="font-size:16px; font-weight:800;">Pago con Tarjeta · Código de Ticket</div>
+        <button type="button" class="small secondary" id="btnCloseVerifonModal">✕</button>
+      </div>
+      <div class="muted" style="margin-bottom:12px;">
+        Ingresa el código o número de ticket aprobado por el verifón. Al confirmar se emitirá la factura y se abrirá la ventana para imprimir.
+      </div>
+      <div class="kpi-box" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+        <span class="muted">Total a cobrar</span>
+        <span class="mono" style="font-size:16px; font-weight:800; color:var(--accent);" id="verifonPopupTotalTxt">RD$ 0.00</span>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="muted">Código / Número de ticket del verifón</label>
+        <input id="verifonPopupInput" placeholder="Ej. VF-884920 o 001492" class="mono" style="width:100%; margin-top:4px; font-size:14px;" />
+      </div>
+      <div class="row-flex" style="justify-content:flex-end;">
+        <button type="button" class="secondary small" id="btnCancelVerifonModal">Cancelar</button>
+        <button type="button" class="primary small" id="btnConfirmVerifonAndPrint">Confirmar y Abrir Factura</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Opciones / Sabores / Toppings del Ítem -->
   <div class="modal-backdrop" id="itemOptionsModal">
     <div class="dark-modal-card">
@@ -1095,9 +1152,8 @@
             <div class="row-flex" id="posPaymentMethodsWrap"></div>
           </div>
 
-          <div class="verifon-box" id="verifonTicketBox" style="display:none;">
-            <label class="muted">Número de ticket del verifón (requerido para tarjeta)</label>
-            <input id="posVerifonTicket" placeholder="Ej. VF-884920" class="mono" style="width:100%; margin-top:4px;" />
+          <div class="verifon-summary-banner" id="verifonSummaryBanner" style="display:none;">
+            Al pulsar <b>Cobrar</b> se abrirá la ventana para ingresar el <b>código del ticket del verifón</b> y luego se mostrará la <b>factura para imprimir</b>.
           </div>
 
           <div class="grid cols-2" style="margin-top:10px;">
@@ -1113,6 +1169,8 @@
               <input type="text" id="payDevolver" value="RD$ 0.00" readonly class="mono" style="width:100%; background: var(--bg); font-weight: 700;" />
             </div>
           </div>
+
+          <div id="quickReferenceAmountsWrap" class="quick-amounts-wrap" title="Montos rápidos de referencia"></div>
 
           <div style="margin-top:12px;">
             <button type="button" class="primary btn-charge-main" id="btnCobrarVenta">
@@ -1536,7 +1594,7 @@
                 </div>
                 <div style="flex:1; min-width:220px;">
                   <input type="file" id="cfgLogoFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
-                  <div class="muted" style="margin-top:4px;">PNG, JPG, WEBP o SVG (recomendado fondo claro o transparente, hasta 600 KB).</div>
+                  <div class="muted" style="margin-top:4px;">PNG, JPG, WEBP o SVG (recomendado fondo claro o transparente, hasta 650 KB).</div>
                   <div class="row-flex" style="margin-top:8px;">
                     <button type="button" class="danger small" id="btnRemoveLogo">Quitar Logo</button>
                   </div>
@@ -1661,7 +1719,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v11';
+    const STORAGE_KEY = 'breakpos.fase1.v12';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -1694,6 +1752,7 @@
     let pendingNextUserAfterClose = false;
     let isChargingSale = false;
     let draftLogoDataUrl = '';
+    let pendingCardSaleContext = null;
 
     const seedData = () => ({
       online: true,
@@ -1763,7 +1822,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v11', detalle: 'Inicializado con presentación de empresa, logo en factura y ticket térmico e-CF' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v12', detalle: 'Montos rápidos de referencia y flujo modal de tarjeta -> factura' }
       ],
       session: {
         authenticated: false,
@@ -1779,7 +1838,7 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
@@ -2431,11 +2490,49 @@
       return DB.metodos_pago.find(m => m.id === selectedPayMethodId) || DB.metodos_pago[0] || { id: 'pm-efectivo', nombre: 'Efectivo', es_efectivo: true, es_tarjeta: false };
     }
 
+    function renderQuickReferenceAmounts() {
+      const wrap = document.getElementById('quickReferenceAmountsWrap');
+      if (!wrap) return;
+      const total = calcTotales().total;
+      const recibidoActual = Number(document.getElementById('payRecibido').value) || 0;
+
+      if (total <= 0) {
+        wrap.innerHTML = '';
+        return;
+      }
+
+      const candidates = new Set();
+      candidates.add(Number(total.toFixed(2)));
+      const round50 = Math.ceil(total / 50) * 50;
+      const round100 = Math.ceil(total / 100) * 100;
+      const round200 = Math.ceil(total / 200) * 200;
+      [round50, round100, round200].forEach(v => {
+        if (v >= total) candidates.add(v);
+      });
+      [500, 1000, 2000].forEach(bill => {
+        if (bill >= total) candidates.add(bill);
+      });
+
+      const list = Array.from(candidates).sort((a, b) => a - b).slice(0, 6);
+      wrap.innerHTML = list.map((amt, idx) => {
+        const isExact = idx === 0 && Math.abs(amt - total) < 0.005;
+        const active = Math.abs(recibidoActual - amt) < 0.005 ? 'active' : '';
+        const label = isExact ? `Exacto (${fmtNum(amt)})` : `RD$ ${fmtNum(amt)}`;
+        return `<button type="button" class="quick-amt-btn mono ${active}" onclick="applyQuickReferenceAmount(${amt})">${label}</button>`;
+      }).join('');
+    }
+
+    function applyQuickReferenceAmount(amount) {
+      document.getElementById('payRecibido').value = Number(amount).toFixed(2);
+      updateDevolver();
+      renderQuickReferenceAmounts();
+    }
+
     function updateVerifonVisibility() {
       const pm = getSelectedPaymentMethodObj();
-      const box = document.getElementById('verifonTicketBox');
+      const banner = document.getElementById('verifonSummaryBanner');
       const isCard = esMetodoTarjeta(pm);
-      box.style.display = isCard ? 'block' : 'none';
+      if (banner) banner.style.display = isCard ? 'block' : 'none';
       if (isCard) {
         const total = calcTotales().total;
         const recInp = document.getElementById('payRecibido');
@@ -2444,6 +2541,7 @@
           updateDevolver();
         }
       }
+      renderQuickReferenceAmounts();
     }
 
     function renderPaymentMethodChips() {
@@ -2471,6 +2569,7 @@
       const total = calcTotales().total;
       document.getElementById('payRecibido').value = total.toFixed(2);
       updateDevolver();
+      renderQuickReferenceAmounts();
       toast('Monto exacto aplicado.');
     }
 
@@ -3028,6 +3127,7 @@
       const btnMonto = document.getElementById('btnCobrarMontoTxt');
       if (btnMonto) btnMonto.textContent = fmt(t.total);
       updateDevolver();
+      renderQuickReferenceAmounts();
     }
 
     function changeQty(idx, delta) {
@@ -3041,6 +3141,176 @@
       DB.cart.splice(idx, 1);
       saveDB();
       renderCart();
+    }
+
+    function openVerifonPopup(ctx) {
+      pendingCardSaleContext = ctx;
+      document.getElementById('verifonPopupTotalTxt').textContent = fmt(ctx.t.total);
+      const inp = document.getElementById('verifonPopupInput');
+      inp.value = '';
+      document.getElementById('verifonPopupModal').style.display = 'flex';
+      setTimeout(() => inp.focus(), 40);
+    }
+
+    function closeVerifonPopup(cancelado = false) {
+      document.getElementById('verifonPopupModal').style.display = 'none';
+      document.getElementById('verifonPopupInput').value = '';
+      if (cancelado && pendingCardSaleContext) {
+        registrarErrorTurno(
+          'Cobro con tarjeta cancelado',
+          'Se cerró la ventana del código de ticket del verifón sin completar el cobro.'
+        );
+      }
+      pendingCardSaleContext = null;
+    }
+
+    function confirmVerifonAndFinalizeSale() {
+      if (!pendingCardSaleContext) return;
+      const ticketCode = document.getElementById('verifonPopupInput').value.trim();
+      if (!ticketCode) {
+        registrarErrorTurno(
+          'Ticket de verifón faltante',
+          'Intentó confirmar el pago con tarjeta sin ingresar el código del ticket del verifón.'
+        );
+        return toast('Ingresa el código del ticket del verifón.');
+      }
+      const ctx = pendingCardSaleContext;
+      pendingCardSaleContext = null;
+      document.getElementById('verifonPopupModal').style.display = 'none';
+      document.getElementById('verifonPopupInput').value = '';
+      ejecutarCobroFinal(ctx, ticketCode);
+    }
+
+    function ejecutarCobroFinal(ctx, verifonTicket = '') {
+      const { trn, tipoEcf, ncfMod, cliRnc, cliEmpresa, recibido, devolver, metodo, esTarjeta, t, mesa } = ctx;
+      const secPreview = DB.secuencias_ncf.find(s => s.tipo_ecf === tipoEcf);
+      const ncfPreview = secPreview ? (tipoEcf + String(secPreview.secuencia_actual).padStart(10, '0')) : '';
+
+      const dupCheck = verificarPosibleDuplicado({
+        ncf: ncfPreview,
+        verifonTicket,
+        total: t.total,
+        metodoNombre: metodo.nombre,
+        mesa,
+        detalles: DB.cart
+      });
+
+      if (dupCheck) {
+        registrarAlertaDuplicado({
+          motivo: dupCheck.motivo,
+          referencia: dupCheck.referencia,
+          monto: t.total,
+          detalle: dupCheck.detalle
+        });
+        toast(`Bloqueado: ${dupCheck.motivo}. Se notificó al supervisor.`);
+        return;
+      }
+
+      let cliId = document.getElementById('posCliente').value;
+      if (tipoE31 && cliRnc) {
+        cliId = guardarClienteConRncSiAplica(cliId, cliEmpresa, cliRnc);
+      }
+      const cliObj = DB.clientes.find(c => c.id === cliId);
+      const ncf = nextNcf(tipoEcf);
+      const alm = getAlmacenActual();
+      const empActual = DB.empresas[0] || {};
+      const ventaId = crypto.randomUUID ? crypto.randomUUID() : ('vta-' + Date.now());
+
+      const detalles = DB.cart.map((it, i) => {
+        const prod = DB.productos.find(p => p.id === it.producto_id);
+        const sub = Number((it.cantidad * it.precio_unitario).toFixed(2));
+        const tax = it.itbis_aplicable ? Number((sub * 0.18).toFixed(2)) : 0;
+        return {
+          id: `${ventaId}-det-${i + 1}`,
+          producto_id: it.producto_id,
+          descripcion: it.nombre,
+          opciones: it.opciones || '',
+          cantidad: it.cantidad,
+          precio_unitario: it.precio_unitario,
+          costo_unitario: Number(prod?.costo_promedio || 0),
+          descuento: 0,
+          itbis: tax,
+          total_linea: Number((sub + tax).toFixed(2))
+        };
+      });
+
+      const createdAt = Date.now();
+      const venta = {
+        id: ventaId,
+        turno_id: trn.id,
+        caja_id: DB.ctx.caja_id,
+        sucursal_id: DB.ctx.sucursal_id,
+        almacen_id: alm.id,
+        cajero_id: trn.usuario_id || DB.ctx.usuario_id,
+        vendedor_id: trn.usuario_id || DB.ctx.usuario_id,
+        cliente_id: cliId,
+        cliente_nombre: cliObj ? cliObj.nombre : (cliEmpresa || 'CONSUMIDOR FINAL'),
+        cliente_empresa: cliEmpresa,
+        cliente_rnc: cliRnc,
+        empresa_logo_data_url: empActual.logo_data_url || '',
+        mesa,
+        tipo_ecf: tipoEcf,
+        ncf,
+        ncf_modificado: tipoEcf === 'E34' ? ncfMod : null,
+        subtotal: t.subtotal,
+        descuento: t.desc,
+        itbis: t.itbis,
+        total: t.total,
+        metodo_pago_id: metodo.id,
+        metodo_pago_nombre: metodo.nombre,
+        es_tarjeta: esTarjeta,
+        verifon_ticket: esTarjeta ? verifonTicket : '',
+        codigo_seguridad: generateSecurityCode(`${ncf}|${t.total}|${createdAt}`),
+        recibido,
+        devuelta: devolver,
+        detalles,
+        estado: 'completada',
+        created_at: createdAt
+      };
+
+      const esNotaCredito = tipoEcf === 'E34';
+      for (const it of DB.cart) {
+        moverKardex({
+          productoId: it.producto_id,
+          almacenId: alm.id,
+          tipoMov: esNotaCredito ? 'devolucion_venta' : 'salida_venta',
+          cantidad: it.cantidad,
+          ref: ncf
+        });
+      }
+
+      if (metodo.es_efectivo) {
+        const netoEfectivo = Math.max(0, Number((recibido - devolver).toFixed(2)));
+        trn.efectivo_esperado = Number((trn.efectivo_esperado + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
+      }
+
+      if (esTarjeta) {
+        trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + (esNotaCredito ? -1 : 1);
+        trn.monto_tarjeta_turno = Number(((trn.monto_tarjeta_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
+      }
+
+      trn.conteo_ventas = Number(trn.conteo_ventas || 0) + (esNotaCredito ? -1 : 1);
+      trn.monto_ventas_turno = Number(((trn.monto_ventas_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
+
+      DB.cotizaciones.forEach(c => {
+        if (c.mesa === mesa && c.estado === 'abierta') c.estado = 'cobrada';
+      });
+
+      DB.ventas.unshift(venta);
+      enqueueSync('ventas', venta);
+      audit('venta.emitir', `${ncf} · ${mesa} · ${metodo.nombre}${esTarjeta ? ' (Verifón ' + verifonTicket + ')' : ''} por ${fmt(t.total)}`);
+
+      DB.cart = [];
+      document.getElementById('posDescuento').value = 0;
+      document.getElementById('payRecibido').value = 0;
+      document.getElementById('payDevolver').value = fmt(0);
+      document.getElementById('posNcfMod').value = '';
+
+      saveDB();
+      renderAll();
+      document.getElementById('posCliente').value = cliId;
+      abrirTicketModal(venta);
+      toast(`Venta cobrada (${mesa}) · ${ncf}`);
     }
 
     function cobrarVenta() {
@@ -3076,17 +3346,6 @@
 
         const { recibido, devolver, metodo } = updateDevolver();
         const esTarjeta = esMetodoTarjeta(metodo);
-        const verifonTicket = document.getElementById('posVerifonTicket').value.trim();
-
-        if (esTarjeta && !verifonTicket) {
-          registrarErrorTurno(
-            'Ticket de verifón faltante',
-            `Seleccionó ${metodo.nombre} sin registrar el número de ticket del verifón.`
-          );
-          toast('Ingresa el número de ticket del verifón para pagos con tarjeta.');
-          return;
-        }
-
         const t = calcTotales();
         if (recibido < t.total) {
           registrarErrorTurno(
@@ -3098,135 +3357,14 @@
         }
 
         const mesa = document.getElementById('posMesa').value || 'M1';
-        const secPreview = DB.secuencias_ncf.find(s => s.tipo_ecf === tipoEcf);
-        const ncfPreview = secPreview ? (tipoEcf + String(secPreview.secuencia_actual).padStart(10, '0')) : '';
+        const ctx = { trn, tipoEcf, ncfMod, cliRnc, cliEmpresa, recibido, devolver, metodo, esTarjeta, t, mesa };
 
-        const dupCheck = verificarPosibleDuplicado({
-          ncf: ncfPreview,
-          verifonTicket,
-          total: t.total,
-          metodoNombre: metodo.nombre,
-          mesa,
-          detalles: DB.cart
-        });
-
-        if (dupCheck) {
-          registrarAlertaDuplicado({
-            motivo: dupCheck.motivo,
-            referencia: dupCheck.referencia,
-            monto: t.total,
-            detalle: dupCheck.detalle
-          });
-          toast(`Bloqueado: ${dupCheck.motivo}. Se notificó al supervisor.`);
+        if (esTarjeta) {
+          openVerifonPopup(ctx);
           return;
         }
 
-        let cliId = document.getElementById('posCliente').value;
-        if (tipoEcf === 'E31' && cliRnc) {
-          cliId = guardarClienteConRncSiAplica(cliId, cliEmpresa, cliRnc);
-        }
-        const cliObj = DB.clientes.find(c => c.id === cliId);
-        const ncf = nextNcf(tipoEcf);
-        const alm = getAlmacenActual();
-        const empActual = DB.empresas[0] || {};
-        const ventaId = crypto.randomUUID ? crypto.randomUUID() : ('vta-' + Date.now());
-
-        const detalles = DB.cart.map((it, i) => {
-          const prod = DB.productos.find(p => p.id === it.producto_id);
-          const sub = Number((it.cantidad * it.precio_unitario).toFixed(2));
-          const tax = it.itbis_aplicable ? Number((sub * 0.18).toFixed(2)) : 0;
-          return {
-            id: `${ventaId}-det-${i + 1}`,
-            producto_id: it.producto_id,
-            descripcion: it.nombre,
-            opciones: it.opciones || '',
-            cantidad: it.cantidad,
-            precio_unitario: it.precio_unitario,
-            costo_unitario: Number(prod?.costo_promedio || 0),
-            descuento: 0,
-            itbis: tax,
-            total_linea: Number((sub + tax).toFixed(2))
-          };
-        });
-
-        const createdAt = Date.now();
-        const venta = {
-          id: ventaId,
-          turno_id: trn.id,
-          caja_id: DB.ctx.caja_id,
-          sucursal_id: DB.ctx.sucursal_id,
-          almacen_id: alm.id,
-          cajero_id: trn.usuario_id || DB.ctx.usuario_id,
-          vendedor_id: trn.usuario_id || DB.ctx.usuario_id,
-          cliente_id: cliId,
-          cliente_nombre: cliObj ? cliObj.nombre : (cliEmpresa || 'CONSUMIDOR FINAL'),
-          cliente_empresa: cliEmpresa,
-          cliente_rnc: cliRnc,
-          empresa_logo_data_url: empActual.logo_data_url || '',
-          mesa,
-          tipo_ecf: tipoEcf,
-          ncf,
-          ncf_modificado: tipoEcf === 'E34' ? ncfMod : null,
-          subtotal: t.subtotal,
-          descuento: t.desc,
-          itbis: t.itbis,
-          total: t.total,
-          metodo_pago_id: metodo.id,
-          metodo_pago_nombre: metodo.nombre,
-          es_tarjeta: esTarjeta,
-          verifon_ticket: esTarjeta ? verifonTicket : '',
-          codigo_seguridad: generateSecurityCode(`${ncf}|${t.total}|${createdAt}`),
-          recibido,
-          devuelta: devolver,
-          detalles,
-          estado: 'completada',
-          created_at: createdAt
-        };
-
-        const esNotaCredito = tipoEcf === 'E34';
-        for (const it of DB.cart) {
-          moverKardex({
-            productoId: it.producto_id,
-            almacenId: alm.id,
-            tipoMov: esNotaCredito ? 'devolucion_venta' : 'salida_venta',
-            cantidad: it.cantidad,
-            ref: ncf
-          });
-        }
-
-        if (metodo.es_efectivo) {
-          const netoEfectivo = Math.max(0, Number((recibido - devolver).toFixed(2)));
-          trn.efectivo_esperado = Number((trn.efectivo_esperado + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
-        }
-
-        if (esTarjeta) {
-          trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + (esNotaCredito ? -1 : 1);
-          trn.monto_tarjeta_turno = Number(((trn.monto_tarjeta_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
-        }
-
-        trn.conteo_ventas = Number(trn.conteo_ventas || 0) + (esNotaCredito ? -1 : 1);
-        trn.monto_ventas_turno = Number(((trn.monto_ventas_turno || 0) + (esNotaCredito ? -t.total : t.total)).toFixed(2));
-
-        DB.cotizaciones.forEach(c => {
-          if (c.mesa === mesa && c.estado === 'abierta') c.estado = 'cobrada';
-        });
-
-        DB.ventas.unshift(venta);
-        enqueueSync('ventas', venta);
-        audit('venta.emitir', `${ncf} · ${mesa} · ${metodo.nombre}${esTarjeta ? ' (Verifón ' + verifonTicket + ')' : ''} por ${fmt(t.total)}`);
-
-        DB.cart = [];
-        document.getElementById('posDescuento').value = 0;
-        document.getElementById('payRecibido').value = 0;
-        document.getElementById('payDevolver').value = fmt(0);
-        document.getElementById('posNcfMod').value = '';
-        document.getElementById('posVerifonTicket').value = '';
-
-        saveDB();
-        renderAll();
-        document.getElementById('posCliente').value = cliId;
-        abrirTicketModal(venta);
-        toast(`Venta cobrada (${mesa}) · ${ncf}`);
+        ejecutarCobroFinal(ctx, '');
       } finally {
         isChargingSale = false;
       }
@@ -4146,6 +4284,13 @@
       if (e.key === 'Enter') submitGateOpenShift();
     });
 
+    document.getElementById('btnCloseVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
+    document.getElementById('btnCancelVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
+    document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
+    document.getElementById('verifonPopupInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') confirmVerifonAndFinalizeSale();
+    });
+
     document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileChange);
     document.getElementById('btnRemoveLogo').addEventListener('click', removeLogoDraft);
 
@@ -4219,7 +4364,10 @@
     document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
     document.getElementById('posCliente').addEventListener('change', syncClienteFieldsFromSelect);
     document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
-    document.getElementById('payRecibido').addEventListener('input', updateDevolver);
+    document.getElementById('payRecibido').addEventListener('input', () => {
+      updateDevolver();
+      renderQuickReferenceAmounts();
+    });
     document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
     document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
 
