@@ -1291,8 +1291,12 @@
       <span>2. Seguimiento y Cierre</span>
       <span class="muted mono">RD$</span>
     </button>
+    <button type="button" class="nav-item-btn" data-tab="historial">
+      <span>3. Historial de Ventas</span>
+      <span class="muted mono">NCF</span>
+    </button>
     <button type="button" class="nav-item-btn" data-tab="delivery_hist">
-      <span>3. PedidosYa / Uber Eats</span>
+      <span>4. PedidosYa / Uber Eats</span>
       <span class="pill py mono" id="drawerDeliveryCountBadge">0</span>
     </button>
   </aside>
@@ -1518,6 +1522,73 @@
         </div>
         <div class="row-flex" style="margin-top:12px;">
           <button type="button" class="warn" id="btnCerrarTurno">Cerrar e Imprimir Ticket de Cierre</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h3>
+          <span>Gastos Menores de Heladería (Turno Actual)</span>
+          <span class="pill warn mono" id="gastosTurnoTotalPill">Gastos: RD$ 0.00</span>
+        </h3>
+        <div class="muted" style="margin-bottom:10px;">
+          Registra compras rápidas del día (hielo, vasos/cucharitas, frutas, limpieza). Si sale de caja, descuenta el efectivo esperado del turno.
+        </div>
+        <div class="grid cols-3" style="margin-bottom:10px;">
+          <div>
+            <label class="muted">Concepto / Detalle</label>
+            <input id="gastoConceptoInput" placeholder="Ej. 4 bolsas de hielo, tapas vasos..." style="width:100%; margin-top:4px;" />
+          </div>
+          <div>
+            <label class="muted">Categoría de heladería</label>
+            <select id="gastoCategoriaSelect" style="width:100%; margin-top:4px;">
+              <option value="Hielo y frío">Hielo y frío</option>
+              <option value="Vasos, conos y empaques">Vasos, conos y empaques</option>
+              <option value="Frutas y toppings">Frutas y toppings</option>
+              <option value="Limpieza y operación">Limpieza y operación</option>
+            </select>
+          </div>
+          <div>
+            <label class="muted">Monto RD$ y origen</label>
+            <div class="row-flex" style="margin-top:4px;">
+              <input type="number" id="gastoMontoInput" placeholder="0.00" min="0.01" step="0.01" class="mono" style="width:110px;" />
+              <select id="gastoOrigenSelect" style="flex:1; min-width:110px;">
+                <option value="caja">Sale de Caja (Efectivo)</option>
+                <option value="caja_chica">Caja Chica / Externo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row-flex" style="margin-bottom:10px;">
+          <button type="button" class="primary small" id="btnRegistrarGastoMenor">Registrar Gasto Menor</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Concepto</th>
+              <th>Categoría</th>
+              <th>Origen</th>
+              <th class="right">Monto</th>
+              <th class="right">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="gastosMenoresTurnoBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <h3>
+          <span>Exportación Rápida de Reportes (606, 607, 608 y Cierre)</span>
+          <span class="pill ok mono">CSV / JSON</span>
+        </h3>
+        <div class="muted" style="margin-bottom:10px;">
+          Descarga al instante los reportes fiscales DGII (606 compras/gastos, 607 ventas/e-CF, 608 comprobantes anulados/NC) o el resumen del cierre del turno actual.
+        </div>
+        <div class="row-flex">
+          <button type="button" class="secondary small" onclick="exportarReporteRapido('606')">Exportar 606 (Gastos/Compras)</button>
+          <button type="button" class="secondary small" onclick="exportarReporteRapido('607')">Exportar 607 (Ventas/e-CF)</button>
+          <button type="button" class="secondary small" onclick="exportarReporteRapido('608')">Exportar 608 (Anulados/NC)</button>
+          <button type="button" class="primary small" onclick="exportarReporteRapido('cierre')">Exportar Cierre de Turno</button>
         </div>
       </div>
     </section>
@@ -2125,6 +2196,7 @@
       syncQueue: [],
       duplicateAlerts: [],
       deliveryOrders: [],
+      gastos_menores: [],
       welcome_message: '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.',
       empresas: [{
         id: 'emp-1',
@@ -2216,6 +2288,7 @@
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
           if (!Array.isArray(parsed.deliveryOrders)) parsed.deliveryOrders = [];
+          if (!Array.isArray(parsed.gastos_menores)) parsed.gastos_menores = [];
           if (Array.isArray(parsed.productos)) {
             parsed.productos.forEach(p => {
               if (typeof p.max_toppings !== 'number') p.max_toppings = isIceCreamCategoria(p.categoria) ? 2 : 0;
@@ -3677,16 +3750,6 @@
       document.getElementById('itemOptionsModal').style.display = 'none';
     }
 
-    function appendQuickNote(noteText) {
-      const inp = document.getElementById('modCustomInput');
-      if (!inp) return;
-      const parts = inp.value.split(',').map(s => s.trim()).filter(Boolean);
-      if (!parts.includes(noteText)) {
-        parts.push(noteText);
-        inp.value = parts.join(', ');
-      }
-    }
-
     function saveItemOptionsModal() {
       const customText = document.getElementById('modCustomInput').value.trim();
 
@@ -4030,6 +4093,16 @@
       toast(isDelivery ? `Pedido ${orderNum} (${canal}) registrado · ${ncf}` : `Venta cobrada (${mesa}) · ${ncf}`);
     }
 
+    function appendQuickNote(noteText) {
+      const inp = document.getElementById('modCustomInput');
+      if (!inp) return;
+      const parts = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!parts.includes(noteText)) {
+        parts.push(noteText);
+        inp.value = parts.join(', ');
+      }
+    }
+
     function validarStockCarrito(almacenId = getAlmacenActual().id) {
       const requeridos = new Map();
       for (const item of DB.cart) {
@@ -4049,6 +4122,222 @@
         }
       }
       return { ok: true };
+    }
+
+    function registrarGastoMenor() {
+      const trn = getTurnoAbierto();
+      if (!trn) return toast('Abre un turno para registrar gastos menores.');
+      const concepto = (document.getElementById('gastoConceptoInput')?.value || '').trim();
+      const categoria = document.getElementById('gastoCategoriaSelect')?.value || 'Operación';
+      const monto = Number(document.getElementById('gastoMontoInput')?.value || 0);
+      const origen = document.getElementById('gastoOrigenSelect')?.value || 'caja';
+
+      if (!concepto) return toast('Ingresa el concepto del gasto.');
+      if (isNaN(monto) || monto <= 0) return toast('Ingresa un monto mayor a 0.');
+
+      const gasto = {
+        id: 'gst-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        turno_id: trn.id,
+        usuario_id: trn.usuario_id || DB.ctx.usuario_id,
+        sucursal_id: DB.ctx.sucursal_id,
+        caja_id: DB.ctx.caja_id,
+        concepto,
+        categoria,
+        monto: Number(monto.toFixed(2)),
+        origen,
+        created_at: Date.now()
+      };
+
+      if (!Array.isArray(DB.gastos_menores)) DB.gastos_menores = [];
+      DB.gastos_menores.unshift(gasto);
+
+      if (origen === 'caja') {
+        trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) - gasto.monto).toFixed(2));
+      }
+
+      enqueueSync('gastos_menores', gasto);
+      audit('gasto_menor.registrar', `${concepto} (${categoria}) · ${fmt(gasto.monto)} · ${origen}`);
+      document.getElementById('gastoConceptoInput').value = '';
+      document.getElementById('gastoMontoInput').value = '';
+      saveDB();
+      renderAll();
+      toast(`Gasto menor registrado (${fmt(gasto.monto)}).`);
+    }
+
+    function eliminarGastoMenor(gastoId) {
+      if (!Array.isArray(DB.gastos_menores)) return;
+      const idx = DB.gastos_menores.findIndex(g => g.id === gastoId);
+      if (idx === -1) return;
+      const g = DB.gastos_menores[idx];
+      if (g.origen === 'caja') {
+        const trn = DB.turnos_caja.find(t => t.id === g.turno_id) || getTurnoAbierto();
+        if (trn) {
+          trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) + Number(g.monto || 0)).toFixed(2));
+        }
+      }
+      DB.gastos_menores.splice(idx, 1);
+      audit('gasto_menor.eliminar', `${g.concepto} · ${fmt(g.monto)}`);
+      saveDB();
+      renderAll();
+      toast('Gasto menor eliminado.');
+    }
+
+    function renderGastosMenoresTurno() {
+      const tbody = document.getElementById('gastosMenoresTurnoBody');
+      const pill = document.getElementById('gastosTurnoTotalPill');
+      if (!tbody || !pill) return;
+
+      const trn = getTurnoAbierto();
+      const allGastos = Array.isArray(DB.gastos_menores) ? DB.gastos_menores : [];
+      const lista = trn ? allGastos.filter(g => g.turno_id === trn.id) : allGastos.slice(0, 10);
+      const totalGastos = lista.reduce((sum, g) => sum + Number(g.monto || 0), 0);
+      pill.textContent = `Gastos: ${fmt(totalGastos)}`;
+
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="muted">Sin gastos menores registrados en este turno</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(g => {
+        const hora = new Date(g.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const origenTxt = g.origen === 'caja' ? 'Caja (Efectivo)' : 'Caja Chica';
+        return `
+          <tr>
+            <td class="muted mono">${hora}</td>
+            <td><b>${g.concepto}</b></td>
+            <td>${g.categoria}</td>
+            <td><span class="pill ${g.origen === 'caja' ? 'warn' : 'ok'}">${origenTxt}</span></td>
+            <td class="right mono"><b>${fmt(g.monto)}</b></td>
+            <td class="right">
+              <button type="button" class="small danger" onclick="eliminarGastoMenor('${g.id}')">Quitar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function csvEscape(val) {
+      const s = String(val ?? '');
+      if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function descargarArchivoCsv(filename, headers, rows) {
+      const lines = [
+        headers.map(csvEscape).join(','),
+        ...rows.map(r => r.map(csvEscape).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportarReporteRapido(tipo) {
+      const emp = DB.empresas[0] || {};
+      const rncEmp = emp.rnc || '';
+      const fechaHoy = new Date().toISOString().slice(0, 10);
+
+      if (tipo === '606') {
+        const gastos = Array.isArray(DB.gastos_menores) ? DB.gastos_menores : [];
+        const rows = gastos.map(g => {
+          const montoTotal = Number(g.monto || 0);
+          const base = Number((montoTotal / 1.18).toFixed(2));
+          const itbis = Number((montoTotal - base).toFixed(2));
+          const fStr = new Date(g.created_at || Date.now()).toISOString().slice(0, 10);
+          return [rncEmp, g.categoria || 'Gastos Menores', fStr, g.concepto, base.toFixed(2), itbis.toFixed(2), montoTotal.toFixed(2), g.origen || 'caja'];
+        });
+        descargarArchivoCsv(
+          `reporte-606-gastos-${fechaHoy}.csv`,
+          ['RNC_Empresa', 'Categoria', 'Fecha', 'Concepto', 'Monto_Gravado', 'ITBIS_Facturado', 'Monto_Total', 'Origen'],
+          rows
+        );
+        audit('reporte.exportar_606', `${rows.length} registro(s)`);
+        return toast(`Reporte 606 exportado (${rows.length} gasto(s)).`);
+      }
+
+      if (tipo === '607') {
+        const ventas607 = DB.ventas.filter(v => v.estado === 'completada' && v.tipo_ecf !== 'E34');
+        const rows = ventas607.map(v => {
+          const fStr = new Date(v.created_at || Date.now()).toISOString().slice(0, 10);
+          return [
+            v.cliente_rnc || '',
+            v.tipo_ecf || 'E32',
+            v.ncf || '',
+            fStr,
+            Number(v.subtotal || 0).toFixed(2),
+            Number(v.itbis || 0).toFixed(2),
+            Number(v.total || 0).toFixed(2),
+            v.metodo_pago_nombre || ''
+          ];
+        });
+        descargarArchivoCsv(
+          `reporte-607-ventas-${fechaHoy}.csv`,
+          ['RNC_Cliente', 'Tipo_eCF', 'NCF', 'Fecha', 'Monto_Facturado', 'ITBIS_Facturado', 'Total', 'Metodo_Pago'],
+          rows
+        );
+        audit('reporte.exportar_607', `${rows.length} factura(s)`);
+        return toast(`Reporte 607 exportado (${rows.length} venta(s)).`);
+      }
+
+      if (tipo === '608') {
+        const anuladasONc = DB.ventas.filter(v => v.estado === 'anulada' || v.tipo_ecf === 'E34');
+        const rows = anuladasONc.map(v => {
+          const fStr = new Date(v.created_at || Date.now()).toISOString().slice(0, 10);
+          const tipoAnul = v.tipo_ecf === 'E34' ? '01-Nota de Credito (E34)' : '02-Factura Anulada';
+          return [v.ncf || '', fStr, tipoAnul, Number(v.total || 0).toFixed(2), v.ncf_modificado || ''];
+        });
+        descargarArchivoCsv(
+          `reporte-608-anulados-${fechaHoy}.csv`,
+          ['NCF', 'Fecha', 'Tipo_Anulacion', 'Monto', 'NCF_Modificado'],
+          rows
+        );
+        audit('reporte.exportar_608', `${rows.length} registro(s)`);
+        return toast(`Reporte 608 exportado (${rows.length} registro(s)).`);
+      }
+
+      if (tipo === 'cierre') {
+        const trn = getTurnoAbierto() || DB.turnos_caja.find(t => t.estado === 'cerrado') || {};
+        const empNom = DB.usuarios.find(u => u.id === trn.usuario_id)?.nombre || '-';
+        const cajNom = DB.cajas.find(c => c.id === trn.caja_id)?.nombre || '-';
+        const gastosTurno = (Array.isArray(DB.gastos_menores) ? DB.gastos_menores : [])
+          .filter(g => trn.id && g.turno_id === trn.id)
+          .reduce((s, g) => s + Number(g.monto || 0), 0);
+        const rows = [[
+          trn.id || '',
+          trn.estado || 'sin_turno',
+          empNom,
+          cajNom,
+          Number(trn.fondo_inicial || 0).toFixed(2),
+          Number(trn.efectivo_esperado || 0).toFixed(2),
+          Number(trn.efectivo_contado || 0).toFixed(2),
+          Number(trn.diferencia || 0).toFixed(2),
+          Number(trn.conteo_ventas || 0),
+          Number(trn.monto_ventas_turno || 0).toFixed(2),
+          Number(trn.monto_tarjeta_turno || 0).toFixed(2),
+          gastosTurno.toFixed(2),
+          Array.isArray(trn.errores) ? trn.errores.length : 0
+        ]];
+        descargarArchivoCsv(
+          `cierre-turno-${fechaHoy}.csv`,
+          [
+            'Turno_ID', 'Estado', 'Empleado', 'Caja', 'Fondo_Inicial',
+            'Efectivo_Esperado', 'Efectivo_Contado', 'Diferencia',
+            'Ventas_Cantidad', 'Ventas_Monto', 'Tarjeta_Monto',
+            'Gastos_Menores_Turno', 'Fallos_Cantidad'
+          ],
+          rows
+        );
+        audit('reporte.exportar_cierre', trn.id || 'turno');
+        return toast('Cierre de turno exportado.');
+      }
     }
 
     function cobrarVenta() {
@@ -5320,6 +5609,7 @@
       });
 
       document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
+      document.getElementById('btnRegistrarGastoMenor').addEventListener('click', registrarGastoMenor);
       document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
       document.getElementById('btnClearDeliveryOrders').addEventListener('click', clearDeliveryOrdersHistory);
 
@@ -5388,6 +5678,7 @@
       renderCart();
       renderMesasPendientes();
       renderCierreTurno();
+      renderGastosMenoresTurno();
       renderHistorialVentas();
       renderDeliveryOrdersPanel();
       renderSupervisorArea();
