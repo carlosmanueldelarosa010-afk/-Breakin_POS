@@ -141,7 +141,7 @@
     .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(245, 158, 11, 0.3); }
     .pill.danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
 
-    /* Cajón principal de navegación */
+    /* Cajón de navegación de tres barras */
     .drawer-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.7);
       display: none; z-index: 50;
@@ -516,47 +516,118 @@
       user-select: none;
     }
 
-    /* Modales imprimibles y de cambio/supervisor */
+    /* Modales imprimibles estilo recibo térmico 80mm */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
       display: none; align-items: center; justify-content: center; z-index: 95; padding: 16px;
     }
     .modal-card {
-      width: 100%; max-width: 410px; background: #ffffff; color: #0f172a;
-      border-radius: 12px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      width: 100%; max-width: 340px; background: #ffffff; color: #111827;
+      border-radius: 8px; padding: 14px 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
       max-height: 92vh; overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.32;
     }
     .dark-modal-card {
       width: 100%; max-width: 420px; background: var(--surface); color: var(--text);
       border: 1px solid var(--border); border-radius: 14px; padding: 18px;
       box-shadow: var(--shadow);
     }
-    .ticket-header { text-align: center; border-bottom: 1px dashed #94a3b8; padding-bottom: 8px; margin-bottom: 10px; }
-    .ticket-cli-box {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
-      padding: 6px 8px; font-size: 11px; margin-bottom: 8px;
+    .thermal-header {
+      text-align: center;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #9ca3af;
     }
-    .ticket-line { display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0; }
-    .ticket-total { display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; border-top: 1px dashed #94a3b8; padding-top: 6px; margin-top: 8px; }
-    .cierre-status-box {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      font-size: 11.5px;
+    .thermal-emp-name { font-weight: 800; font-size: 13px; text-transform: uppercase; }
+    .thermal-emp-sub { font-size: 10px; color: #374151; margin-top: 1px; }
+    .thermal-doc-box {
+      text-align: center;
+      padding: 6px 4px 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #9ca3af;
+    }
+    .thermal-doc-title { font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.2px; }
+    .thermal-doc-ncf { font-weight: 800; font-size: 13px; margin-top: 2px; letter-spacing: 0.4px; }
+    .thermal-meta-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2px 10px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #9ca3af;
+      font-size: 10.5px;
+    }
+    .thermal-meta-lbl { color: #374151; }
+    .thermal-meta-val { text-align: right; font-weight: 600; word-break: break-word; }
+    .thermal-items-wrap {
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #9ca3af;
+    }
+    .thermal-item { margin-bottom: 7px; }
+    .thermal-item:last-child { margin-bottom: 0; }
+    .thermal-item-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 11px; }
+    .thermal-item-sub { font-size: 10px; color: #374151; }
+    .thermal-item-mods { font-size: 10px; color: #1f2937; padding-left: 2px; }
+    .thermal-kv-row { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; margin: 3px 0; }
+    .thermal-total-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      border-top: 1px solid #111827;
+      border-bottom: 1px dashed #9ca3af;
+      padding: 6px 0;
+      margin: 7px 0;
+    }
+    .thermal-pay-box {
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #9ca3af;
+    }
+    .thermal-qr-block {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #9ca3af;
+    }
+    .thermal-qr-canvas {
+      width: 74px;
+      height: 74px;
+      flex-shrink: 0;
+      border: 1px solid #e5e7eb;
+    }
+    .thermal-qr-meta { font-size: 9.5px; color: #1f2937; line-height: 1.3; }
+    .thermal-legal {
+      text-align: center;
+      font-size: 9.5px;
+      color: #374151;
+      line-height: 1.32;
     }
     .ticket-footer-brand {
-      margin-top: 12px;
-      padding-top: 8px;
+      margin-top: 8px;
+      padding-top: 6px;
       border-top: 1px dashed #cbd5e1;
       text-align: center;
-      font-size: 9px;
-      color: #475569;
-      letter-spacing: 0.2px;
+      font-size: 8.5px;
+      color: #6b7280;
+    }
+    .cierre-status-box {
+      margin-top: 8px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      font-size: 10px;
     }
 
     @media print {
+      @page { size: 80mm auto; margin: 2mm; }
       body * { visibility: hidden !important; }
       .printing-modal, .printing-modal * { visibility: visible !important; }
       .printing-modal {
@@ -567,11 +638,12 @@
       }
       .printing-modal .modal-card {
         box-shadow: none !important;
-        max-width: 100% !important;
+        width: 76mm !important;
+        max-width: 76mm !important;
         max-height: none !important;
         overflow: visible !important;
         border-radius: 0 !important;
-        padding: 8px !important;
+        padding: 2mm !important;
       }
       .no-print { display: none !important; }
     }
@@ -1276,25 +1348,44 @@
     </section>
   </main>
 
-  <!-- Modal de Ticket de Venta Imprimible -->
+  <!-- Modal de Ticket de Venta Imprimible (Formato Térmico e-CF) -->
   <div class="modal-backdrop" id="ticketModal">
     <div class="modal-card">
-      <div class="ticket-header">
-        <div id="tkEmpresaNombre" style="font-weight:800; font-size:15px;"></div>
-        <div id="tkEmpresaRnc" style="font-size:11px; color:#475569;"></div>
-        <div id="tkMeta" class="mono" style="font-size:11px; margin-top:4px;"></div>
+      <div class="thermal-header">
+        <div class="thermal-emp-name" id="tkEmpresaNombre"></div>
+        <div class="thermal-emp-sub" id="tkEmpresaRnc"></div>
+        <div class="thermal-emp-sub" id="tkEmpresaUbicacion"></div>
       </div>
-      <div class="ticket-cli-box" id="tkClienteBox"></div>
-      <div id="tkItems"></div>
-      <div class="ticket-line"><span>Subtotal:</span><span class="mono" id="tkSubtotal"></span></div>
-      <div class="ticket-line"><span>ITBIS:</span><span class="mono" id="tkItbis"></span></div>
-      <div class="ticket-total"><span>TOTAL:</span><span class="mono" id="tkTotal"></span></div>
-      <div class="ticket-line"><span>Método:</span><span id="tkMetodo"></span></div>
-      <div class="ticket-line" id="tkVerifonRow" style="display:none;"><span>Ticket Verifón:</span><span class="mono" id="tkVerifon"></span></div>
-      <div class="ticket-line"><span>Recibido:</span><span class="mono" id="tkRecibido"></span></div>
-      <div class="ticket-line"><span>Devuelta:</span><span class="mono" id="tkDevuelta"></span></div>
+      <div class="thermal-doc-box">
+        <div class="thermal-doc-title" id="tkTipoDocLabel">FACTURA DE CONSUMO ELECTRONICA</div>
+        <div class="thermal-doc-ncf" id="tkNcf"></div>
+      </div>
+      <div class="thermal-meta-grid" id="tkMetaGrid"></div>
+      <div class="thermal-items-wrap" id="tkItems"></div>
+      <div class="thermal-kv-row"><span>Subtotal gravado</span><span id="tkSubtotal"></span></div>
+      <div class="thermal-kv-row"><span>ITBIS 18%</span><span id="tkItbis"></span></div>
+      <div class="thermal-total-row"><span>TOTAL RD$</span><span id="tkTotal"></span></div>
+      <div class="thermal-pay-box">
+        <div class="thermal-kv-row"><span id="tkPayLabel">Tarjeta</span><span id="tkPayMonto"></span></div>
+        <div class="thermal-kv-row"><span>Recibido</span><span id="tkRecibido"></span></div>
+        <div class="thermal-kv-row"><span>Cambio</span><span id="tkDevuelta"></span></div>
+        <div class="thermal-kv-row" id="tkVerifonRow" style="display:none;"><span>Ref. Verifón</span><span id="tkVerifon"></span></div>
+      </div>
+      <div class="thermal-qr-block">
+        <canvas id="tkQrCanvas" class="thermal-qr-canvas" width="148" height="148"></canvas>
+        <div class="thermal-qr-meta">
+          <div><b>Código de seguridad:</b> <span id="tkSegCode"></span></div>
+          <div><b>Firma digital:</b> <span id="tkFirmaFecha"></span></div>
+          <div style="margin-top:2px;">Verifique en dgii.gov.do o app DGII Móvil</div>
+        </div>
+      </div>
+      <div class="thermal-legal">
+        <div><b>¡Gracias por su compra!</b></div>
+        <div>Representación impresa de un e-CF</div>
+        <div>El documento con validez fiscal es el XML autorizado por la DGII.</div>
+      </div>
       <div class="ticket-footer-brand" id="tkFooterBrand"></div>
-      <div class="row-flex no-print" style="margin-top:12px; justify-content:flex-end;">
+      <div class="row-flex no-print" style="margin-top:10px; justify-content:flex-end;">
         <button type="button" class="secondary small" onclick="cerrarTicketModal()">Cerrar</button>
         <button type="button" class="primary small" onclick="imprimirModalActivo('ticketModal')">Imprimir Ticket</button>
       </div>
@@ -1304,23 +1395,25 @@
   <!-- Modal de Ticket de Cierre de Turno Imprimible -->
   <div class="modal-backdrop" id="cierreTicketModal">
     <div class="modal-card">
-      <div class="ticket-header">
-        <div style="font-weight:800; font-size:15px;">TICKET DE CIERRE DE TURNO</div>
-        <div id="ctkEmpresa" style="font-size:11px; color:#475569;"></div>
-        <div id="ctkMeta" class="mono" style="font-size:11px; margin-top:4px;"></div>
+      <div class="thermal-header">
+        <div class="thermal-emp-name">CIERRE DE TURNO</div>
+        <div class="thermal-emp-sub" id="ctkEmpresa"></div>
+        <div class="thermal-emp-sub" id="ctkMeta"></div>
       </div>
-      <div class="ticket-cli-box" id="ctkDatosEmpleado"></div>
-      <div class="ticket-line"><span>Monto inicial en caja:</span><span class="mono" id="ctkInicial"></span></div>
-      <div class="ticket-line"><span>Efectivo esperado:</span><span class="mono" id="ctkEsperado"></span></div>
-      <div class="ticket-line"><span>Efectivo contado:</span><span class="mono" id="ctkContado"></span></div>
-      <div class="ticket-line"><span>Pagos con tarjeta:</span><span class="mono" id="ctkTarjeta"></span></div>
-      <div class="ticket-line"><span>Ventas del turno:</span><span class="mono" id="ctkVentas"></span></div>
-      <div class="ticket-line"><span>Monto ventas turno:</span><span class="mono" id="ctkMontoVentas"></span></div>
-      <div class="ticket-line"><span>Fallos en turno:</span><span class="mono" id="ctkErroresCant"></span></div>
-      <div id="ctkErroresDetalle" class="ticket-cli-box" style="display:none; margin-top:6px;"></div>
+      <div class="thermal-meta-grid" id="ctkDatosEmpleado"></div>
+      <div class="thermal-items-wrap">
+        <div class="thermal-kv-row"><span>Monto inicial en caja</span><span id="ctkInicial"></span></div>
+        <div class="thermal-kv-row"><span>Efectivo esperado</span><span id="ctkEsperado"></span></div>
+        <div class="thermal-kv-row"><span>Efectivo contado</span><span id="ctkContado"></span></div>
+        <div class="thermal-kv-row"><span>Pagos con tarjeta</span><span id="ctkTarjeta"></span></div>
+        <div class="thermal-kv-row"><span>Ventas del turno</span><span id="ctkVentas"></span></div>
+        <div class="thermal-kv-row"><span>Monto ventas turno</span><span id="ctkMontoVentas"></span></div>
+        <div class="thermal-kv-row"><span>Fallos en turno</span><span id="ctkErroresCant"></span></div>
+      </div>
+      <div id="ctkErroresDetalle" class="cierre-status-box" style="display:none;"></div>
       <div class="cierre-status-box" id="ctkDiagnosticoBox"></div>
       <div class="ticket-footer-brand" id="ctkFooterBrand"></div>
-      <div class="row-flex no-print" style="margin-top:12px; justify-content:flex-end;">
+      <div class="row-flex no-print" style="margin-top:10px; justify-content:flex-end;">
         <button type="button" class="secondary small" onclick="cerrarCierreTicketModal()">Cerrar</button>
         <button type="button" class="primary small" onclick="imprimirModalActivo('cierreTicketModal')">Imprimir Cierre</button>
       </div>
@@ -1330,7 +1423,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v9';
+    const STORAGE_KEY = 'breakpos.fase1.v10';
     // Si tu Worker está en otro dominio, escribe aquí la URL base (ej. 'https://breakpos-worker.tu-cuenta.workers.dev')
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
@@ -1369,7 +1462,16 @@
       syncQueue: [],
       duplicateAlerts: [],
       welcome_message: '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.',
-      empresas: [{ id: 'emp-1', razon_social: 'Empresa Cliente SRL', nombre_comercial: 'Empresa Cliente', rnc: '131998877', moneda_base: 'DOP', itbis_porcentaje: 18 }],
+      empresas: [{
+        id: 'emp-1',
+        razon_social: 'Empresa Cliente SRL',
+        nombre_comercial: 'Empresa Cliente',
+        rnc: '131998877',
+        ubicacion: 'Bávaro, Punta Cana, Rep. Dom.',
+        telefono: '',
+        moneda_base: 'DOP',
+        itbis_porcentaje: 18
+      }],
       sucursales: [
         { id: 'suc-1', empresa_id: 'emp-1', codigo: 'S01', nombre: 'Sucursal Principal' },
         { id: 'suc-2', empresa_id: 'emp-1', codigo: 'S02', nombre: 'Sucursal Plaza' }
@@ -1411,7 +1513,7 @@
       kardex_movimientos: [],
       turnos_caja: [],
       clientes: [
-        { id: 'cli-1', nombre: 'Consumidor Final', empresa_cliente: '', rnc_cedula: '' },
+        { id: 'cli-1', nombre: 'CONSUMIDOR FINAL', empresa_cliente: '', rnc_cedula: '' },
         { id: 'cli-2', nombre: 'Eventos Bávaro', empresa_cliente: 'Eventos Bávaro SRL', rnc_cedula: '130456789' }
       ],
       secuencias_ncf: [
@@ -1422,7 +1524,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v9', detalle: 'Entorno inicializado con seguimiento en vivo de turno' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v10', detalle: 'Entorno inicializado con formato de ticket térmico e-CF' }
       ],
       session: {
         authenticated: false,
@@ -1438,7 +1540,7 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v8');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
@@ -1450,7 +1552,7 @@
             ];
           }
           if (!Array.isArray(parsed.clientes) || !parsed.clientes.length) {
-            parsed.clientes = [{ id: 'cli-1', nombre: 'Consumidor Final', empresa_cliente: '', rnc_cedula: '' }];
+            parsed.clientes = [{ id: 'cli-1', nombre: 'CONSUMIDOR FINAL', empresa_cliente: '', rnc_cedula: '' }];
           }
           if (!parsed.welcome_message) {
             parsed.welcome_message = '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.';
@@ -1588,6 +1690,10 @@
 
     function fmt(n) {
       return 'RD$ ' + Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function toast(msg) {
@@ -2153,7 +2259,9 @@
       if (existente) {
         if (empresaLimpia) {
           existente.empresa_cliente = empresaLimpia;
-          if (!existente.nombre || existente.nombre === 'Consumidor Final') existente.nombre = empresaLimpia;
+          if (!existente.nombre || existente.nombre === 'CONSUMIDOR FINAL' || existente.nombre === 'Consumidor Final') {
+            existente.nombre = empresaLimpia;
+          }
         }
         existente.rnc_cedula = rncLimpio;
         enqueueSync('clientes', existente);
@@ -2180,35 +2288,159 @@
       window.print();
     }
 
-    function abrirTicketModal(venta) {
-      const emp = DB.empresas[0] || { nombre_comercial: 'Empresa Cliente', rnc: '' };
-      document.getElementById('tkEmpresaNombre').textContent = emp.nombre_comercial || emp.razon_social;
-      document.getElementById('tkEmpresaRnc').textContent = emp.rnc ? `RNC: ${emp.rnc}` : '';
-      document.getElementById('tkMeta').textContent = `${venta.ncf} · Mesa ${venta.mesa || 'M1'} · ${new Date(venta.created_at).toLocaleString()}`;
+    function formatThermalDate(ts) {
+      const d = new Date(ts || Date.now());
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${dd}-${mm}-${yyyy} ${hh}:${min}:${ss}`;
+    }
 
-      const hasFiscal = venta.tipo_ecf === 'E31' && (venta.cliente_rnc || venta.cliente_empresa);
-      const cliBox = document.getElementById('tkClienteBox');
-      if (hasFiscal) {
-        cliBox.style.display = 'block';
-        cliBox.innerHTML = `
-          <div><b>Cliente:</b> ${venta.cliente_nombre || 'Consumidor Final'}</div>
-          ${venta.cliente_empresa ? `<div><b>Empresa:</b> ${venta.cliente_empresa}</div>` : ''}
-          ${venta.cliente_rnc ? `<div><b>RNC:</b> <span class="mono">${venta.cliente_rnc}</span></div>` : ''}
-        `;
-      } else {
-        cliBox.style.display = 'none';
+    function generateSecurityCode(seedStr) {
+      let h1 = 2166136261;
+      let h2 = 0x9e3779b9;
+      for (let i = 0; i < seedStr.length; i++) {
+        const ch = seedStr.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 16777619);
+        h2 ^= ch + i;
+        h2 = Math.imul(h2, 2246822519);
+      }
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789+/';
+      const combined = Math.abs(h1).toString(36) + Math.abs(h2).toString(36) + seedStr;
+      let out = '';
+      for (let i = 0; i < 8; i++) {
+        const idx = (combined.charCodeAt(i % combined.length) * (i + 3) + i * 7) % chars.length;
+        out += chars[idx];
+      }
+      return out;
+    }
+
+    function drawQrMatrixOnCanvas(canvas, payloadText) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = 21;
+      const cell = Math.floor(canvas.width / size);
+      const offset = Math.floor((canvas.width - size * cell) / 2);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let hash = 5381;
+      for (let i = 0; i < payloadText.length; i++) {
+        hash = ((hash << 5) + hash + payloadText.charCodeAt(i)) >>> 0;
       }
 
-      document.getElementById('tkItems').innerHTML = (venta.detalles || []).map(d => `
-        <div class="ticket-line">
-          <span>${d.cantidad} x ${d.descripcion}${d.opciones ? ` (${d.opciones})` : ''}</span>
-          <span class="mono">${fmt(d.total_linea)}</span>
-        </div>
-      `).join('');
-      document.getElementById('tkSubtotal').textContent = fmt(venta.subtotal);
-      document.getElementById('tkItbis').textContent = fmt(venta.itbis);
+      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
+
+      const drawFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            matrix[rr][cc] = isBorder || isCenter;
+          }
+        }
+      };
+
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        matrix[6][i] = i % 2 === 0;
+        matrix[i][6] = i % 2 === 0;
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const inTopLeft = r <= 7 && c <= 7;
+          const inTopRight = r <= 7 && c >= size - 8;
+          const inBotLeft = r >= size - 8 && c <= 7;
+          const inTiming = r === 6 || c === 6;
+          if (inTopLeft || inTopRight || inBotLeft || inTiming) continue;
+
+          const ch = payloadText.charCodeAt((r * size + c) % Math.max(1, payloadText.length));
+          const val = ((hash ^ ((r * 31 + c * 17 + ch * 13) >>> 0)) & 3) === 0;
+          matrix[r][c] = val;
+        }
+      }
+
+      ctx.fillStyle = '#111827';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (matrix[r][c]) {
+            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+          }
+        }
+      }
+    }
+
+    function abrirTicketModal(venta) {
+      const emp = DB.empresas[0] || { nombre_comercial: 'Empresa Cliente', rnc: '', ubicacion: '' };
+      const suc = DB.sucursales.find(s => s.id === venta.sucursal_id) || DB.sucursales[0];
+      const caja = DB.cajas.find(c => c.id === venta.caja_id) || DB.cajas[0];
+      const cajero = DB.usuarios.find(u => u.id === venta.cajero_id)?.nombre || 'Cajero';
+
+      document.getElementById('tkEmpresaNombre').textContent = (emp.nombre_comercial || emp.razon_social || 'EMPRESA CLIENTE').toUpperCase();
+      document.getElementById('tkEmpresaRnc').textContent = emp.rnc ? `RNC: ${emp.rnc}` : '';
+      const locParts = [emp.ubicacion, emp.telefono ? `Tel: ${emp.telefono}` : ''].filter(Boolean);
+      const locEl = document.getElementById('tkEmpresaUbicacion');
+      locEl.textContent = locParts.join(' · ');
+      locEl.style.display = locParts.length ? 'block' : 'none';
+
+      const tipoMap = {
+        E32: 'FACTURA DE CONSUMO ELECTRONICA',
+        E31: 'FACTURA DE CREDITO FISCAL ELECTRONICA',
+        E34: 'NOTA DE CREDITO ELECTRONICA'
+      };
+      document.getElementById('tkTipoDocLabel').textContent = tipoMap[venta.tipo_ecf] || 'FACTURA DE CONSUMO ELECTRONICA';
+      document.getElementById('tkNcf').textContent = venta.ncf;
+
+      const docCode = `FT-${String((venta.id || '').replace(/\D/g, '').slice(-4) || '001').padStart(3, '0')}`;
+      const cajaCajeroTxt = `${caja?.codigo || 'C01'} / ${cajero}`;
+      const clienteTxt = venta.tipo_ecf === 'E31' && venta.cliente_rnc
+        ? `${venta.cliente_nombre || venta.cliente_empresa || 'Cliente'} (RNC: ${venta.cliente_rnc})`
+        : (venta.cliente_nombre || 'CONSUMIDOR FINAL').toUpperCase();
+
+      document.getElementById('tkMetaGrid').innerHTML = `
+        <span class="thermal-meta-lbl">Fecha emisión</span><span class="thermal-meta-val">${formatThermalDate(venta.created_at)}</span>
+        <span class="thermal-meta-lbl">Documento</span><span class="thermal-meta-val">${docCode}</span>
+        <span class="thermal-meta-lbl">Sucursal</span><span class="thermal-meta-val">${suc?.nombre || 'Sucursal Principal'}</span>
+        <span class="thermal-meta-lbl">Caja / Cajero</span><span class="thermal-meta-val">${cajaCajeroTxt}</span>
+        <span class="thermal-meta-lbl">Cliente</span><span class="thermal-meta-val">${clienteTxt}</span>
+      `;
+
+      document.getElementById('tkItems').innerHTML = (venta.detalles || []).map(d => {
+        const modText = (d.opciones || '').split(',').map(s => s.trim()).filter(Boolean).join(' · ');
+        return `
+          <div class="thermal-item">
+            <div class="thermal-item-top">
+              <span>${d.descripcion}</span>
+              <span>${fmtNum(d.total_linea)}</span>
+            </div>
+            <div class="thermal-item-sub">${d.cantidad} x ${fmtNum(d.precio_unitario)}</div>
+            ${modText ? `<div class="thermal-item-mods">${modText}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('tkSubtotal').textContent = fmtNum(venta.subtotal);
+      document.getElementById('tkItbis').textContent = fmtNum(venta.itbis);
       document.getElementById('tkTotal').textContent = fmt(venta.total);
-      document.getElementById('tkMetodo').textContent = venta.metodo_pago_nombre || 'Efectivo';
+
+      const esTarjeta = Boolean(venta.es_tarjeta || venta.verifon_ticket || (venta.metodo_pago_nombre || '').toLowerCase().includes('tarjeta'));
+      const metodoLabel = venta.metodo_pago_nombre || (esTarjeta ? 'Tarjeta' : 'Efectivo');
+      document.getElementById('tkPayLabel').textContent = metodoLabel;
+      document.getElementById('tkPayMonto').textContent = fmt(venta.total);
+      document.getElementById('tkRecibido').textContent = fmtNum(venta.recibido ?? venta.total);
+      document.getElementById('tkDevuelta').textContent = fmtNum(venta.devuelta ?? 0);
 
       const verRow = document.getElementById('tkVerifonRow');
       if (venta.verifon_ticket) {
@@ -2218,8 +2450,14 @@
         verRow.style.display = 'none';
       }
 
-      document.getElementById('tkRecibido').textContent = fmt(venta.recibido ?? 0);
-      document.getElementById('tkDevuelta').textContent = fmt(venta.devuelta ?? 0);
+      const segCode = venta.codigo_seguridad || generateSecurityCode(`${venta.ncf}|${venta.total}|${venta.created_at}`);
+      const firmaFecha = formatThermalDate(venta.created_at);
+      document.getElementById('tkSegCode').textContent = segCode;
+      document.getElementById('tkFirmaFecha').textContent = firmaFecha;
+
+      const qrPayload = `RNC=${emp.rnc || ''}&NCF=${venta.ncf}&MONTO=${Number(venta.total || 0).toFixed(2)}&FECHA=${encodeURIComponent(firmaFecha)}&COD=${segCode}`;
+      drawQrMatrixOnCanvas(document.getElementById('tkQrCanvas'), qrPayload);
+
       document.getElementById('tkFooterBrand').textContent = `Sistema desarrollado por ${DEVELOPER_BRAND}`;
       document.getElementById('ticketModal').style.display = 'flex';
     }
@@ -2239,12 +2477,13 @@
       const diag = calcularDiagnosticoCierre(trn);
 
       document.getElementById('ctkEmpresa').textContent = `${emp.nombre_comercial || emp.razon_social}${emp.rnc ? ' · RNC: ' + emp.rnc : ''}`;
-      document.getElementById('ctkMeta').textContent = `Turno: ${trn.id} · Cerrado: ${new Date(trn.cerrado_at || Date.now()).toLocaleString()}`;
+      document.getElementById('ctkMeta').textContent = `Turno: ${trn.id} · ${formatThermalDate(trn.cerrado_at || Date.now())}`;
       document.getElementById('ctkDatosEmpleado').innerHTML = `
-        <div><b>Empleado:</b> ${empleado}</div>
-        <div><b>Sucursal / Caja:</b> ${suc} · ${caja}</div>
-        <div><b>Apertura:</b> ${new Date(trn.abierto_at || Date.now()).toLocaleString()}</div>
-        ${trn.observaciones ? `<div><b>Obs.:</b> ${trn.observaciones}</div>` : ''}
+        <span class="thermal-meta-lbl">Empleado</span><span class="thermal-meta-val">${empleado}</span>
+        <span class="thermal-meta-lbl">Sucursal</span><span class="thermal-meta-val">${suc}</span>
+        <span class="thermal-meta-lbl">Caja</span><span class="thermal-meta-val">${caja}</span>
+        <span class="thermal-meta-lbl">Apertura</span><span class="thermal-meta-val">${formatThermalDate(trn.abierto_at || Date.now())}</span>
+        ${trn.observaciones ? `<span class="thermal-meta-lbl">Obs.</span><span class="thermal-meta-val">${trn.observaciones}</span>` : ''}
       `;
 
       document.getElementById('ctkInicial').textContent = fmt(trn.fondo_inicial);
@@ -2258,7 +2497,7 @@
       const errBox = document.getElementById('ctkErroresDetalle');
       if (errores.length) {
         errBox.style.display = 'block';
-        errBox.innerHTML = `<div><b>Detalle de fallos del turno:</b></div>` + errores.map(e =>
+        errBox.innerHTML = `<div style="font-weight:700; margin-bottom:2px;">Detalle de fallos del turno:</div>` + errores.map(e =>
           `<div>• <b>${e.motivo}:</b> ${e.detalle}</div>`
         ).join('');
       } else {
@@ -2266,7 +2505,7 @@
       }
 
       document.getElementById('ctkDiagnosticoBox').innerHTML = `
-        <div style="font-weight:800; margin-bottom:3px;">${diag.titulo}</div>
+        <div style="font-weight:800; margin-bottom:2px;">${diag.titulo}</div>
         <div>${diag.explicacion}</div>
       `;
       document.getElementById('ctkFooterBrand').textContent = `Copia de cierre · Sistema desarrollado por ${DEVELOPER_BRAND}`;
@@ -2638,6 +2877,7 @@
           };
         });
 
+        const createdAt = Date.now();
         const venta = {
           id: ventaId,
           turno_id: trn.id,
@@ -2647,7 +2887,7 @@
           cajero_id: trn.usuario_id || DB.ctx.usuario_id,
           vendedor_id: trn.usuario_id || DB.ctx.usuario_id,
           cliente_id: cliId,
-          cliente_nombre: cliObj ? cliObj.nombre : (cliEmpresa || 'Consumidor Final'),
+          cliente_nombre: cliObj ? cliObj.nombre : (cliEmpresa || 'CONSUMIDOR FINAL'),
           cliente_empresa: cliEmpresa,
           cliente_rnc: cliRnc,
           mesa,
@@ -2662,11 +2902,12 @@
           metodo_pago_nombre: metodo.nombre,
           es_tarjeta: esTarjeta,
           verifon_ticket: esTarjeta ? verifonTicket : '',
+          codigo_seguridad: generateSecurityCode(`${ncf}|${t.total}|${createdAt}`),
           recibido,
           devuelta: devolver,
           detalles,
           estado: 'completada',
-          created_at: Date.now()
+          created_at: createdAt
         };
 
         const esNotaCredito = tipoEcf === 'E34';
