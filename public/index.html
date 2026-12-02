@@ -123,7 +123,7 @@
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: transform .06s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+      transition: transform .08s ease, background .15s ease, border-color .15s ease, opacity .15s ease, box-shadow .18s ease;
     }
     button:active { transform: scale(0.98); }
     button.primary {
@@ -131,7 +131,7 @@
       color: #f8fafc;
       border-color: rgba(56, 189, 248, 0.5);
     }
-    button.primary:hover { filter: brightness(1.08); }
+    button.primary:hover { filter: brightness(1.08); box-shadow: 0 6px 18px rgba(6, 182, 212, 0.28); }
     button.secondary { background: var(--surface-2); color: var(--text); }
     button.secondary:hover { border-color: var(--primary); background: var(--surface-3); }
     button.warn { background: var(--warn); color: #111827; border-color: var(--warn); }
@@ -143,7 +143,6 @@
       border-color: var(--primary);
     }
 
-    /* Montos rápidos de referencia */
     .quick-amounts-wrap {
       display: flex;
       flex-wrap: wrap;
@@ -187,7 +186,7 @@
     }
     .drawer-backdrop.open { display: block; }
     .drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 270px;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 275px;
       background: var(--surface); border-right: 1px solid var(--border);
       padding: 16px; z-index: 55; transform: translateX(-100%);
       transition: transform .2s ease; display: flex; flex-direction: column; gap: 8px;
@@ -226,7 +225,7 @@
       position: absolute;
       top: 42px;
       left: 0;
-      width: 275px;
+      width: 285px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -262,7 +261,6 @@
     .cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
     .cols-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 
-    /* Barra superior de Venta Rápida + Layout de 3 columnas estilo POS moderno */
     .quick-sale-bar {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -379,7 +377,6 @@
     .prod-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .prod-price { font-weight: 800; color: var(--accent); font-size: 14px; }
 
-    /* Canal Delivery (PedidosYa / Uber Eats) */
     .delivery-channel-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -428,10 +425,6 @@
     }
     .delivery-extra-fields.open { display: grid; }
 
-    .delivery-panel-wrap {
-      margin-top: 16px;
-    }
-
     .order-item-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -477,6 +470,11 @@
       border-color: var(--primary);
       color: var(--accent);
     }
+    .mod-chip.extra-charge {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
     .extra-price-chip {
       padding: 6px 10px;
       font-size: 12px;
@@ -492,6 +490,19 @@
       background: rgba(16, 185, 129, 0.18);
       border-color: var(--ok);
       color: #a7f3d0;
+    }
+    .ice-allowance-banner {
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .ice-price-preview {
       display: grid;
@@ -558,7 +569,7 @@
       display: none;
     }
     .mesas-pop.open { display: block; }
-    .inline-edit-inp { width: 82px; padding: 4px 6px; font-size: 12px; }
+    .inline-edit-inp { width: 76px; padding: 4px 6px; font-size: 12px; }
     .prod-summary-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .prod-summary-chip {
       background: var(--surface-2);
@@ -600,14 +611,30 @@
       gap: 8px;
     }
 
-    /* Inicio de sesión mejorado con presentación de la empresa */
+    /* Inicio de sesión vibrante y con movimiento sutil */
+    @keyframes authAuroraShift {
+      0% { background-position: 0% 50%, 100% 50%, 0 0; }
+      50% { background-position: 100% 20%, 0% 80%, 0 0; }
+      100% { background-position: 0% 50%, 100% 50%, 0 0; }
+    }
+    @keyframes authCardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
     .auth-gate {
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(circle at 18% 20%, rgba(6, 182, 212, 0.16), transparent 42%),
-        radial-gradient(circle at 85% 80%, rgba(2, 132, 199, 0.14), transparent 45%),
-        rgba(4, 9, 16, 0.97);
+      background-image:
+        radial-gradient(circle at 15% 18%, rgba(6, 182, 212, 0.24), transparent 42%),
+        radial-gradient(circle at 86% 78%, rgba(16, 185, 129, 0.16), transparent 45%),
+        linear-gradient(180deg, rgba(4, 9, 16, 0.96), rgba(6, 13, 24, 0.98));
+      background-size: 160% 160%, 160% 160%, 100% 100%;
+      animation: authAuroraShift 14s ease-in-out infinite;
       backdrop-filter: blur(12px);
       z-index: 90;
       display: none;
@@ -618,21 +645,24 @@
     }
     .auth-showcase {
       width: 100%;
-      max-width: 880px;
+      max-width: 900px;
       display: grid;
       grid-template-columns: 1.08fr 0.92fr;
-      background: var(--surface);
-      border: 1px solid rgba(56, 189, 248, 0.24);
+      background: rgba(12, 22, 34, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.34);
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(6, 182, 212, 0.12);
+      animation: authCardEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @media (max-width: 820px) {
       .auth-showcase { grid-template-columns: 1fr; max-width: 440px; }
     }
     .auth-brand-panel {
+      position: relative;
       background:
-        linear-gradient(160deg, rgba(6, 182, 212, 0.16) 0%, rgba(12, 22, 34, 0.96) 52%, rgba(8, 15, 25, 1) 100%);
+        radial-gradient(circle at 20% 15%, rgba(6, 182, 212, 0.24), transparent 55%),
+        linear-gradient(160deg, rgba(6, 182, 212, 0.14) 0%, rgba(12, 22, 34, 0.96) 52%, rgba(8, 15, 25, 1) 100%);
       border-right: 1px solid var(--border);
       padding: 24px;
       display: flex;
@@ -646,11 +676,11 @@
     .btc-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 5px 11px;
+      gap: 8px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(6, 182, 212, 0.14);
-      border: 1px solid rgba(6, 182, 212, 0.35);
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid rgba(6, 182, 212, 0.45);
       color: var(--accent);
       font-size: 11px;
       font-weight: 800;
@@ -658,12 +688,23 @@
       text-transform: uppercase;
       width: fit-content;
     }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      animation: pulseDot 2s infinite;
+    }
     .btc-hero-title {
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 900;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.35px;
       margin: 12px 0 6px;
       line-height: 1.15;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 65%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .btc-hero-desc {
       font-size: 13px;
@@ -681,16 +722,22 @@
       .btc-highlights { grid-template-columns: 1fr; }
     }
     .btc-feat {
-      background: rgba(6, 11, 18, 0.65);
+      background: rgba(6, 11, 18, 0.72);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 9px 11px;
+      transition: border-color .18s ease, transform .18s ease, background .18s ease;
+    }
+    .btc-feat:hover {
+      border-color: rgba(6, 182, 212, 0.55);
+      background: rgba(18, 32, 48, 0.85);
+      transform: translateY(-2px);
     }
     .btc-feat b { display: block; font-size: 12px; color: var(--text); }
     .btc-feat span { font-size: 11px; color: var(--muted); }
     .client-preview-card {
-      background: rgba(18, 32, 48, 0.85);
-      border: 1px solid var(--border);
+      background: rgba(18, 32, 48, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.25);
       border-radius: 12px;
       padding: 11px 12px;
       display: flex;
@@ -726,13 +773,15 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      background: linear-gradient(180deg, rgba(16, 29, 44, 0.75) 0%, rgba(10, 19, 30, 0.98) 100%);
     }
     @media (max-width: 820px) {
       .auth-form-panel { padding: 18px; }
     }
     .gate-welcome {
-      background: rgba(6, 182, 212, 0.09);
-      border: 1px solid rgba(6, 182, 212, 0.28);
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.16), rgba(56, 189, 248, 0.06));
+      border: 1px solid rgba(6, 182, 212, 0.36);
+      border-left: 4px solid var(--primary);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 12.5px;
@@ -741,12 +790,12 @@
     }
     .fixed-dev-small {
       font-size: 10px;
-      color: var(--muted);
-      letter-spacing: 0.3px;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+      font-weight: 700;
       user-select: none;
     }
 
-    /* Logo uploader en configuración de empresa */
     .logo-upload-box {
       display: flex;
       align-items: center;
@@ -778,11 +827,14 @@
 
     /* Modales imprimibles estilo recibo térmico 80mm */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
       display: none; align-items: center; justify-content: center; z-index: 95; padding: 16px;
     }
     #verifonPopupModal {
       z-index: 105;
+    }
+    #ticketModal {
+      z-index: 112;
     }
     .modal-card {
       width: 100%; max-width: 340px; background: #ffffff; color: #111827;
@@ -793,7 +845,7 @@
       line-height: 1.32;
     }
     .dark-modal-card {
-      width: 100%; max-width: 470px; background: var(--surface); color: var(--text);
+      width: 100%; max-width: 490px; background: var(--surface); color: var(--text);
       border: 1px solid var(--border); border-radius: 14px; padding: 18px;
       box-shadow: var(--shadow); max-height: 92vh; overflow-y: auto;
     }
@@ -930,34 +982,37 @@
   </style>
 </head>
 <body>
-  <!-- Inicio de sesión mejorado con presentación de Breaking Technology Company y empresa cliente -->
+  <!-- Inicio de sesión con vida y presencia de Breaking Technology Company -->
   <div class="auth-gate" id="authGate">
     <div class="auth-showcase">
       <div class="auth-brand-panel">
         <div>
-          <div class="btc-pill">⚡ Breaking Technology Company</div>
-          <div class="btc-hero-title">BreakPOS · Punto de Venta de Alta Precisión</div>
+          <div class="btc-pill">
+            <span class="live-dot"></span>
+            <span>Breaking Technology Company · POS Activo</span>
+          </div>
+          <div class="btc-hero-title">BreakPOS · Precisión en Cada Cobro</div>
           <p class="btc-hero-desc">
-            Plataforma desarrollada por <b>Breaking Technology Company</b> para operar en caja con control de turnos,
-            comprobantes fiscales, seguimiento de efectivo y respaldo continuo en la nube.
+            Sistema diseñado por <b>Breaking Technology Company</b> con control de turnos en vivo,
+            comprobantes fiscales e-CF, límites de toppings y syrops por producto y respaldo continuo.
           </p>
 
           <div class="btc-highlights">
             <div class="btc-feat">
-              <b>Turnos y Arqueo</b>
-              <span>Control de apertura, conteo por denominación y cierre.</span>
+              <b>Turnos y Arqueo en Vivo</b>
+              <span>Conteo de billetes, cuadre al instante y ticket de cierre.</span>
             </div>
             <div class="btc-feat">
-              <b>Comprobantes e-CF</b>
-              <span>Consumo, crédito fiscal con RNC, notas y código QR.</span>
+              <b>Toppings, Syrops y Extras</b>
+              <span>Cantidades incluidas editables y cobro automático de extras.</span>
             </div>
             <div class="btc-feat">
-              <b>Modo Offline + Sync</b>
-              <span>Sigue cobrando sin conexión y sincroniza al volver la red.</span>
+              <b>PedidosYa y Uber Eats</b>
+              <span>Gestión dedicada desde el menú de tres rayas.</span>
             </div>
             <div class="btc-feat">
-              <b>Anti-Duplicados</b>
-              <span>Alerta automática ante NCF, verifón o cobros repetidos.</span>
+              <b>Anti-Duplicados + Offline</b>
+              <span>Bloqueo de NCF/verifón repetidos y cola de sincronización.</span>
             </div>
           </div>
         </div>
@@ -971,6 +1026,7 @@
             <div style="font-weight:800; font-size:14px; color:var(--text);" id="gateClientNameTxt">Empresa Cliente</div>
             <div class="muted mono" id="gateClientRncTxt">RNC: -</div>
           </div>
+          <span class="pill ok mono" id="gateLiveStatusPill">Listo</span>
         </div>
       </div>
 
@@ -995,7 +1051,7 @@
           <label class="muted">Monto recibido en caja RD$</label>
           <input type="number" id="gateMontoCajaInput" value="0" min="0" step="50" class="mono" style="width:100%; margin-top:4px;" />
         </div>
-        <button type="button" class="primary" style="width:100%; padding:11px 14px; font-size:14px;" id="btnGateOpenShift">Abrir Turno</button>
+        <button type="button" class="primary" style="width:100%; padding:12px 14px; font-size:14px;" id="btnGateOpenShift">Abrir Turno</button>
       </div>
     </div>
   </div>
@@ -1034,13 +1090,18 @@
       </div>
 
       <div id="iceCreamSectionsWrap" style="display:none;">
-        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Toppings (incluidos)</div>
+        <div class="ice-allowance-banner" id="iceAllowanceBanner">
+          <span>Toppings incluidos: <b id="iceMaxTopTxt">2</b></span>
+          <span>Syrops incluidos: <b id="iceMaxSyrTxt">1</b></span>
+        </div>
+
+        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;" id="iceToppingsHeading">Toppings</div>
         <div class="row-flex" id="iceToppingsWrap" style="margin-bottom:10px;"></div>
 
-        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Syrops (incluidos)</div>
+        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;" id="iceSyropsHeading">Syrops</div>
         <div class="row-flex" id="iceSyropsWrap" style="margin-bottom:10px;"></div>
 
-        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Extras (suman al precio unitario)</div>
+        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Extras adicionales (suman al precio unitario)</div>
         <div class="row-flex" id="iceExtrasWrap" style="margin-bottom:8px;"></div>
 
         <div class="ice-price-preview">
@@ -1049,7 +1110,7 @@
             <div class="mono" style="font-weight:700;" id="icePreviewBase">RD$ 0.00</div>
           </div>
           <div>
-            <div class="muted">Extras</div>
+            <div class="muted">Extras / Excedentes</div>
             <div class="mono" style="font-weight:700; color:var(--ok);" id="icePreviewExtras">+RD$ 0.00</div>
           </div>
           <div>
@@ -1124,7 +1185,7 @@
     </div>
   </header>
 
-  <!-- Cajón de navegación de tres barras (solo áreas operativas para empleados) -->
+  <!-- Cajón de navegación de tres barras -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="navDrawer">
     <div class="drawer-head">
@@ -1147,6 +1208,10 @@
     <button type="button" class="nav-item-btn" data-tab="historial">
       <span>3. Historial de Ventas</span>
       <span class="muted mono">NCF</span>
+    </button>
+    <button type="button" class="nav-item-btn" data-tab="delivery_hist">
+      <span>4. PedidosYa / Uber Eats</span>
+      <span class="pill py mono" id="drawerDeliveryCountBadge">0</span>
     </button>
   </aside>
 
@@ -1329,36 +1394,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Panel de Gestión de Pedidos PedidosYa y Uber Eats -->
-      <div class="card delivery-panel-wrap">
-        <h3>
-          <span>Pedidos de PedidosYa y Uber Eats</span>
-          <div class="row-flex">
-            <select id="filterDeliveryChannel" class="small" style="width:155px;" onchange="renderDeliveryOrdersPanel()">
-              <option value="">Todos los canales</option>
-              <option value="PedidosYa">PedidosYa</option>
-              <option value="Uber Eats">Uber Eats</option>
-            </select>
-            <button type="button" class="small danger" id="btnClearDeliveryOrders">Limpiar Historial</button>
-          </div>
-        </h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Hora</th>
-              <th>Plataforma</th>
-              <th>N° Orden / Repartidor</th>
-              <th>Productos / Opciones</th>
-              <th>Estado</th>
-              <th class="right">Total</th>
-              <th class="right">Comisión Est.</th>
-              <th class="right">Acción</th>
-            </tr>
-          </thead>
-          <tbody id="deliveryOrdersBody"></tbody>
-        </table>
-      </div>
     </section>
 
     <!-- SECCIÓN 2: SEGUIMIENTO Y CIERRE DE TURNO -->
@@ -1450,7 +1485,39 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 4: ÁREA DE SUPERVISOR -->
+    <!-- SECCIÓN 4: HISTORIAL PEDIDOSYA Y UBER EATS (DESDE MENÚ DE 3 RAYAS) -->
+    <section id="tab-delivery_hist" class="tab-panel" style="display:none;">
+      <div class="card">
+        <h3>
+          <span>Historial de Pedidos · PedidosYa y Uber Eats</span>
+          <div class="row-flex">
+            <select id="filterDeliveryChannel" class="small" style="width:165px;" onchange="renderDeliveryOrdersPanel()">
+              <option value="">Todos los canales</option>
+              <option value="PedidosYa">PedidosYa</option>
+              <option value="Uber Eats">Uber Eats</option>
+            </select>
+            <button type="button" class="small danger" id="btnClearDeliveryOrders">Limpiar Historial</button>
+          </div>
+        </h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Plataforma</th>
+              <th>N° Orden / Repartidor</th>
+              <th>Productos / Opciones</th>
+              <th>Estado</th>
+              <th class="right">Total</th>
+              <th class="right">Comisión Est.</th>
+              <th class="right">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="deliveryOrdersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: ÁREA DE SUPERVISOR -->
     <section id="tab-supervisor" class="tab-panel" style="display:none;">
       <div class="card" id="supervisorLockCard">
         <h3>
@@ -1487,7 +1554,7 @@
                 <button type="button" class="sup-sub-btn" data-supsec="cierres_copia"><span>Cierres de Turno (Copias)</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="caja_pagos"><span>Caja y Métodos de Pago</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="empleados"><span>Empleados</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="productos_kardex"><span>Productos y Ajuste de Inventario</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="productos_kardex"><span>Productos, Toppings/Syrops y Stock</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="empresa_bienvenida"><span>Empresa, Logo y Bienvenida</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="clientes_auditoria"><span>Clientes y Auditoría</span></button>
               </div>
@@ -1701,6 +1768,14 @@
                 <input type="number" id="newProdCosto" placeholder="Costo prom. RD$" step="0.01" />
                 <input type="number" id="newProdStock" placeholder="Stock inicial" value="20" step="1" />
                 <input type="number" id="newProdReorden" placeholder="Punto reorden" value="5" step="1" />
+                <div>
+                  <label class="muted">Toppings incluidos</label>
+                  <input type="number" id="newProdMaxTop" value="2" min="0" max="20" step="1" class="mono" style="width:100%; margin-top:3px;" />
+                </div>
+                <div>
+                  <label class="muted">Syrops incluidos</label>
+                  <input type="number" id="newProdMaxSyr" value="1" min="0" max="20" step="1" class="mono" style="width:100%; margin-top:3px;" />
+                </div>
               </div>
               <button type="button" class="primary" style="margin-top:10px;" id="btnCrearProducto">Guardar Producto</button>
             </div>
@@ -1724,14 +1799,16 @@
           </div>
 
           <div class="card">
-            <h3><span>Catálogo y Existencias (Editar Precio / Stock o Retirar)</span></h3>
+            <h3><span>Catálogo, Toppings/Syrops Incluidos y Stock</span></h3>
             <table>
               <thead>
                 <tr>
                   <th>SKU</th>
                   <th>Producto</th>
-                  <th>Categoría</th>
+                  <th>Cat.</th>
                   <th class="right">Precio RD$</th>
+                  <th class="right">Toppings</th>
+                  <th class="right">Syrops</th>
                   <th class="right">Stock</th>
                   <th class="right">Acción</th>
                 </tr>
@@ -1899,7 +1976,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v13';
+    const STORAGE_KEY = 'breakpos.fase1.v14';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -1921,6 +1998,9 @@
       { id: 'ix-syr', nombre: 'Extra Syrop', precio: 35 },
       { id: 'ix-cono', nombre: 'Extra Barquilla / Cono', precio: 30 }
     ];
+    const EXTRA_TOPPING_UNIT_PRICE = 40;
+    const EXTRA_SYROP_UNIT_PRICE = 35;
+
     const SUP_SECTIONS = {
       ventas_emp: 'Ventas por Empleado',
       registro_facturas: 'Registro de Facturas',
@@ -1928,7 +2008,7 @@
       cierres_copia: 'Cierres de Turno (Copias)',
       caja_pagos: 'Caja y Métodos de Pago',
       empleados: 'Empleados',
-      productos_kardex: 'Productos y Ajuste de Inventario',
+      productos_kardex: 'Productos, Toppings/Syrops y Stock',
       empresa_bienvenida: 'Empresa, Logo y Bienvenida',
       clientes_auditoria: 'Clientes y Auditoría'
     };
@@ -1939,6 +2019,8 @@
     let editingCartIdx = null;
     let modalIsIceCream = false;
     let modalBasePrice = 0;
+    let modalMaxToppings = 2;
+    let modalMaxSyrops = 1;
     let draftSelectedMods = [];
     let draftIceToppings = [];
     let draftIceSyrops = [];
@@ -1995,11 +2077,11 @@
         { id: 'usr-4', nombre: 'Contador RD', rol: 'contador', pin: '9999', comision_pct: 0 }
       ],
       productos: [
-        { id: 'p-1', sku: 'HEL-001', nombre: 'Vaso 2 Bolas', categoria: 'Helados', unidad: 'VASO', precio_venta: 180, costo_promedio: 65, itbis_aplicable: 1, punto_reorden: 15, activo: 1 },
-        { id: 'p-2', sku: 'HEL-002', nombre: 'Cono Waffle 1 Bola', categoria: 'Helados', unidad: 'CONO', precio_venta: 140, costo_promedio: 48, itbis_aplicable: 1, punto_reorden: 15, activo: 1 },
-        { id: 'p-3', sku: 'SUN-001', nombre: 'Sundae Brownie', categoria: 'Sundaes', unidad: 'VASO', precio_venta: 290, costo_promedio: 110, itbis_aplicable: 1, punto_reorden: 8, activo: 1 },
-        { id: 'p-4', sku: 'TOP-001', nombre: 'Lluvia Chocolate', categoria: 'Toppings', unidad: 'OZ', precio_venta: 45, costo_promedio: 12, itbis_aplicable: 1, punto_reorden: 20, activo: 1 },
-        { id: 'p-5', sku: 'LLE-001', nombre: 'Pinta Para Llevar', categoria: 'Llevar', unidad: 'PINTA', precio_venta: 420, costo_promedio: 170, itbis_aplicable: 1, punto_reorden: 6, activo: 1 }
+        { id: 'p-1', sku: 'HEL-001', nombre: 'Vaso 2 Bolas', categoria: 'Helados', unidad: 'VASO', precio_venta: 180, costo_promedio: 65, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 2, max_syrops: 1, activo: 1 },
+        { id: 'p-2', sku: 'HEL-002', nombre: 'Cono Waffle 1 Bola', categoria: 'Helados', unidad: 'CONO', precio_venta: 140, costo_promedio: 48, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 1, max_syrops: 1, activo: 1 },
+        { id: 'p-3', sku: 'SUN-001', nombre: 'Sundae Brownie', categoria: 'Sundaes', unidad: 'VASO', precio_venta: 290, costo_promedio: 110, itbis_aplicable: 1, punto_reorden: 8, max_toppings: 3, max_syrops: 2, activo: 1 },
+        { id: 'p-4', sku: 'TOP-001', nombre: 'Lluvia Chocolate', categoria: 'Toppings', unidad: 'OZ', precio_venta: 45, costo_promedio: 12, itbis_aplicable: 1, punto_reorden: 20, max_toppings: 0, max_syrops: 0, activo: 1 },
+        { id: 'p-5', sku: 'LLE-001', nombre: 'Pinta Para Llevar', categoria: 'Llevar', unidad: 'PINTA', precio_venta: 420, costo_promedio: 170, itbis_aplicable: 1, punto_reorden: 6, max_toppings: 0, max_syrops: 0, activo: 1 }
       ],
       existencias: [
         { almacen_id: 'alm-1', producto_id: 'p-1', cantidad: 60 },
@@ -2022,7 +2104,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v13', detalle: 'Toppings/Syrops/Extras con precio y registro PedidosYa / Uber Eats' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v14', detalle: 'Menú delivery en 3 rayas, impresión verifón->factura y límites de toppings/syrops por producto' }
       ],
       session: {
         authenticated: false,
@@ -2038,11 +2120,17 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v12') || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v13') || localStorage.getItem('breakpos.fase1.v12') || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
           if (!Array.isArray(parsed.deliveryOrders)) parsed.deliveryOrders = [];
+          if (Array.isArray(parsed.productos)) {
+            parsed.productos.forEach(p => {
+              if (typeof p.max_toppings !== 'number') p.max_toppings = isIceCreamCategoria(p.categoria) ? 2 : 0;
+              if (typeof p.max_syrops !== 'number') p.max_syrops = isIceCreamCategoria(p.categoria) ? 1 : 0;
+            });
+          }
           if (!Array.isArray(parsed.empresas) || !parsed.empresas.length) {
             parsed.empresas = seedData().empresas;
           } else if (typeof parsed.empresas[0].logo_data_url !== 'string') {
@@ -2184,8 +2272,10 @@
       const ueCount = orders.filter(o => o.canal === 'Uber Eats').length;
       const pyEl = document.getElementById('hdrPedidosYaPill');
       const ueEl = document.getElementById('hdrUberEatsPill');
+      const drawerBadge = document.getElementById('drawerDeliveryCountBadge');
       if (pyEl) pyEl.textContent = `PedidosYa: ${pyCount}`;
       if (ueEl) ueEl.textContent = `Uber Eats: ${ueCount}`;
+      if (drawerBadge) drawerBadge.textContent = String(orders.length);
     }
 
     function audit(accion, detalle) {
@@ -2462,6 +2552,12 @@
       document.getElementById('gateClientRncTxt').textContent = emp.rnc ? `RNC: ${emp.rnc}` : 'RNC no registrado';
       renderBrandLogoSlot(document.getElementById('gateClientLogoBox'), emp.logo_data_url || '', 'LOGO', true);
 
+      const livePill = document.getElementById('gateLiveStatusPill');
+      if (livePill) {
+        livePill.className = 'pill ' + (DB.online ? 'ok' : 'warn') + ' mono';
+        livePill.textContent = DB.online ? 'En línea' : 'Offline';
+      }
+
       gate.style.display = sessionAuthenticated ? 'none' : 'flex';
     }
 
@@ -2623,6 +2719,7 @@
       });
       const target = document.getElementById('tab-' + tabName);
       if (target) target.style.display = 'block';
+      if (tabName === 'delivery_hist') renderDeliveryOrdersPanel();
       setDrawer(false);
       saveDB();
     }
@@ -2979,6 +3076,7 @@
     }
 
     function abrirTicketModal(venta) {
+      if (!venta) return;
       const emp = DB.empresas[0] || { nombre_comercial: 'Empresa Cliente', rnc: '', ubicacion: '', telefono: '', logo_data_url: '' };
       const suc = DB.sucursales.find(s => s.id === venta.sucursal_id) || DB.sucursales[0];
       const caja = DB.cajas.find(c => c.id === venta.caja_id) || DB.cajas[0];
@@ -3066,7 +3164,8 @@
       drawQrMatrixOnCanvas(document.getElementById('tkQrCanvas'), qrPayload);
 
       document.getElementById('tkFooterBrand').textContent = `Sistema desarrollado por ${DEVELOPER_BRAND}`;
-      document.getElementById('ticketModal').style.display = 'flex';
+      const modal = document.getElementById('ticketModal');
+      modal.style.display = 'flex';
     }
 
     function cerrarTicketModal() {
@@ -3236,7 +3335,9 @@
       const wrap = document.getElementById('posProductos');
       wrap.innerHTML = list.map(p => {
         const stock = getStock(p.id);
-        const iceHint = isIceCreamCategoria(p.categoria) ? ' · Toppings/Extras' : '';
+        const iceHint = isIceCreamCategoria(p.categoria)
+          ? ` · Top:${Number(p.max_toppings ?? 2)} Syr:${Number(p.max_syrops ?? 1)}`
+          : '';
         return `
           <button type="button" class="prod-card" onclick="addToCart('${p.id}')">
             <div>
@@ -3287,22 +3388,27 @@
       renderCart();
     }
 
-    function getIceExtrasSum(ids) {
-      return (ids || []).reduce((sum, id) => {
+    function getIceExtrasCalculation(toppingsList, syropsList, extraIdsList) {
+      const extraTopCount = Math.max(0, (toppingsList || []).length - Number(modalMaxToppings || 0));
+      const extraSyrCount = Math.max(0, (syropsList || []).length - Number(modalMaxSyrops || 0));
+      const overageCost = Number(((extraTopCount * EXTRA_TOPPING_UNIT_PRICE) + (extraSyrCount * EXTRA_SYROP_UNIT_PRICE)).toFixed(2));
+      const pricedExtrasSum = Number((extraIdsList || []).reduce((sum, id) => {
         const found = ICE_EXTRAS_PRICED.find(x => x.id === id);
         return sum + (found ? Number(found.precio) : 0);
-      }, 0);
+      }, 0).toFixed(2));
+      const totalExtras = Number((overageCost + pricedExtrasSum).toFixed(2));
+      return { extraTopCount, extraSyrCount, overageCost, pricedExtrasSum, totalExtras };
     }
 
     function updateIcePricePreview() {
       const base = Number(modalBasePrice || 0);
-      const extrasSum = Number(getIceExtrasSum(draftIceExtraIds).toFixed(2));
-      const finalUnit = Number((base + extrasSum).toFixed(2));
+      const calc = getIceExtrasCalculation(draftIceToppings, draftIceSyrops, draftIceExtraIds);
+      const finalUnit = Number((base + calc.totalExtras).toFixed(2));
       const bEl = document.getElementById('icePreviewBase');
       const eEl = document.getElementById('icePreviewExtras');
       const fEl = document.getElementById('icePreviewFinal');
       if (bEl) bEl.textContent = fmt(base);
-      if (eEl) eEl.textContent = `+${fmt(extrasSum)}`;
+      if (eEl) eEl.textContent = `+${fmt(calc.totalExtras)}`;
       if (fEl) fEl.textContent = fmt(finalUnit);
     }
 
@@ -3310,12 +3416,16 @@
       editingCartIdx = null;
       modalIsIceCream = true;
       modalBasePrice = Number(prod.precio_venta || 0);
+      modalMaxToppings = Math.max(0, Number(prod.max_toppings ?? 2));
+      modalMaxSyrops = Math.max(0, Number(prod.max_syrops ?? 1));
       draftIceToppings = [];
       draftIceSyrops = [];
       draftIceExtraIds = [];
       draftSelectedMods = [];
 
       document.getElementById('modModalTitle').textContent = `Personalizar · ${prod.nombre}`;
+      document.getElementById('iceMaxTopTxt').textContent = String(modalMaxToppings);
+      document.getElementById('iceMaxSyrTxt').textContent = String(modalMaxSyrops);
       document.getElementById('iceCreamSectionsWrap').style.display = 'block';
       document.getElementById('standardModSectionsWrap').style.display = 'none';
       document.getElementById('modCustomInput').value = '';
@@ -3339,6 +3449,8 @@
 
       if (isIce) {
         modalBasePrice = Number(item.precio_base ?? prod?.precio_venta ?? item.precio_unitario ?? 0);
+        modalMaxToppings = Math.max(0, Number(prod?.max_toppings ?? 2));
+        modalMaxSyrops = Math.max(0, Number(prod?.max_syrops ?? 1));
         draftIceToppings = Array.isArray(item.ice_toppings) ? [...item.ice_toppings] : [];
         draftIceSyrops = Array.isArray(item.ice_syrops) ? [...item.ice_syrops] : [];
         draftIceExtraIds = Array.isArray(item.ice_extra_ids) ? [...item.ice_extra_ids] : [];
@@ -3348,8 +3460,10 @@
           ...ICE_SYROPS,
           ...ICE_EXTRAS_PRICED.map(x => `${x.nombre} (+${fmt(x.precio)})`)
         ]);
-        const extraNotes = (item.opciones || '').split(',').map(s => s.trim()).filter(s => s && !knownStrings.has(s));
+        const extraNotes = (item.opciones || '').split(',').map(s => s.trim()).filter(s => s && !knownStrings.has(s) && !s.startsWith('Extra topping (+') && !s.startsWith('Extra syrop (+'));
 
+        document.getElementById('iceMaxTopTxt').textContent = String(modalMaxToppings);
+        document.getElementById('iceMaxSyrTxt').textContent = String(modalMaxSyrops);
         document.getElementById('iceCreamSectionsWrap').style.display = 'block';
         document.getElementById('standardModSectionsWrap').style.display = 'none';
         document.getElementById('modCustomInput').value = extraNotes.join(', ');
@@ -3370,14 +3484,25 @@
     }
 
     function renderIceModalChips() {
+      document.getElementById('iceToppingsHeading').textContent =
+        `Toppings (${draftIceToppings.length}/${modalMaxToppings} incluidos · +${fmt(EXTRA_TOPPING_UNIT_PRICE)} extra)`;
+      document.getElementById('iceSyropsHeading').textContent =
+        `Syrops (${draftIceSyrops.length}/${modalMaxSyrops} incluidos · +${fmt(EXTRA_SYROP_UNIT_PRICE)} extra)`;
+
       document.getElementById('iceToppingsWrap').innerHTML = ICE_TOPPINGS.map(t => {
-        const sel = draftIceToppings.includes(t);
-        return `<button type="button" class="mod-chip ${sel ? 'selected' : ''}" onclick="toggleIceTopping('${t.replace(/'/g, "\\'")}')">${t}</button>`;
+        const idx = draftIceToppings.indexOf(t);
+        const isSelected = idx !== -1;
+        const isOverage = isSelected && idx >= modalMaxToppings;
+        const cls = isOverage ? 'mod-chip extra-charge' : (isSelected ? 'mod-chip selected' : 'mod-chip');
+        return `<button type="button" class="${cls}" onclick="toggleIceTopping('${t.replace(/'/g, "\\'")}')">${t}${isOverage ? ` (+${fmt(EXTRA_TOPPING_UNIT_PRICE)})` : ''}</button>`;
       }).join('');
 
       document.getElementById('iceSyropsWrap').innerHTML = ICE_SYROPS.map(s => {
-        const sel = draftIceSyrops.includes(s);
-        return `<button type="button" class="mod-chip ${sel ? 'selected' : ''}" onclick="toggleIceSyrop('${s.replace(/'/g, "\\'")}')">${s}</button>`;
+        const idx = draftIceSyrops.indexOf(s);
+        const isSelected = idx !== -1;
+        const isOverage = isSelected && idx >= modalMaxSyrops;
+        const cls = isOverage ? 'mod-chip extra-charge' : (isSelected ? 'mod-chip selected' : 'mod-chip');
+        return `<button type="button" class="${cls}" onclick="toggleIceSyrop('${s.replace(/'/g, "\\'")}')">${s}${isOverage ? ` (+${fmt(EXTRA_SYROP_UNIT_PRICE)})` : ''}</button>`;
       }).join('');
 
       document.getElementById('iceExtrasWrap').innerHTML = ICE_EXTRAS_PRICED.map(ex => {
@@ -3435,6 +3560,8 @@
       editingCartIdx = null;
       modalIsIceCream = false;
       modalBasePrice = 0;
+      modalMaxToppings = 2;
+      modalMaxSyrops = 1;
       draftSelectedMods = [];
       draftIceToppings = [];
       draftIceSyrops = [];
@@ -3446,17 +3573,20 @@
       const customText = document.getElementById('modCustomInput').value.trim();
 
       if (modalIsIceCream) {
+        const calc = getIceExtrasCalculation(draftIceToppings, draftIceSyrops, draftIceExtraIds);
         const selectedExtras = draftIceExtraIds
           .map(id => ICE_EXTRAS_PRICED.find(x => x.id === id))
           .filter(Boolean);
-        const extrasSum = Number(getIceExtrasSum(draftIceExtraIds).toFixed(2));
-        const finalUnitPrice = Number((Number(modalBasePrice || 0) + extrasSum).toFixed(2));
+        const finalUnitPrice = Number((Number(modalBasePrice || 0) + calc.totalExtras).toFixed(2));
 
-        const combined = [
-          ...draftIceToppings,
-          ...draftIceSyrops,
-          ...selectedExtras.map(e => `${e.nombre} (+${fmt(e.precio)})`)
-        ];
+        const combined = [...draftIceToppings, ...draftIceSyrops];
+        if (calc.extraTopCount > 0) {
+          combined.push(`+${calc.extraTopCount} topping extra (+${fmt(calc.extraTopCount * EXTRA_TOPPING_UNIT_PRICE)})`);
+        }
+        if (calc.extraSyrCount > 0) {
+          combined.push(`+${calc.extraSyrCount} syrop extra (+${fmt(calc.extraSyrCount * EXTRA_SYROP_UNIT_PRICE)})`);
+        }
+        selectedExtras.forEach(e => combined.push(`${e.nombre} (+${fmt(e.precio)})`));
         if (customText) combined.push(customText);
         const opcionesStr = combined.join(', ');
 
@@ -3470,7 +3600,7 @@
               nombre: prodObj.nombre,
               categoria: prodObj.categoria,
               precio_base: Number(modalBasePrice || prodObj.precio_venta || 0),
-              extras_precio: extrasSum,
+              extras_precio: calc.totalExtras,
               precio_unitario: finalUnitPrice,
               itbis_aplicable: prodObj.itbis_aplicable,
               cantidad: 1,
@@ -3483,7 +3613,7 @@
         } else if (DB.cart[editingCartIdx]) {
           const item = DB.cart[editingCartIdx];
           item.precio_base = Number(modalBasePrice || item.precio_base || item.precio_unitario);
-          item.extras_precio = extrasSum;
+          item.extras_precio = calc.totalExtras;
           item.precio_unitario = finalUnitPrice;
           item.opciones = opcionesStr;
           item.ice_toppings = [...draftIceToppings];
@@ -3494,7 +3624,7 @@
         saveDB();
         renderCart();
         closeItemOptionsModal();
-        toast(extrasSum > 0 ? `Helado agregado con extras (+${fmt(extrasSum)}).` : 'Opciones del helado guardadas.');
+        toast(calc.totalExtras > 0 ? `Helado agregado con extras (+${fmt(calc.totalExtras)}).` : 'Opciones del helado guardadas.');
         return;
       }
 
@@ -3601,7 +3731,8 @@
     }
 
     function confirmVerifonAndFinalizeSale() {
-      if (!pendingCardSaleContext) return;
+      const ctx = pendingCardSaleContext;
+      if (!ctx) return;
       const ticketCode = document.getElementById('verifonPopupInput').value.trim();
       if (!ticketCode) {
         registrarErrorTurno(
@@ -3610,7 +3741,6 @@
         );
         return toast('Ingresa el código del ticket del verifón.');
       }
-      const ctx = pendingCardSaleContext;
       pendingCardSaleContext = null;
       document.getElementById('verifonPopupModal').style.display = 'none';
       document.getElementById('verifonPopupInput').value = '';
@@ -3645,14 +3775,14 @@
       }
 
       let cliId = document.getElementById('posCliente').value;
-      if (tipoE31 && cliRnc) {
+      if (tipoEcf === 'E31' && cliRnc) {
         cliId = guardarClienteConRncSiAplica(cliId, cliEmpresa, cliRnc);
       }
       const cliObj = DB.clientes.find(c => c.id === cliId);
       const ncf = nextNcf(tipoEcf);
       const alm = getAlmacenActual();
       const empActual = DB.empresas[0] || {};
-      const ventaId = crypto.randomUUID ? crypto.randomUUID() : ('vta-' + Date.now());
+      const ventaId = 'vta-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
 
       const detalles = DB.cart.map((it, i) => {
         const prod = DB.productos.find(p => p.id === it.producto_id);
@@ -4488,6 +4618,8 @@
 
       document.getElementById('invBody').innerHTML = DB.productos.filter(p => p.activo).map(p => {
         const st = getStock(p.id);
+        const maxTop = Number(p.max_toppings ?? 0);
+        const maxSyr = Number(p.max_syrops ?? 0);
         return `
           <tr>
             <td class="mono">${p.sku}</td>
@@ -4495,6 +4627,12 @@
             <td>${p.categoria}</td>
             <td class="right">
               <input type="number" step="0.01" min="0" id="edit-precio-${p.id}" value="${p.precio_venta}" class="inline-edit-inp mono" />
+            </td>
+            <td class="right">
+              <input type="number" step="1" min="0" max="20" id="edit-top-${p.id}" value="${maxTop}" class="inline-edit-inp mono" title="Toppings incluidos" />
+            </td>
+            <td class="right">
+              <input type="number" step="1" min="0" max="20" id="edit-syr-${p.id}" value="${maxSyr}" class="inline-edit-inp mono" title="Syrops incluidos" />
             </td>
             <td class="right">
               <input type="number" step="1" min="0" id="edit-stock-${p.id}" value="${st}" class="inline-edit-inp mono" />
@@ -4543,6 +4681,8 @@
       if (!prod) return;
 
       const nuevoPrecio = Number(document.getElementById('edit-precio-' + prodId)?.value);
+      const nuevoTop = Math.max(0, Math.floor(Number(document.getElementById('edit-top-' + prodId)?.value ?? 0)));
+      const nuevoSyr = Math.max(0, Math.floor(Number(document.getElementById('edit-syr-' + prodId)?.value ?? 0)));
       const nuevoStock = Number(document.getElementById('edit-stock-' + prodId)?.value);
       if (isNaN(nuevoPrecio) || nuevoPrecio <= 0) return toast('Ingresa un precio válido mayor a 0.');
       if (isNaN(nuevoStock) || nuevoStock < 0) return toast('Ingresa un stock válido (0 o mayor).');
@@ -4551,6 +4691,9 @@
       const diffStock = Number((nuevoStock - stockActual).toFixed(4));
 
       prod.precio_venta = nuevoPrecio;
+      prod.max_toppings = nuevoTop;
+      prod.max_syrops = nuevoSyr;
+
       DB.cart.forEach(item => {
         if (item.producto_id === prodId) {
           item.precio_base = nuevoPrecio;
@@ -4569,10 +4712,10 @@
         });
       }
 
-      audit('producto.editar', `${prod.sku} · Precio ${fmt(nuevoPrecio)} · Stock ${nuevoStock}`);
+      audit('producto.editar', `${prod.sku} · Precio ${fmt(nuevoPrecio)} · Top:${nuevoTop} Syr:${nuevoSyr} · Stock ${nuevoStock}`);
       saveDB();
       renderAll();
-      toast(`Producto "${prod.nombre}" actualizado.`);
+      toast(`Producto "${prod.nombre}" actualizado (Toppings: ${nuevoTop}, Syrops: ${nuevoSyr}).`);
     }
 
     function unlockSupervisor() {
@@ -4668,13 +4811,17 @@
       const costo = Number(document.getElementById('newProdCosto').value) || 0;
       const stockIni = Number(document.getElementById('newProdStock').value) || 0;
       const reorden = Number(document.getElementById('newProdReorden').value) || 0;
+      const maxTop = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxTop').value ?? 2)));
+      const maxSyr = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxSyr').value ?? 1)));
 
       if (!sku || !nombre || precio <= 0) return toast('Completa SKU, nombre y precio de venta.');
       const prod = {
         id: 'p-' + Date.now(),
         sku, nombre, categoria: cat, unidad,
         precio_venta: precio, costo_promedio: costo,
-        itbis_aplicable: 1, punto_reorden: reorden, activo: 1
+        itbis_aplicable: 1, punto_reorden: reorden,
+        max_toppings: maxTop, max_syrops: maxSyr,
+        activo: 1
       };
       DB.productos.unshift(prod);
       enqueueSync('productos', prod);
@@ -4688,7 +4835,7 @@
           ref: 'INV-INICIAL'
         });
       }
-      audit('producto.crear', `${sku} - ${nombre}`);
+      audit('producto.crear', `${sku} - ${nombre} (Top:${maxTop}, Syr:${maxSyr})`);
       document.getElementById('newProdSku').value = '';
       document.getElementById('newProdNombre').value = '';
       saveDB();
@@ -4830,23 +4977,6 @@
       if (e.key === 'Enter') submitGateOpenShift();
     });
 
-    document.getElementById('btnCloseVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
-    document.getElementById('btnCancelVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
-    document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
-    document.getElementById('verifonPopupInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') confirmVerifonAndFinalizeSale();
-    });
-
-    document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileChange);
-    document.getElementById('btnRemoveLogo').addEventListener('click', removeLogoDraft);
-
-    document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
-    document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
-    document.getElementById('btnSaveModModal').addEventListener('click', saveItemOptionsModal);
-    document.getElementById('modCustomInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') saveItemOptionsModal();
-    });
-
     document.getElementById('btnSwitchUserGate').addEventListener('click', openSwitchUserModal);
     document.getElementById('btnCloseSwitchModal').addEventListener('click', closeSwitchUserModal);
     document.getElementById('btnCancelSwitchModal').addEventListener('click', closeSwitchUserModal);
@@ -4855,21 +4985,25 @@
       if (e.key === 'Enter') confirmSwitchUserModal();
     });
 
+    document.getElementById('btnCloseVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
+    document.getElementById('btnCancelVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
+    document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
+    document.getElementById('verifonPopupInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') confirmVerifonAndFinalizeSale();
+    });
+
+    document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
+    document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
+    document.getElementById('btnSaveModModal').addEventListener('click', saveItemOptionsModal);
+    document.getElementById('modCustomInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') saveItemOptionsModal();
+    });
+
     document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
     document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
     document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer(false));
-
     document.querySelectorAll('.nav-item-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'F2' && sessionAuthenticated) {
-        e.preventDefault();
-        switchTab('cobros');
-        const inp = document.getElementById('posSearch');
-        if (inp) inp.focus();
-      }
     });
 
     document.getElementById('btnSupSubmenu').addEventListener('click', e => {
@@ -4880,48 +5014,68 @@
       btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.supsec));
     });
     document.addEventListener('click', e => {
-      const subdrawer = document.getElementById('supSubdrawer');
+      const menu = document.getElementById('supSubdrawer');
       const btn = document.getElementById('btnSupSubmenu');
-      if (subdrawer && btn && !subdrawer.contains(e.target) && !btn.contains(e.target)) {
-        subdrawer.classList.remove('open');
+      if (menu && menu.classList.contains('open') && !menu.contains(e.target) && e.target !== btn) {
+        menu.classList.remove('open');
       }
     });
 
-    document.getElementById('btnJumpDupAlerts').addEventListener('click', () => {
-      selectSupervisorSection('alertas_duplicados');
-    });
-    document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
-    document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
-      if (!supervisorUnlocked) return;
-      DB.duplicateAlerts = [];
-      audit('duplicados.limpiar', 'Alertas de duplicados marcadas como revisadas');
+    document.getElementById('btnToggleOffline').addEventListener('click', () => {
+      DB.online = !DB.online;
       saveDB();
-      renderSupervisorArea();
-      toast('Alertas de duplicados limpiadas.');
+      renderAuthGate();
+      toast(DB.online ? 'Conexión restaurada: sincronizando...' : 'Modo Offline activado.');
+      if (DB.online) flushSync(true);
     });
+    document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
 
-    document.getElementById('btnClearDeliveryOrders').addEventListener('click', clearDeliveryOrdersHistory);
-
+    document.getElementById('posSearch').addEventListener('input', renderCatalogo);
+    document.getElementById('posMesa').addEventListener('change', e => { DB.ctx.mesa = e.target.value; saveDB(); });
+    document.getElementById('posCliente').addEventListener('change', () => {
+      syncClienteFieldsFromSelect();
+      saveDB();
+    });
+    document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
+    document.getElementById('posDescuento').addEventListener('input', renderCart);
+    document.getElementById('payRecibido').addEventListener('input', () => {
+      updateDevolver();
+      renderQuickReferenceAmounts();
+    });
+    document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
+    document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
+      DB.cart = [];
+      document.getElementById('posDescuento').value = 0;
+      document.getElementById('payRecibido').value = 0;
+      document.getElementById('payDevolver').value = fmt(0);
+      saveDB();
+      renderCart();
+    });
+    document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
+    document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesaPendiente);
     document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
       document.getElementById('mesasPopPanel').classList.toggle('open');
     });
     document.getElementById('btnCloseMesasPop').addEventListener('click', () => {
       document.getElementById('mesasPopPanel').classList.remove('open');
     });
+    document.getElementById('btnClearDeliveryOrders').addEventListener('click', clearDeliveryOrdersHistory);
 
-    document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
-    document.getElementById('posCliente').addEventListener('change', syncClienteFieldsFromSelect);
-    document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
-    document.getElementById('payRecibido').addEventListener('input', () => {
-      updateDevolver();
-      renderQuickReferenceAmounts();
-    });
+    document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
     document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
-    document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
 
-    document.getElementById('posMesa').addEventListener('change', e => {
-      DB.ctx.mesa = e.target.value;
+    document.getElementById('btnUnlockSupervisor').addEventListener('click', unlockSupervisor);
+    document.getElementById('btnLockSupervisor').addEventListener('click', lockSupervisor);
+    document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
+    document.getElementById('btnJumpDupAlerts').addEventListener('click', () => selectSupervisorSection('alertas_duplicados'));
+    document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
+    document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
+      if (!supervisorUnlocked) return;
+      DB.duplicateAlerts = [];
+      audit('duplicados.limpiar', 'Alertas de facturas duplicadas limpiadas');
       saveDB();
+      renderSupervisorArea();
+      toast('Alertas de duplicados limpiadas.');
     });
 
     document.getElementById('supSucursal').addEventListener('change', e => {
@@ -4929,50 +5083,49 @@
       DB.ctx.sucursal_id = e.target.value;
       const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
       DB.ctx.caja_id = cajasSuc[0]?.id || '';
-      audit('caja.sucursal', `Sucursal/Caja actualizada por supervisor`);
       saveDB();
       renderAll();
     });
-
     document.getElementById('supCaja').addEventListener('change', e => {
       if (!supervisorUnlocked) return;
       DB.ctx.caja_id = e.target.value;
-      audit('caja.cambio', `Caja actualizada a ${e.target.value}`);
       saveDB();
       renderAll();
     });
 
     document.getElementById('btnAddPayMethod').addEventListener('click', addPayMethod);
     document.getElementById('btnAddEmpleado').addEventListener('click', addEmpleado);
-    document.getElementById('btnUnlockSupervisor').addEventListener('click', unlockSupervisor);
-    document.getElementById('btnLockSupervisor').addEventListener('click', lockSupervisor);
-    document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarConfigEmpresa);
-
-    document.getElementById('btnToggleOffline').addEventListener('click', () => {
-      DB.online = !DB.online;
-      saveDB();
-      if (DB.online) flushSync(true);
-      toast(DB.online ? 'Conexión restaurada.' : 'Modo Offline activado.');
-    });
-    document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
-    document.getElementById('posSearch').addEventListener('input', renderCatalogo);
-    document.getElementById('posDescuento').addEventListener('input', renderCart);
-    document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
-      DB.cart = [];
-      saveDB();
-      renderCart();
-    });
-    document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
-    document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesaPendiente);
-    document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
     document.getElementById('btnCrearProducto').addEventListener('click', crearProducto);
     document.getElementById('btnRegistrarKardex').addEventListener('click', registrarKardexManual);
+    document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileChange);
+    document.getElementById('btnRemoveLogo').addEventListener('click', removeLogoDraft);
+    document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarConfigEmpresa);
     document.getElementById('btnCrearCliente').addEventListener('click', crearCliente);
 
+    document.addEventListener('keydown', e => {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        switchTab('cobros');
+        document.getElementById('posSearch').focus();
+      } else if (e.key === 'Escape') {
+        setDrawer(false);
+        document.getElementById('supSubdrawer').classList.remove('open');
+        closeSwitchUserModal();
+        closeItemOptionsModal();
+        closeVerifonPopup(true);
+        cerrarTicketModal();
+        cerrarCierreTicketModal();
+      }
+    });
+
     renderDenoms();
-    renderAll();
     updateEcfVisibility();
+    setOrderChannel('Local');
+    renderAll();
     restorePersistedSession();
+    if (DB.online && DB.syncQueue.length > 0) {
+      flushSync(true);
+    }
   </script>
 </body>
 </html>
