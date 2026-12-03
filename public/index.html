@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BreakPOS · Breaking Technology Company</title>
+  <title>BreakPOS v16 · Breaking Technology Company</title>
   <style>
     :root {
       --bg: #060b12;
@@ -1002,6 +1002,156 @@
       font-size: 10px;
     }
 
+    /* Mejoras visuales v16: profundidad, tarjetas táctiles, badges de estado y barras de progreso */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(13, 24, 38, 0.96) 0%, rgba(10, 19, 30, 0.98) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 14px;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+    .quick-sale-bar {
+      background: linear-gradient(135deg, rgba(12, 22, 34, 0.96), rgba(16, 31, 48, 0.92));
+      border: 1px solid rgba(6, 182, 212, 0.24);
+      border-radius: 14px;
+    }
+    .prod-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform .12s ease, border-color .16s ease, box-shadow .18s ease, background .16s ease;
+    }
+    .prod-card::after {
+      content: "+";
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      opacity: 0.78;
+      transition: opacity .15s ease, transform .15s ease;
+    }
+    .prod-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 10px 22px rgba(6, 182, 212, 0.16);
+    }
+    .prod-card:hover::after {
+      opacity: 1;
+      transform: scale(1.06);
+      background: rgba(6, 182, 212, 0.24);
+    }
+    .prod-card.low-stock {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .prod-card.out-stock {
+      border-color: rgba(239, 68, 68, 0.45);
+      opacity: 0.72;
+    }
+    .stock-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+    .stock-pill.ok { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .stock-pill.low { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .stock-pill.out { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .pos-toolbar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .pos-shortcut-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(29, 50, 71, 0.75);
+    }
+    .table-wrap table {
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+    .table-wrap th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.05);
+    }
+    .btn-ghost-icon {
+      padding: 5px 8px;
+      font-size: 11.5px;
+      border-radius: 8px;
+      background: rgba(18, 32, 48, 0.85);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost-icon:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+    .shift-live-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .mini-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .mini-stat .lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .mini-stat .val { font-size: 14px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
     @media print {
       @page { size: 80mm auto; margin: 2mm; }
       body * { visibility: hidden !important; }
@@ -1439,6 +1589,14 @@
             <button type="button" class="small secondary" id="btnLimpiarCarrito">Limpiar pedido</button>
           </div>
 
+          <div class="pos-toolbar-strip">
+            <span class="muted" style="font-weight:700;">Desc. rápido:</span>
+            <button type="button" class="btn-ghost-icon mono" onclick="applyQuickDiscountPct(5)">5%</button>
+            <button type="button" class="btn-ghost-icon mono" onclick="applyQuickDiscountPct(10)">10%</button>
+            <button type="button" class="btn-ghost-icon mono" onclick="applyQuickDiscountPct(15)">15%</button>
+            <button type="button" class="btn-ghost-icon" onclick="reimprimirUltimaFactura()">Último Ticket</button>
+          </div>
+
           <div class="total-box">
             <div class="total-row"><span>Subtotal:</span><span class="mono" id="sumSubtotal">RD$ 0.00</span></div>
             <div class="total-row"><span>Descuento:</span><span class="mono" id="sumDescuento">RD$ 0.00</span></div>
@@ -1512,8 +1670,14 @@
           <span>Conteo de Caja por Billete y Moneda (RD$) · Previo al Cierre</span>
           <span class="pill ok mono" id="arqueoTotalPill">Contado: RD$ 0.00</span>
         </h3>
-        <div class="muted" style="margin-bottom:10px;">
-          Ve ingresando los billetes y monedas que tienes en caja: arriba verás al instante si cuadra, si falta dinero o si sobra dinero.
+        <div class="row-flex" style="justify-content:space-between; margin-bottom:10px;">
+          <div class="muted">
+            Ve ingresando los billetes y monedas que tienes en caja: arriba verás al instante si cuadra, si falta dinero o si sobra dinero.
+          </div>
+          <div class="row-flex">
+            <button type="button" class="small secondary" id="btnAutoFillExactCash">Autocompletar Efectivo Esperado</button>
+            <button type="button" class="small secondary" id="btnClearDenoms">Limpiar Conteo</button>
+          </div>
         </div>
         <div class="denom-grid" id="denomGrid"></div>
         <div style="margin-top:12px;">
@@ -1954,7 +2118,14 @@
               <input id="cfgWelcomeMsg" placeholder="Ej. ¡Bienvenido al turno! Revisa tu caja antes de cobrar." style="width:100%; margin-top:4px;" />
             </div>
             <div class="row-flex" style="margin-top:12px; justify-content:space-between;">
-              <button type="button" class="primary small" id="btnGuardarEmpresa">Guardar Configuración</button>
+              <div class="row-flex">
+                <button type="button" class="primary small" id="btnGuardarEmpresa">Guardar Configuración</button>
+                <button type="button" class="secondary small" id="btnExportBackupJson">Exportar Respaldo JSON</button>
+                <label class="secondary small" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px; margin:0;">
+                  <span>Importar Respaldo</span>
+                  <input type="file" id="inputImportBackupJson" accept="application/json,.json" style="display:none;" />
+                </label>
+              </div>
               <button type="button" class="danger small" id="btnResetDemoData">Reiniciar Datos de Prueba (Producción)</button>
             </div>
           </div>
@@ -2136,7 +2307,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v15';
+    const STORAGE_KEY = 'breakpos.fase1.v16';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -2300,7 +2471,7 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v14') || localStorage.getItem('breakpos.fase1.v13') || localStorage.getItem('breakpos.fase1.v12') || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v15') || localStorage.getItem('breakpos.fase1.v14') || localStorage.getItem('breakpos.fase1.v13') || localStorage.getItem('breakpos.fase1.v12') || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
@@ -3621,14 +3792,21 @@
       const wrap = document.getElementById('posProductos');
       wrap.innerHTML = list.map(p => {
         const stock = getStock(p.id);
+        const reorder = Number(p.punto_reorden ?? 5);
+        const isOut = stock <= 0;
+        const isLow = !isOut && stock <= reorder;
+        const stateCls = isOut ? 'out-stock' : (isLow ? 'low-stock' : '');
+        const badgeCls = isOut ? 'out' : (isLow ? 'low' : 'ok');
+        const badgeTxt = isOut ? 'Agotado' : (isLow ? 'Bajo' : 'OK');
         const iceHint = isIceCreamCategoria(p.categoria)
-          ? ` · Top:${Number(p.max_toppings ?? 2)} Syr:${Number(p.max_syrops ?? 1)}`
+          ? `<div class="prod-meta">Incluye: Top <b>${Number(p.max_toppings ?? 2)}</b> · Syr <b>${Number(p.max_syrops ?? 1)}</b></div>`
           : '';
         return `
-          <button type="button" class="prod-card" onclick="addToCart('${p.id}')">
+          <button type="button" class="prod-card ${stateCls}" onclick="addToCart('${p.id}')">
             <div>
-              <div class="prod-name">${p.nombre}</div>
-              <div class="prod-meta">${p.sku} · Stock: <b>${stock}</b> ${p.unidad}${iceHint}</div>
+              <div class="prod-name">${escapeHtml(p.nombre)}</div>
+              <div class="prod-meta">${escapeHtml(p.sku)} · <b>${stock}</b> ${escapeHtml(p.unidad)} <span class="stock-pill ${badgeCls}">${badgeTxt}</span></div>
+              ${iceHint}
             </div>
             <div class="prod-price mono">${fmt(p.precio_venta)}</div>
           </button>
@@ -5628,6 +5806,95 @@
       toast('Cliente guardado.');
     }
 
+    function applyQuickDiscountPct(pct) {
+      const t = calcTotales();
+      if (t.bruto <= 0) return toast('Agrega productos al pedido antes de aplicar descuento.');
+      const descVal = Number(((t.bruto * Number(pct || 0)) / 100).toFixed(2));
+      document.getElementById('posDescuento').value = descVal;
+      renderCart();
+      toast(`Descuento del ${pct}% aplicado (${fmt(descVal)}).`);
+    }
+
+    function reimprimirUltimaFactura() {
+      const lastVenta = DB.ventas.find(v => v.estado === 'completada') || DB.ventas[0];
+      if (!lastVenta) return toast('Aún no hay facturas emitidas para reimprimir.');
+      abrirTicketModal(lastVenta);
+    }
+
+    function autoFillExactCashDenoms() {
+      const trn = getTurnoAbierto();
+      if (!trn) return toast('No hay turno abierto.');
+      let remaining = Math.max(0, Math.round(Number(trn.efectivo_esperado || 0)));
+      document.querySelectorAll('.denom-input').forEach(inp => {
+        const denom = Number(inp.dataset.denom);
+        if (!denom || denom <= 0) {
+          inp.value = 0;
+          return;
+        }
+        const count = Math.floor(remaining / denom);
+        remaining = remaining - (count * denom);
+        inp.value = count;
+      });
+      calcArqueo();
+      toast('Conteo autocompletado con el efectivo esperado.');
+    }
+
+    function clearAllDenoms() {
+      document.querySelectorAll('.denom-input').forEach(inp => { inp.value = 0; });
+      calcArqueo();
+      toast('Conteo de billetes y monedas reiniciado.');
+    }
+
+    function exportarRespaldoJson() {
+      syncSessionStateToDB();
+      const payload = {
+        app: 'BreakPOS',
+        version: 'v16',
+        developer: DEVELOPER_BRAND,
+        exported_at: new Date().toISOString(),
+        data: DB
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `breakpos-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      audit('respaldo.exportar_json', 'Respaldo completo descargado');
+      saveDB();
+      toast('Respaldo JSON descargado.');
+    }
+
+    function importarRespaldoJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const restored = parsed?.data && Array.isArray(parsed.data.productos) ? parsed.data : parsed;
+          if (!restored || !Array.isArray(restored.productos) || !Array.isArray(restored.usuarios)) {
+            return toast('El archivo de respaldo no tiene una estructura válida de BreakPOS.');
+          }
+          DB = restored;
+          sessionAuthenticated = false;
+          supervisorUnlocked = false;
+          saveDB();
+          renderAll();
+          renderAuthGate('Respaldo Restaurado', 'Inicia sesión para continuar operando con los datos importados.');
+          toast('Respaldo restaurado correctamente.');
+        } catch (err) {
+          toast('Error al leer el archivo JSON de respaldo.');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function bindEvents() {
       document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
       document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
@@ -5800,12 +6067,25 @@
       });
       document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
 
+      document.getElementById('btnAutoFillExactCash')?.addEventListener('click', autoFillExactCashDenoms);
+      document.getElementById('btnClearDenoms')?.addEventListener('click', clearAllDenoms);
+      document.getElementById('btnExportBackupJson')?.addEventListener('click', exportarRespaldoJson);
+      document.getElementById('inputImportBackupJson')?.addEventListener('change', importarRespaldoJson);
+
       window.addEventListener('keydown', (e) => {
         if (!sessionAuthenticated) return;
         if (e.key === 'F2') {
           e.preventDefault();
           switchTab('cobros');
           document.getElementById('posSearch').focus();
+        } else if (e.key === 'F4') {
+          e.preventDefault();
+          switchTab('cobros');
+          setMontoExacto();
+        } else if (e.key === 'Escape') {
+          closeItemOptionsModal();
+          closeSwitchUserModal();
+          closeFixPaymentModal();
         }
       });
     }
