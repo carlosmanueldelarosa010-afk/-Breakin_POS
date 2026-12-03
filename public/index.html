@@ -1416,6 +1416,7 @@
       <span class="pill py mono" id="hdrPedidosYaPill">PedidosYa: 0</span>
       <span class="pill ue mono" id="hdrUberEatsPill">Uber Eats: 0</span>
       <button type="button" class="secondary small" id="btnSwitchUserGate" title="Cambiar de usuario o abrir Supervisor">Cambiar Usuario</button>
+      <button type="button" class="secondary small" id="btnLogoutSession" title="Cerrar sesión actual">Cerrar sesión</button>
       <button type="button" class="secondary small" id="btnToggleOffline" title="Simular caída o regreso de internet">
         Red: <span id="netStatus">Online</span>
       </button>
@@ -1981,6 +1982,17 @@
         </div>
 
         <div id="supsec-empleados" class="sup-section" style="display:none;">
+          <div class="card" style="margin-bottom:14px;">
+            <h3>
+              <span>Nombres Visibles en Área de Empleado</span>
+              <button type="button" class="primary small" id="btnSaveEmpLabels">Guardar Nombres</button>
+            </h3>
+            <div class="muted" style="margin-bottom:10px;">
+              Personaliza los nombres de puestos/cajas o etiquetas mostradas en operación para el empleado.
+            </div>
+            <div id="supEmpLabelsEditor"></div>
+          </div>
+
           <div class="card">
             <h3><span>Empleados del Sistema</span></h3>
             <div class="row-flex" style="margin-bottom:10px;">
@@ -5343,6 +5355,8 @@
       document.getElementById('supervisorWorkspace').style.display = supervisorUnlocked ? 'block' : 'none';
       if (!supervisorUnlocked) return;
 
+      renderEmpLabelsEditor();
+
       selectSupervisorSection(activeSupSection);
 
       const dupBody = document.getElementById('supDupAlertsBody');
@@ -6179,6 +6193,56 @@
     if (DB.online && DB.syncQueue.length > 0) {
       flushSync(true);
     }
+
+    const DEFAULT_EMP_VIEW_LABELS = [
+      { key: 'puesto_1', label: 'Puesto 1', value: 'Caja Principal' },
+      { key: 'puesto_2', label: 'Puesto 2', value: 'Barra / Heladería' },
+      { key: 'puesto_3', label: 'Puesto 3', value: 'Salón / Mesas M1–M6' },
+      { key: 'puesto_4', label: 'Puesto 4', value: 'PedidosYa / Uber Eats' }
+    ];
+
+    function getEmpViewLabels() {
+      if (!Array.isArray(DB.emp_view_labels) || !DB.emp_view_labels.length) {
+        DB.emp_view_labels = DEFAULT_EMP_VIEW_LABELS.map(x => ({ ...x }));
+      }
+      return DB.emp_view_labels;
+    }
+
+    function renderEmpLabelsEditor() {
+      const wrap = document.getElementById('supEmpLabelsEditor');
+      if (!wrap) return;
+      const items = getEmpViewLabels();
+      wrap.innerHTML = items.map(it => `
+        <div class="row-flex" style="margin-bottom:8px;">
+          <span class="muted mono" style="min-width:85px;">${escapeHtml(it.label)}</span>
+          <input type="text" data-emp-key="${escapeHtml(it.key)}" value="${escapeHtml(it.value)}" style="flex:1; min-width:200px;" />
+        </div>
+      `).join('');
+    }
+
+    function saveEmpLabelsFromSupervisor() {
+      if (!supervisorUnlocked) return;
+      const current = getEmpViewLabels();
+      document.querySelectorAll('#supEmpLabelsEditor [data-emp-key]').forEach(inp => {
+        const k = inp.getAttribute('data-emp-key');
+        const found = current.find(x => x.key === k);
+        if (found && inp.value.trim()) found.value = inp.value.trim();
+      });
+      audit('empleado.nombres_visibles', 'Nombres del área de empleado actualizados');
+      saveDB();
+      renderAll();
+      toast('Nombres del área de empleado guardados.');
+    }
+
+    document.getElementById('btnSaveEmpLabels')?.addEventListener('click', saveEmpLabelsFromSupervisor);
+    document.getElementById('btnLogoutSession')?.addEventListener('click', () => {
+      audit('sesion.cerrar', 'Sesión cerrada manualmente');
+      lockForNextUser(
+        'Sesión Cerrada',
+        'Ingresa tu usuario, contraseña y monto en caja para volver a operar.'
+      );
+    });
+
   </script>
 </body>
 </html>
