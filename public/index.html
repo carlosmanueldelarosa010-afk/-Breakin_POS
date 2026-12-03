@@ -1524,73 +1524,6 @@
           <button type="button" class="warn" id="btnCerrarTurno">Cerrar e Imprimir Ticket de Cierre</button>
         </div>
       </div>
-
-      <div class="card" style="margin-top:14px;">
-        <h3>
-          <span>Gastos Menores de Heladería (Turno Actual)</span>
-          <span class="pill warn mono" id="gastosTurnoTotalPill">Gastos: RD$ 0.00</span>
-        </h3>
-        <div class="muted" style="margin-bottom:10px;">
-          Registra compras rápidas del día (hielo, vasos/cucharitas, frutas, limpieza). Si sale de caja, descuenta el efectivo esperado del turno.
-        </div>
-        <div class="grid cols-3" style="margin-bottom:10px;">
-          <div>
-            <label class="muted">Concepto / Detalle</label>
-            <input id="gastoConceptoInput" placeholder="Ej. 4 bolsas de hielo, tapas vasos..." style="width:100%; margin-top:4px;" />
-          </div>
-          <div>
-            <label class="muted">Categoría de heladería</label>
-            <select id="gastoCategoriaSelect" style="width:100%; margin-top:4px;">
-              <option value="Hielo y frío">Hielo y frío</option>
-              <option value="Vasos, conos y empaques">Vasos, conos y empaques</option>
-              <option value="Frutas y toppings">Frutas y toppings</option>
-              <option value="Limpieza y operación">Limpieza y operación</option>
-            </select>
-          </div>
-          <div>
-            <label class="muted">Monto RD$ y origen</label>
-            <div class="row-flex" style="margin-top:4px;">
-              <input type="number" id="gastoMontoInput" placeholder="0.00" min="0.01" step="0.01" class="mono" style="width:110px;" />
-              <select id="gastoOrigenSelect" style="flex:1; min-width:110px;">
-                <option value="caja">Sale de Caja (Efectivo)</option>
-                <option value="caja_chica">Caja Chica / Externo</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="row-flex" style="margin-bottom:10px;">
-          <button type="button" class="primary small" id="btnRegistrarGastoMenor">Registrar Gasto Menor</button>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Hora</th>
-              <th>Concepto</th>
-              <th>Categoría</th>
-              <th>Origen</th>
-              <th class="right">Monto</th>
-              <th class="right">Acción</th>
-            </tr>
-          </thead>
-          <tbody id="gastosMenoresTurnoBody"></tbody>
-        </table>
-      </div>
-
-      <div class="card" style="margin-top:14px;">
-        <h3>
-          <span>Exportación Rápida de Reportes (606, 607, 608 y Cierre)</span>
-          <span class="pill ok mono">CSV / JSON</span>
-        </h3>
-        <div class="muted" style="margin-bottom:10px;">
-          Descarga al instante los reportes fiscales DGII (606 compras/gastos, 607 ventas/e-CF, 608 comprobantes anulados/NC) o el resumen del cierre del turno actual.
-        </div>
-        <div class="row-flex">
-          <button type="button" class="secondary small" onclick="exportarReporteRapido('606')">Exportar 606 (Gastos/Compras)</button>
-          <button type="button" class="secondary small" onclick="exportarReporteRapido('607')">Exportar 607 (Ventas/e-CF)</button>
-          <button type="button" class="secondary small" onclick="exportarReporteRapido('608')">Exportar 608 (Anulados/NC)</button>
-          <button type="button" class="primary small" onclick="exportarReporteRapido('cierre')">Exportar Cierre de Turno</button>
-        </div>
-      </div>
     </section>
 
     <!-- SECCIÓN 3: HISTORIAL DE VENTAS -->
@@ -1708,6 +1641,7 @@
                 <button type="button" class="sup-sub-btn" data-supsec="registro_facturas"><span>Registro de Facturas</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="alertas_duplicados"><span>Alertas de Duplicados</span><span class="pill danger mono" id="supDupBadge">0</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="cierres_copia"><span>Cierres de Turno (Copias)</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="gastos_reportes"><span>Gastos Menores y Reportes 606/607/608</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="caja_pagos"><span>Caja y Métodos de Pago</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="empleados"><span>Empleados</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="productos_kardex"><span>Productos, Toppings/Syrops y Stock</span></button>
@@ -2051,6 +1985,75 @@
             </div>
           </div>
         </div>
+
+        <div id="supsec-gastos_reportes" class="sup-section" style="display:none;">
+          <div class="card" style="margin-bottom:14px;">
+            <h3>
+              <span>Gastos Menores de Heladería (Turno Actual)</span>
+              <span class="pill warn mono" id="gastosTurnoTotalPill">Gastos: RD$ 0.00</span>
+            </h3>
+            <div class="muted" style="margin-bottom:10px;">
+              Registra compras rápidas del día (hielo, vasos/cucharitas, frutas, limpieza). Si sale de caja, descuenta el efectivo esperado del turno.
+            </div>
+            <div class="grid cols-3" style="margin-bottom:10px;">
+              <div>
+                <label class="muted">Concepto / Detalle</label>
+                <input id="gastoConceptoInput" placeholder="Ej. 4 bolsas de hielo, tapas vasos..." style="width:100%; margin-top:4px;" />
+              </div>
+              <div>
+                <label class="muted">Categoría de heladería</label>
+                <select id="gastoCategoriaSelect" style="width:100%; margin-top:4px;">
+                  <option value="Hielo y frío">Hielo y frío</option>
+                  <option value="Vasos, conos y empaques">Vasos, conos y empaques</option>
+                  <option value="Frutas y toppings">Frutas y toppings</option>
+                  <option value="Limpieza y operación">Limpieza y operación</option>
+                </select>
+              </div>
+              <div>
+                <label class="muted">Monto RD$ y origen</label>
+                <div class="row-flex" style="margin-top:4px;">
+                  <input type="number" id="gastoMontoInput" placeholder="0.00" min="0.01" step="0.01" class="mono" style="width:110px;" />
+                  <select id="gastoOrigenSelect" style="flex:1; min-width:110px;">
+                    <option value="caja">Sale de Caja (Efectivo)</option>
+                    <option value="caja_chica">Caja Chica / Externo</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="row-flex" style="margin-bottom:10px;">
+              <button type="button" class="primary small" id="btnRegistrarGastoMenor">Registrar Gasto Menor</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Concepto</th>
+                  <th>Categoría</th>
+                  <th>Origen</th>
+                  <th class="right">Monto</th>
+                  <th class="right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="gastosMenoresTurnoBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>
+              <span>Exportación Rápida de Reportes (606, 607, 608 y Cierre)</span>
+              <span class="pill ok mono">CSV</span>
+            </h3>
+            <div class="muted" style="margin-bottom:10px;">
+              Descarga al instante los reportes fiscales DGII (606 compras/gastos, 607 ventas/e-CF, 608 comprobantes anulados/NC) o el resumen del cierre del turno actual.
+            </div>
+            <div class="row-flex">
+              <button type="button" class="secondary small" onclick="exportarReporteRapido('606')">Exportar 606 (Gastos/Compras)</button>
+              <button type="button" class="secondary small" onclick="exportarReporteRapido('607')">Exportar 607 (Ventas/e-CF)</button>
+              <button type="button" class="secondary small" onclick="exportarReporteRapido('608')">Exportar 608 (Anulados/NC)</button>
+              <button type="button" class="primary small" onclick="exportarReporteRapido('cierre')">Exportar Cierre de Turno</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -2163,6 +2166,7 @@
       registro_facturas: 'Registro de Facturas',
       alertas_duplicados: 'Alertas de Duplicados',
       cierres_copia: 'Cierres de Turno (Copias)',
+      gastos_reportes: 'Gastos Menores y Reportes 606/607/608',
       caja_pagos: 'Caja y Métodos de Pago',
       empleados: 'Empleados',
       productos_kardex: 'Productos, Toppings/Syrops y Stock',
