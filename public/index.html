@@ -2428,10 +2428,10 @@
         { id: 'pm-transferencia', nombre: 'Transferencia', es_efectivo: false, es_tarjeta: false }
       ],
       usuarios: [
-        { id: 'usr-1', nombre: 'Carlos De la Rosa', rol: 'owner', pin: '9999', comision_pct: 0 },
-        { id: 'usr-2', nombre: 'Ana Pérez', rol: 'cajero', pin: '1234', comision_pct: 0 },
-        { id: 'usr-3', nombre: 'Luis Gómez', rol: 'cajero', pin: '1234', comision_pct: 0 },
-        { id: 'usr-4', nombre: 'Contador RD', rol: 'contador', pin: '9999', comision_pct: 0 }
+        { id: 'usr-1', nombre: 'Carlos De la Rosa', rol: 'owner', pin_hash: hashPinSync('9999', 'usr-1'), comision_pct: 0 },
+        { id: 'usr-2', nombre: 'Ana Pérez', rol: 'cajero', pin_hash: hashPinSync('1234', 'usr-2'), comision_pct: 0 },
+        { id: 'usr-3', nombre: 'Luis Gómez', rol: 'cajero', pin_hash: hashPinSync('1234', 'usr-3'), comision_pct: 0 },
+        { id: 'usr-4', nombre: 'Contador RD', rol: 'contador', pin_hash: hashPinSync('9999', 'usr-4'), comision_pct: 0 }
       ],
       productos: [
         { id: 'p-1', sku: 'HEL-001', nombre: 'Vaso 1 Bola', categoria: 'Helados', unidad: 'VASO', precio_venta: 130, costo_promedio: 45, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 1, max_syrops: 1, activo: 1 },
@@ -3065,9 +3065,11 @@
         enqueueSync('turnos_caja', trn);
         audit('turno.abrir', `Turno abierto por ${usr.nombre} · Monto en caja ${fmt(montoCaja)}`);
       } else if (montoCaja > 0) {
+        const prevFondo = Number(trn.fondo_inicial || 0);
+        const deltaFondo = Number((montoCaja - prevFondo).toFixed(2));
         trn.fondo_inicial = montoCaja;
-        trn.efectivo_esperado = montoCaja;
-        audit('turno.actualizar_caja', `Monto inicial actualizado a ${fmt(montoCaja)}`);
+        trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) + deltaFondo).toFixed(2));
+        audit('turno.actualizar_caja', `Monto inicial actualizado a ${fmt(montoCaja)} (ajuste efectivo: ${fmt(deltaFondo)})`);
       }
 
       sessionAuthenticated = true;
@@ -4535,12 +4537,12 @@
         return `
           <tr>
             <td class="muted mono">${hora}</td>
-            <td><b>${g.concepto}</b></td>
-            <td>${g.categoria}</td>
+            <td><b>${escapeHtml(g.concepto)}</b></td>
+            <td>${escapeHtml(g.categoria)}</td>
             <td><span class="pill ${g.origen === 'caja' ? 'warn' : 'ok'}">${origenTxt}</span></td>
             <td class="right mono"><b>${fmt(g.monto)}</b></td>
             <td class="right">
-              <button type="button" class="small danger" onclick="eliminarGastoMenor('${g.id}')">Quitar</button>
+              <button type="button" class="small danger" onclick="eliminarGastoMenor('${escapeHtml(g.id)}')">Quitar</button>
             </td>
           </tr>
         `;
@@ -4880,23 +4882,24 @@
         const pillCls = o.canal === 'PedidosYa' ? 'py' : 'ue';
         const horaStr = new Date(o.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const montoApp = Number(o.appAmount ?? o.total ?? 0);
+        const safeToastMsg = escapeHtml(`${o.canal} #${o.orderNum} · App ${fmt(montoApp)} · ${o.appReason || ''}`);
         return `
           <tr>
             <td class="muted mono">${horaStr}</td>
-            <td><span class="pill ${pillCls}">${o.canal}</span></td>
-            <td class="mono"><b>${o.orderNum}</b>${o.driver ? `<br><span class="muted">${o.driver}</span>` : ''}</td>
-            <td>${o.summary || '-'}</td>
+            <td><span class="pill ${pillCls}">${escapeHtml(o.canal)}</span></td>
+            <td class="mono"><b>${escapeHtml(o.orderNum)}</b>${o.driver ? `<br><span class="muted">${escapeHtml(o.driver)}</span>` : ''}</td>
+            <td>${escapeHtml(o.summary || '-')}</td>
             <td>
-              <select class="small" style="width:145px;" onchange="updateDeliveryOrderStatus('${o.id}', this.value)">
+              <select class="small" style="width:145px;" onchange="updateDeliveryOrderStatus('${escapeHtml(o.id)}', this.value)">
                 <option value="Preparando" ${o.status === 'Preparando' ? 'selected' : ''}>Preparando</option>
                 <option value="Listo para retirar" ${o.status === 'Listo para retirar' ? 'selected' : ''}>Listo para retirar</option>
                 <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
               </select>
             </td>
             <td class="right mono"><b>${fmt(montoApp)}</b></td>
-            <td>${o.appReason || '-'}</td>
+            <td>${escapeHtml(o.appReason || '-')}</td>
             <td class="right">
-              <button type="button" class="small secondary" onclick="toast('${o.canal} #${o.orderNum} · App ${fmt(montoApp)} · ${o.appReason || ''}')">Ver</button>
+              <button type="button" class="small secondary" onclick="toast('${safeToastMsg}')">Ver</button>
             </td>
           </tr>
         `;
@@ -4974,7 +4977,7 @@
         };
       });
       if (modoEdicion) {
-        cot.estado = 'cobrada';
+        cot.editando = true;
         audit('mesa.editar', `${DB.ctx.mesa} cargada para editar`);
       }
       document.getElementById('mesasPopPanel').classList.remove('open');
@@ -6169,11 +6172,15 @@
     function restorePersistedSessionState() {
       const savedSession = DB.session || {};
       const trnAbierto = getTurnoAbierto(DB.ctx.caja_id);
+      const usrActual = DB.usuarios.find(u => u.id === DB.ctx.usuario_id);
+      const esSup = Boolean(usrActual && isSupervisorRole(usrActual.rol));
 
-      if (savedSession.authenticated && trnAbierto) {
-        DB.ctx.usuario_id = trnAbierto.usuario_id || DB.ctx.usuario_id;
+      if (savedSession.authenticated && (trnAbierto || esSup)) {
+        if (trnAbierto) {
+          DB.ctx.usuario_id = trnAbierto.usuario_id || DB.ctx.usuario_id;
+        }
         sessionAuthenticated = true;
-        supervisorUnlocked = Boolean(savedSession.supervisorUnlocked);
+        supervisorUnlocked = esSup ? true : Boolean(savedSession.supervisorUnlocked);
         activeSupSection = SUP_SECTIONS[savedSession.activeSupSection] ? savedSession.activeSupSection : 'ventas_emp';
       } else {
         sessionAuthenticated = false;
