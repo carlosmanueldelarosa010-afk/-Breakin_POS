@@ -881,7 +881,10 @@
       z-index: 108;
     }
     #ticketModal {
-      z-index: 112;
+      z-index: 9999 !important;
+    }
+    #cierreTicketModal {
+      z-index: 9998 !important;
     }
     .modal-card {
       width: 100%; max-width: 340px; background: #ffffff; color: #111827;
@@ -1331,7 +1334,7 @@
         <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;" id="iceSyropsHeading">Syrops</div>
         <div class="row-flex" id="iceSyropsWrap" style="margin-bottom:10px;"></div>
 
-        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Extras adicionales (suman al precio unitario)</div>
+        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Extras de Toppings y Syrops disponibles (suman al precio)</div>
         <div class="row-flex" id="iceExtrasWrap" style="margin-bottom:8px;"></div>
 
         <div class="ice-price-preview">
@@ -2323,12 +2326,21 @@
     const ICE_SYROPS = [
       'Syrop de Chocolate', 'Syrop de Caramelo', 'Syrop de Fresa', 'Leche Condensada'
     ];
-    const ICE_EXTRAS_PRICED = [
-      { id: 'ix-bola', nombre: 'Extra Bola de Helado', precio: 80 },
-      { id: 'ix-top', nombre: 'Extra Topping', precio: 40 },
-      { id: 'ix-syr', nombre: 'Extra Syrop', precio: 35 },
-      { id: 'ix-cono', nombre: 'Extra Barquilla / Cono', precio: 30 }
-    ];
+    function getAvailableToppingsAndSyropsExtras() {
+      const topExtras = ICE_TOPPINGS.map((nombre, idx) => ({
+        id: `ext-top-${idx}`,
+        nombre: `Extra ${nombre}`,
+        tipo: 'topping',
+        precio: EXTRA_TOPPING_UNIT_PRICE
+      }));
+      const syrExtras = ICE_SYROPS.map((nombre, idx) => ({
+        id: `ext-syr-${idx}`,
+        nombre: `Extra ${nombre}`,
+        tipo: 'syrop',
+        precio: EXTRA_SYROP_UNIT_PRICE
+      }));
+      return [...topExtras, ...syrExtras];
+    }
     const EXTRA_TOPPING_UNIT_PRICE = 40;
     const EXTRA_SYROP_UNIT_PRICE = 35;
 
@@ -2733,7 +2745,7 @@
     }
 
     function registrarErrorTurno(motivo, detalle) {
-      const trn = getTurnoAbierto();
+      const trn = getTurnoAbiertoGlobal();
       if (!trn) return;
       if (!Array.isArray(trn.errores)) trn.errores = [];
       trn.errores.unshift({
@@ -3856,8 +3868,9 @@
       const extraTopCount = Math.max(0, (toppingsList || []).length - Number(modalMaxToppings || 0));
       const extraSyrCount = Math.max(0, (syropsList || []).length - Number(modalMaxSyrops || 0));
       const overageCost = Number(((extraTopCount * EXTRA_TOPPING_UNIT_PRICE) + (extraSyrCount * EXTRA_SYROP_UNIT_PRICE)).toFixed(2));
+      const catalogExtras = getAvailableToppingsAndSyropsExtras();
       const pricedExtrasSum = Number((extraIdsList || []).reduce((sum, id) => {
-        const found = ICE_EXTRAS_PRICED.find(x => x.id === id);
+        const found = catalogExtras.find(x => x.id === id);
         return sum + (found ? Number(found.precio) : 0);
       }, 0).toFixed(2));
       const totalExtras = Number((overageCost + pricedExtrasSum).toFixed(2));
@@ -3921,8 +3934,9 @@
 
         const knownStrings = new Set([
           ...ICE_TOPPINGS,
+          ...ICE_TOPPINGS.map(t => `${t} (x2)`),
           ...ICE_SYROPS,
-          ...ICE_EXTRAS_PRICED.map(x => `${x.nombre} (+${fmt(x.precio)})`)
+          ...getAvailableToppingsAndSyropsExtras().map(x => `${x.nombre} (+${fmt(x.precio)})`)
         ]);
         const extraNotes = (item.opciones || '').split(',').map(s => s.trim()).filter(s => s && !knownStrings.has(s) && !s.startsWith('Extra topping (+') && !s.startsWith('Extra syrop (+'));
 
@@ -3949,16 +3963,17 @@
 
     function renderIceModalChips() {
       document.getElementById('iceToppingsHeading').textContent =
-        `Toppings (${draftIceToppings.length}/${modalMaxToppings} incluidos · +${fmt(EXTRA_TOPPING_UNIT_PRICE)} extra)`;
+        `Toppings (${draftIceToppings.length}/${modalMaxToppings} incluidos · repite hasta 2x · +${fmt(EXTRA_TOPPING_UNIT_PRICE)} extra)`;
       document.getElementById('iceSyropsHeading').textContent =
         `Syrops (${draftIceSyrops.length}/${modalMaxSyrops} incluidos · +${fmt(EXTRA_SYROP_UNIT_PRICE)} extra)`;
 
       document.getElementById('iceToppingsWrap').innerHTML = ICE_TOPPINGS.map(t => {
-        const idx = draftIceToppings.indexOf(t);
-        const isSelected = idx !== -1;
-        const isOverage = isSelected && idx >= modalMaxToppings;
-        const cls = isOverage ? 'mod-chip extra-charge' : (isSelected ? 'mod-chip selected' : 'mod-chip');
-        return `<button type="button" class="${cls}" onclick="toggleIceTopping('${t.replace(/'/g, "\\'")}')">${t}${isOverage ? ` (+${fmt(EXTRA_TOPPING_UNIT_PRICE)})` : ''}</button>`;
+        const count = draftIceToppings.filter(x => x === t).length;
+        const lastIdx = draftIceToppings.lastIndexOf(t);
+        const isOverage = count > 0 && lastIdx >= modalMaxToppings;
+        const cls = isOverage ? 'mod-chip extra-charge' : (count > 0 ? 'mod-chip selected' : 'mod-chip');
+        const qtyBadge = count > 1 ? ` (x${count})` : '';
+        return `<button type="button" class="${cls}" onclick="toggleIceTopping('${t.replace(/'/g, "\\'")}')">${t}${qtyBadge}${isOverage ? ` (+${fmt(EXTRA_TOPPING_UNIT_PRICE)})` : ''}</button>`;
       }).join('');
 
       document.getElementById('iceSyropsWrap').innerHTML = ICE_SYROPS.map(s => {
@@ -3969,7 +3984,8 @@
         return `<button type="button" class="${cls}" onclick="toggleIceSyrop('${s.replace(/'/g, "\\'")}')">${s}${isOverage ? ` (+${fmt(EXTRA_SYROP_UNIT_PRICE)})` : ''}</button>`;
       }).join('');
 
-      document.getElementById('iceExtrasWrap').innerHTML = ICE_EXTRAS_PRICED.map(ex => {
+      const catalogExtras = getAvailableToppingsAndSyropsExtras();
+      document.getElementById('iceExtrasWrap').innerHTML = catalogExtras.map(ex => {
         const sel = draftIceExtraIds.includes(ex.id);
         return `
           <button type="button" class="extra-price-chip ${sel ? 'selected' : ''}" onclick="toggleIceExtra('${ex.id}')">
@@ -3983,9 +3999,14 @@
     }
 
     function toggleIceTopping(top) {
-      draftIceToppings = draftIceToppings.includes(top)
-        ? draftIceToppings.filter(x => x !== top)
-        : [...draftIceToppings, top];
+      const count = draftIceToppings.filter(x => x === top).length;
+      if (count === 0) {
+        draftIceToppings.push(top);
+      } else if (count === 1) {
+        draftIceToppings.push(top);
+      } else {
+        draftIceToppings = draftIceToppings.filter(x => x !== top);
+      }
       renderIceModalChips();
     }
 
@@ -4038,12 +4059,17 @@
 
       if (modalIsIceCream) {
         const calc = getIceExtrasCalculation(draftIceToppings, draftIceSyrops, draftIceExtraIds);
+        const catalogExtras = getAvailableToppingsAndSyropsExtras();
         const selectedExtras = draftIceExtraIds
-          .map(id => ICE_EXTRAS_PRICED.find(x => x.id === id))
+          .map(id => catalogExtras.find(x => x.id === id))
           .filter(Boolean);
         const finalUnitPrice = Number((Number(modalBasePrice || 0) + calc.totalExtras).toFixed(2));
 
-        const combined = [...draftIceToppings, ...draftIceSyrops];
+        const topCounts = new Map();
+        draftIceToppings.forEach(t => topCounts.set(t, (topCounts.get(t) || 0) + 1));
+        const formattedToppings = Array.from(topCounts.entries()).map(([t, c]) => c > 1 ? `${t} (x${c})` : t);
+
+        const combined = [...formattedToppings, ...draftIceSyrops];
         if (calc.extraTopCount > 0) {
           combined.push(`+${calc.extraTopCount} topping extra (+${fmt(calc.extraTopCount * EXTRA_TOPPING_UNIT_PRICE)})`);
         }
@@ -4173,30 +4199,34 @@
       renderCart();
     }
 
+    let pendingCardSaleBackup = null;
+
     function openVerifonPopup(ctx) {
       pendingCardSaleContext = ctx;
+      pendingCardSaleBackup = ctx;
       document.getElementById('verifonPopupTotalTxt').textContent = fmt(ctx.t.total);
       const inp = document.getElementById('verifonPopupInput');
       inp.value = '';
       document.getElementById('verifonPopupModal').style.display = 'flex';
-      setTimeout(() => inp.focus(), 40);
+      setTimeout(() => inp.focus(), 50);
     }
 
     function closeVerifonPopup(cancelado = false) {
       document.getElementById('verifonPopupModal').style.display = 'none';
       document.getElementById('verifonPopupInput').value = '';
-      if (cancelado && pendingCardSaleContext) {
+      if (cancelado && (pendingCardSaleContext || pendingCardSaleBackup)) {
         registrarErrorTurno(
           'Cobro con tarjeta cancelado',
           'Se cerró la ventana del código de ticket del verifón sin completar el cobro.'
         );
       }
       pendingCardSaleContext = null;
+      pendingCardSaleBackup = null;
     }
 
     function confirmVerifonAndFinalizeSale() {
-      const ctx = pendingCardSaleContext;
-      if (!ctx) return;
+      const ctx = pendingCardSaleContext || pendingCardSaleBackup;
+      if (!ctx) return toast('No hay cobro con tarjeta pendiente.');
       const ticketCode = document.getElementById('verifonPopupInput').value.trim();
       if (!ticketCode) {
         registrarErrorTurno(
@@ -4206,12 +4236,13 @@
         return toast('Ingresa el código del ticket del verifón.');
       }
       pendingCardSaleContext = null;
+      pendingCardSaleBackup = null;
       document.getElementById('verifonPopupModal').style.display = 'none';
       document.getElementById('verifonPopupInput').value = '';
-      ejecutarCobroFinal(ctx, ticketCode);
+      ejecutarCobroFinal(ctx, ticketCode, true);
     }
 
-    function ejecutarCobroFinal(ctx, verifonTicket = '') {
+    function ejecutarCobroFinal(ctx, verifonTicket = '', autoPrint = false) {
       const { trn, tipoEcf, ncfMod, cliRnc, cliEmpresa, recibido, devolver, metodo, esTarjeta, t, mesa, canal, orderNum, driver, appStatus, appAmount, appReason } = ctx;
       const isDelivery = canal === 'PedidosYa' || canal === 'Uber Eats';
 
@@ -4373,6 +4404,11 @@
       renderAll();
       document.getElementById('posCliente').value = cliId;
       abrirTicketModal(venta);
+      if (autoPrint) {
+        setTimeout(() => {
+          imprimirModalActivo('ticketModal');
+        }, 160);
+      }
       toast(isDelivery ? `Pedido ${orderNum} (${canal}) registrado · ${ncf}` : `Venta cobrada (${mesa}) · ${ncf}`);
     }
 
@@ -4408,7 +4444,7 @@
     }
 
     function registrarGastoMenor() {
-      const trn = getTurnoAbierto();
+      const trn = getTurnoAbiertoGlobal();
       if (!trn) return toast('Abre un turno para registrar gastos menores.');
       const concepto = (document.getElementById('gastoConceptoInput')?.value || '').trim();
       const categoria = document.getElementById('gastoCategoriaSelect')?.value || 'Operación';
@@ -4470,7 +4506,7 @@
       const pill = document.getElementById('gastosTurnoTotalPill');
       if (!tbody || !pill) return;
 
-      const trn = getTurnoAbierto();
+      const trn = getTurnoAbiertoGlobal();
       const allGastos = Array.isArray(DB.gastos_menores) ? DB.gastos_menores : [];
       const lista = trn ? allGastos.filter(g => g.turno_id === trn.id) : allGastos.slice(0, 10);
       const totalGastos = lista.reduce((sum, g) => sum + Number(g.monto || 0), 0);
@@ -4627,7 +4663,7 @@
       if (isChargingSale) return;
       isChargingSale = true;
       try {
-        const trn = getTurnoAbierto();
+        const trn = getTurnoAbiertoGlobal();
         if (!trn) {
           toast('No hay turno abierto.');
           return;
@@ -4722,7 +4758,7 @@
     }
 
     function openFixPaymentModal(presetVentaId = '') {
-      const trn = getTurnoAbierto();
+      const trn = getTurnoAbiertoGlobal();
       const sel = document.getElementById('fixPayVentaSelect');
       const efectivoVentas = DB.ventas.filter(v =>
         v.estado === 'completada' &&
@@ -5005,7 +5041,7 @@
     }
 
     function renderLiveTurnoStatus(contadoActual = 0, hasAnyInput = false) {
-      const trn = getTurnoAbierto();
+      const trn = getTurnoAbiertoGlobal();
       const diffPill = document.getElementById('turnoLiveDiffPill');
       const monitorBox = document.getElementById('turnoLiveMonitorBox');
       if (!diffPill || !monitorBox) return;
@@ -5056,7 +5092,7 @@
     }
 
     function renderCierreTurno() {
-      const trn = getTurnoAbierto();
+      const trn = getTurnoAbiertoGlobal();
       const box = document.getElementById('cierreTurnoResumenBox');
       const errList = document.getElementById('turnoErroresList');
       const errPill = document.getElementById('turnoErrorCountPill');
@@ -5100,49 +5136,59 @@
       calcArqueo();
     }
 
+    function getTurnoAbiertoGlobal() {
+      return getTurnoAbierto(DB.ctx.caja_id) || DB.turnos_caja.find(t => t.estado === 'abierto') || null;
+    }
+
     function cerrarTurno() {
-      const trn = getTurnoAbierto();
-      if (!trn) return toast('No hay turno abierto para cerrar.');
-      const arqueo = {};
-      document.querySelectorAll('.denom-input').forEach(inp => {
-        arqueo[inp.dataset.denom] = Math.max(0, Number(inp.value) || 0);
-      });
-      const contado = calcArqueo();
-      const dif = Number((contado - trn.efectivo_esperado).toFixed(2));
-      const conteoFinal = Number(trn.conteo_ventas || 0);
-      const montoFinal = Number(trn.monto_ventas_turno || 0);
-
-      if (!Array.isArray(trn.errores)) trn.errores = [];
-      if (dif !== 0) {
-        trn.errores.unshift({
-          ts: Date.now(),
-          motivo: 'Diferencia en cierre de caja',
-          detalle: `Contado ${fmt(contado)} vs Esperado ${fmt(trn.efectivo_esperado)} (${dif < 0 ? 'Faltante' : 'Restante'} ${fmt(Math.abs(dif))}).`
+      try {
+        const trn = getTurnoAbiertoGlobal();
+        if (!trn) return toast('No hay ningún turno abierto para cerrar.');
+        const arqueo = {};
+        document.querySelectorAll('.denom-input').forEach(inp => {
+          arqueo[inp.dataset.denom] = Math.max(0, Number(inp.value) || 0);
         });
+        const contado = calcArqueo();
+        const esperado = Number(trn.efectivo_esperado || 0);
+        const dif = Number((contado - esperado).toFixed(2));
+        const conteoFinal = Number(trn.conteo_ventas || 0);
+        const montoFinal = Number(trn.monto_ventas_turno || 0);
+
+        if (!Array.isArray(trn.errores)) trn.errores = [];
+        if (dif !== 0) {
+          trn.errores.unshift({
+            ts: Date.now(),
+            motivo: 'Diferencia en cierre de caja',
+            detalle: `Contado ${fmt(contado)} vs Esperado ${fmt(esperado)} (${dif < 0 ? 'Faltante' : 'Restante'} ${fmt(Math.abs(dif))}).`
+          });
+        }
+
+        trn.estado = 'cerrado';
+        trn.efectivo_contado = contado;
+        trn.diferencia = dif;
+        trn.conteo_ventas = conteoFinal;
+        trn.monto_ventas_turno = montoFinal;
+        trn.arqueo_json = arqueo;
+        const obsEl = document.getElementById('cierreObs');
+        trn.observaciones = obsEl ? obsEl.value.trim() : '';
+        trn.cerrado_at = Date.now();
+        const diag = calcularDiagnosticoCierre(trn);
+        trn.diagnostico_estado = diag.estadoCorto;
+        trn.diagnostico_explicacion = diag.explicacion;
+
+        enqueueSync('turnos_caja', trn);
+        audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · Tarjeta: ${Number(trn.conteo_tarjeta || 0)} (${fmt(trn.monto_tarjeta_turno || 0)}) · ${diag.estadoCorto}`);
+        document.querySelectorAll('.denom-input').forEach(i => { i.value = 0; });
+        if (obsEl) obsEl.value = '';
+        pendingNextUserAfterClose = true;
+        saveDB();
+        renderAll();
+        abrirCierreTicketModal(trn);
+        toast(`Turno cerrado correctamente. Se guardaron ${conteoFinal} ventas.`);
+      } catch (err) {
+        console.error('Error al cerrar turno:', err);
+        toast('Error inesperado al cerrar turno: ' + (err?.message || err));
       }
-
-      trn.estado = 'cerrado';
-      trn.efectivo_contado = contado;
-      trn.diferencia = dif;
-      trn.conteo_ventas = conteoFinal;
-      trn.monto_ventas_turno = montoFinal;
-      trn.arqueo_json = arqueo;
-      trn.observaciones = document.getElementById('cierreObs').value.trim();
-      trn.cerrado_at = Date.now();
-      const diag = calcularDiagnosticoCierre(trn);
-      trn.diagnostico_estado = diag.estadoCorto;
-      trn.diagnostico_explicacion = diag.explicacion;
-
-      enqueueSync('turnos_caja', trn);
-      audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · Tarjeta: ${Number(trn.conteo_tarjeta || 0)} (${fmt(trn.monto_tarjeta_turno || 0)}) · ${diag.estadoCorto}`);
-      document.querySelectorAll('.denom-input').forEach(i => i.value = 0);
-      document.getElementById('cierreObs').value = '';
-      calcArqueo();
-      pendingNextUserAfterClose = true;
-      saveDB();
-      renderAll();
-      abrirCierreTicketModal(trn);
-      toast(`Turno cerrado. Se guardaron ${conteoFinal} ventas.`);
     }
 
     function renderHistorialVentas() {
@@ -5822,7 +5868,7 @@
     }
 
     function autoFillExactCashDenoms() {
-      const trn = getTurnoAbierto();
+      const trn = getTurnoAbiertoGlobal();
       if (!trn) return toast('No hay turno abierto.');
       let remaining = Math.max(0, Math.round(Number(trn.efectivo_esperado || 0)));
       document.querySelectorAll('.denom-input').forEach(inp => {
@@ -5939,7 +5985,11 @@
       document.getElementById('btnCancelVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
       document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
       document.getElementById('verifonPopupInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') confirmVerifonAndFinalizeSale();
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          confirmVerifonAndFinalizeSale();
+        }
       });
 
       document.getElementById('btnOpenFixPayModal').addEventListener('click', () => openFixPaymentModal());
