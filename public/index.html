@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BreakPOS v18 · Breaking Technology Company</title>
+  <title>BreakPOS v20 · Breaking Technology Company</title>
   <style>
     :root {
       --bg: #060b12;
@@ -1221,6 +1221,92 @@
       background: rgba(56, 189, 248, 0.05);
     }
 
+
+    /* Tema claro / blanco opcional */
+    body.theme-light {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3f9;
+      --surface-3: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0284c7;
+      --primary-ink: #ffffff;
+      --accent: #0369a1;
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.14);
+      --ok: #059669;
+      --ok-bg: rgba(5, 150, 105, 0.14);
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(2, 132, 199, 0.08), transparent 42%),
+        radial-gradient(circle at 90% 8%, rgba(5, 150, 105, 0.06), transparent 45%),
+        var(--bg);
+    }
+    body.theme-light::before {
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+    }
+    body.theme-light header {
+      background: rgba(255, 255, 255, 0.94);
+    }
+    body.theme-light .quick-nav-strip {
+      background: rgba(248, 250, 252, 0.94);
+    }
+    body.theme-light .toast {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    /* Área de Supervisor a pantalla completa y navegación rápida */
+    main.sup-full-screen {
+      max-width: none !important;
+      width: 100% !important;
+      padding: 14px 20px 44px !important;
+    }
+    .sup-quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .sup-pill-btn {
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .sup-pill-btn:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+    .sup-pill-btn.active {
+      background: rgba(6, 182, 212, 0.18);
+      border-color: var(--primary);
+      color: var(--accent);
+    }
+    .fb-decision-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
     @media print {
       @page { size: 80mm auto; margin: 2mm; }
       body * { visibility: hidden !important; }
@@ -1467,6 +1553,7 @@
       <span class="ctx-tag">Usuario: <b id="hdrEmpleadoTxt">-</b></span>
       <span class="pill py mono" id="hdrPedidosYaPill">PedidosYa: 0</span>
       <span class="pill ue mono" id="hdrUberEatsPill">Uber Eats: 0</span>
+      <button type="button" class="secondary small" id="btnToggleTheme" title="Cambiar color del sistema (Oscuro / Blanco)">Tema: <span id="themeModeTxt">Oscuro</span></button>
       <button type="button" class="secondary small" id="btnLogoutSession" title="Volver a la pantalla de inicio de sesión">Cerrar sesión</button>
       <button type="button" class="secondary small" id="btnToggleOffline" title="Simular caída o regreso de internet">
         Red: <span id="netStatus">Online</span>
@@ -1998,6 +2085,21 @@
           </div>
         </div>
 
+        <div class="sup-quick-pills" id="supQuickPillsBar">
+          <button type="button" class="sup-pill-btn active" data-suppill="ventas_emp">1. Ventas / Mes</button>
+          <button type="button" class="sup-pill-btn" data-suppill="analitica_productos">2. Productos y Toppings/Syrops</button>
+          <button type="button" class="sup-pill-btn" data-suppill="registro_facturas">3. Facturas</button>
+          <button type="button" class="sup-pill-btn" data-suppill="alertas_duplicados">4. Duplicados</button>
+          <button type="button" class="sup-pill-btn" data-suppill="cierres_copia">5. Cierres</button>
+          <button type="button" class="sup-pill-btn" data-suppill="gastos_reportes">6. Gastos y 606/607/608</button>
+          <button type="button" class="sup-pill-btn" data-suppill="caja_pagos">7. Sucursales, Cajas y Pagos</button>
+          <button type="button" class="sup-pill-btn" data-suppill="empleados">8. Empleados</button>
+          <button type="button" class="sup-pill-btn" data-suppill="productos_kardex">9. Catálogo y Stock</button>
+          <button type="button" class="sup-pill-btn" data-suppill="empresa_bienvenida">10. Empresa</button>
+          <button type="button" class="sup-pill-btn" data-suppill="clientes_auditoria">11. Clientes y Auditoría</button>
+          <button type="button" class="sup-pill-btn" data-suppill="sugerencias_errores">12. Sugerencias y WhatsApp</button>
+        </div>
+
         <!-- SUBSECCIÓN 1: VENTAS POR EMPLEADO Y MEJOR DEL MES -->
         <div id="supsec-ventas_emp" class="sup-section">
           <div class="card" style="margin-bottom:14px;">
@@ -2281,7 +2383,7 @@
               <div>
                 <label class="muted">Categoría</label>
                 <select id="gastoCategoriaSelect" style="width:100%; margin-top:4px;">
-                  <option value="Hielo y frío">Hielo y frío</option>
+                  <option value="Toppings y syrops">Toppings y syrops</option>
                   <option value="Vasos, conos y empaques">Vasos, conos y empaques</option>
                   <option value="Frutas y toppings">Frutas y toppings</option>
                   <option value="Limpieza y operación">Limpieza y operación</option>
@@ -2335,18 +2437,45 @@
 
         <!-- SUBSECCIÓN 7: CAJA Y MÉTODOS DE PAGO -->
         <div id="supsec-caja_pagos" class="sup-section" style="display:none;">
-          <div class="card">
-            <h3><span>Operación en Caja y Métodos de Pago</span></h3>
+          <div class="card" style="margin-bottom:14px;">
+            <h3><span>Sucursales y Cajas · Renombrar y Seleccionar</span></h3>
             <div class="grid cols-2" style="margin-bottom:12px;">
               <div>
                 <label class="muted">Sucursal activa</label>
                 <select id="supSucursal" style="width:100%; margin-top:4px;"></select>
+                <div class="row-flex" style="margin-top:6px;">
+                  <input id="renameSucursalInput" placeholder="Nuevo nombre de sucursal" style="flex:1; min-width:150px;" />
+                  <button type="button" class="primary small" id="btnRenameSucursal">Renombrar Sucursal</button>
+                </div>
               </div>
               <div>
                 <label class="muted">Caja activa</label>
                 <select id="supCaja" style="width:100%; margin-top:4px;"></select>
+                <div class="row-flex" style="margin-top:6px;">
+                  <input id="renameCajaInput" placeholder="Nuevo nombre de caja" style="flex:1; min-width:150px;" />
+                  <button type="button" class="primary small" id="btnRenameCaja">Renombrar Caja</button>
+                </div>
               </div>
             </div>
+            <div style="border-top:1px solid var(--border); padding-top:10px;">
+              <div class="muted" style="font-weight:700; margin-bottom:6px;">Listado de Sucursales y Cajas</div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tipo</th>
+                    <th>Código</th>
+                    <th>Nombre Actual</th>
+                    <th>Editar Nombre</th>
+                    <th class="right">Guardar</th>
+                  </tr>
+                </thead>
+                <tbody id="supSucursalesCajasBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3><span>Métodos de Pago</span></h3>
 
             <div style="border-top:1px solid var(--border); padding-top:12px;">
               <label class="muted">Métodos de pago disponibles en caja</label>
@@ -2468,13 +2597,13 @@
               <thead>
                 <tr>
                   <th>SKU</th>
-                  <th>Producto</th>
-                  <th>Cat.</th>
+                  <th>Producto (Editable)</th>
+                  <th>Categoría</th>
                   <th class="right">Precio RD$</th>
                   <th class="right">Toppings</th>
                   <th class="right">Syrops</th>
                   <th class="right">Stock</th>
-                  <th class="right">Acción</th>
+                  <th class="right">Acciones</th>
                 </tr>
               </thead>
               <tbody id="invBody"></tbody>
@@ -2712,8 +2841,8 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    const STORAGE_KEY = 'breakpos.fase1.v18';
+  <script><script><script>
+    const STORAGE_KEY = 'breakpos.fase1.v20';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -2749,6 +2878,297 @@
       '101876543': 'HELADOS BON S A',
       '131223344': 'CONSTRUCTORA BAVARO BEACH SRL'
     };
+
+    
+    const WHATSAPP_SUPERVISOR_NUMBER = '8495458608';
+    const PRODUCT_CATEGORIES_LIST = ['Helados', 'Sundaes', 'Toppings', 'Syrops', 'Llevar', 'Bebidas'];
+
+    function applyThemeMode(mode, persist = true) {
+      const isLight = mode === 'light';
+      document.body.classList.toggle('theme-light', isLight);
+      const txtEl = document.getElementById('themeModeTxt');
+      if (txtEl) txtEl.textContent = isLight ? 'Blanco' : 'Oscuro';
+      if (DB.session) DB.session.theme = isLight ? 'light' : 'dark';
+      if (persist) saveDB();
+    }
+
+    function toggleThemeMode() {
+      const current = DB.session?.theme === 'light' ? 'light' : 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyThemeMode(next, true);
+      toast(next === 'light' ? 'Color del sistema cambiado a Blanco.' : 'Color del sistema cambiado a Oscuro.');
+    }
+
+    function updateSupervisorFullScreenLayout(isSupTab) {
+      const mainEl = document.querySelector('main');
+      if (mainEl) {
+        mainEl.classList.toggle('sup-full-screen', Boolean(isSupTab));
+      }
+    }
+
+    function syncSupervisorNavHighlights(secKey) {
+      syncSupervisorNavHighlights(secKey);
+      document.querySelectorAll('.sup-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.suppill === secKey);
+      });
+    }
+
+    function extractToppingsAndSyropsAccounting(monthKey = null) {
+      const topMap = new Map();
+      const syrMap = new Map();
+
+      ICE_TOPPINGS.forEach(t => topMap.set(t, { nombre: t, veces: 0, extras: 0, monto: 0 }));
+      ICE_SYROPS.forEach(s => syrMap.set(s, { nombre: s, veces: 0, extras: 0, monto: 0 }));
+
+      DB.ventas.forEach(v => {
+        if (v.estado !== 'completada') return;
+        if (monthKey && getMonthKeyFromTs(v.created_at) !== monthKey) return;
+        const signo = v.tipo_ecf === 'E34' ? -1 : 1;
+
+        (v.detalles || []).forEach(d => {
+          const cant = Number(d.cantidad || 0);
+          const prod = DB.productos.find(p => p.id === d.producto_id || p.nombre === d.descripcion);
+          const catLower = (prod?.categoria || '').toLowerCase();
+          const descLower = (d.descripcion || '').toLowerCase();
+
+          if (catLower === 'toppings' || descLower.includes('topping') || descLower.includes('lluvia')) {
+            const key = prod?.nombre || d.descripcion || 'Topping';
+            if (!topMap.has(key)) topMap.set(key, { nombre: key, veces: 0, extras: 0, monto: 0 });
+            const entry = topMap.get(key);
+            entry.veces = Number((entry.veces + signo * cant).toFixed(2));
+            entry.monto = Number((entry.monto + signo * Number(d.total_linea || 0)).toFixed(2));
+          }
+
+          if (catLower === 'syrops' || descLower.includes('syrop') || descLower.includes('sirope')) {
+            const key = prod?.nombre || d.descripcion || 'Syrop';
+            if (!syrMap.has(key)) syrMap.set(key, { nombre: key, veces: 0, extras: 0, monto: 0 });
+            const entry = syrMap.get(key);
+            entry.veces = Number((entry.veces + signo * cant).toFixed(2));
+            entry.monto = Number((entry.monto + signo * Number(d.total_linea || 0)).toFixed(2));
+          }
+
+          const rawMods = String(d.opciones || '').split(',').map(s => s.trim()).filter(Boolean);
+          rawMods.forEach(mod => {
+            const cleanMod = mod.replace(/\s*\(x\d+\)$/i, '').replace(/\s*\(\+RD\$[^)]+\)$/i, '').trim();
+            const isExtraMod = /extra/i.test(mod) || /\(\+RD\$/i.test(mod);
+
+            for (const [tName, tObj] of topMap.entries()) {
+              if (cleanMod.toLowerCase().includes(tName.toLowerCase()) || cleanMod.toLowerCase().replace(/^extra\s+/i, '') === tName.toLowerCase()) {
+                tObj.veces = Number((tObj.veces + signo * cant).toFixed(2));
+                if (isExtraMod) {
+                  tObj.extras = Number((tObj.extras + signo * cant).toFixed(2));
+                  tObj.monto = Number((tObj.monto + signo * cant * EXTRA_TOPPING_UNIT_PRICE).toFixed(2));
+                }
+              }
+            }
+
+            for (const [sName, sObj] of syrMap.entries()) {
+              if (cleanMod.toLowerCase().includes(sName.toLowerCase()) || cleanMod.toLowerCase().replace(/^extra\s+/i, '') === sName.toLowerCase()) {
+                sObj.veces = Number((sObj.veces + signo * cant).toFixed(2));
+                if (isExtraMod) {
+                  sObj.extras = Number((sObj.extras + signo * cant).toFixed(2));
+                  sObj.monto = Number((sObj.monto + signo * cant * EXTRA_SYROP_UNIT_PRICE).toFixed(2));
+                }
+              }
+            }
+          });
+        });
+      });
+
+      return {
+        toppings: Array.from(topMap.values()).sort((a, b) => b.veces - a.veces),
+        syrops: Array.from(syrMap.values()).sort((a, b) => b.veces - a.veces)
+      };
+    }
+
+    function renderToppingsAndSyropsAccountingPanel() {
+      const host = document.getElementById('supsec-analitica_productos');
+      if (!host) return;
+      let panel = document.getElementById('supToppingsSyropsAccountingCard');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.className = 'card';
+        panel.id = 'supToppingsSyropsAccountingCard';
+        panel.style.marginTop = '14px';
+        host.appendChild(panel);
+      }
+
+      const monthSel = document.getElementById('supProductHistoryMonthSelect');
+      const selectedM = monthSel ? monthSel.value : getCurrentMonthKey();
+      const { toppings, syrops } = extractToppingsAndSyropsAccounting(selectedM);
+
+      panel.innerHTML = `
+        <h3>
+          <span>Contabilidad de Toppings y Syrops · ${escapeHtml(formatMonthLabel(selectedM))}</span>
+          <span class="pill ok mono">Toppings + Syrops</span>
+        </h3>
+        <div class="muted" style="margin-bottom:10px;">
+          Registro consolidado de uso de toppings y syrops (incluidos y extras) en el mes seleccionado.
+        </div>
+        <div class="grid cols-2">
+          <div>
+            <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Toppings</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Topping</th>
+                  <th class="right">Usos / Und.</th>
+                  <th class="right">Extras</th>
+                  <th class="right">Monto Extra</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${toppings.map(t => `
+                  <tr>
+                    <td><b>${escapeHtml(t.nombre)}</b></td>
+                    <td class="right mono"><b>${t.veces}</b></td>
+                    <td class="right mono">${t.extras}</td>
+                    <td class="right mono">${fmt(t.monto)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Syrops</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Syrop</th>
+                  <th class="right">Usos / Und.</th>
+                  <th class="right">Extras</th>
+                  <th class="right">Monto Extra</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${syrops.map(s => `
+                  <tr>
+                    <td><b>${escapeHtml(s.nombre)}</b></td>
+                    <td class="right mono"><b>${s.veces}</b></td>
+                    <td class="right mono">${s.extras}</td>
+                    <td class="right mono">${fmt(s.monto)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renameSucursalById(sucId, newName) {
+      const clean = String(newName || '').trim();
+      if (!clean) return toast('Escribe un nombre válido para la sucursal.');
+      const suc = DB.sucursales.find(s => s.id === sucId);
+      if (!suc) return toast('Sucursal no encontrada.');
+      const oldName = suc.nombre;
+      suc.nombre = clean;
+      audit('sucursal.renombrar', `"${oldName}" → "${clean}"`);
+      saveDB();
+      renderAll();
+      toast(`Sucursal renombrada a "${clean}".`);
+    }
+
+    function renameCajaById(cajaId, newName) {
+      const clean = String(newName || '').trim();
+      if (!clean) return toast('Escribe un nombre válido para la caja.');
+      const caja = DB.cajas.find(c => c.id === cajaId);
+      if (!caja) return toast('Caja no encontrada.');
+      const oldName = caja.nombre;
+      caja.nombre = clean;
+      audit('caja.renombrar', `"${oldName}" → "${clean}"`);
+      saveDB();
+      renderAll();
+      toast(`Caja renombrada a "${clean}".`);
+    }
+
+    function renderSucursalesYCajasTable() {
+      const tbody = document.getElementById('supSucursalesCajasBody');
+      if (!tbody) return;
+      const rows = [];
+
+      DB.sucursales.forEach(s => {
+        rows.push(`
+          <tr>
+            <td><span class="pill ok">Sucursal</span></td>
+            <td class="mono">${escapeHtml(s.codigo)}</td>
+            <td><b>${escapeHtml(s.nombre)}</b></td>
+            <td><input id="row-suc-name-${s.id}" value="${escapeHtml(s.nombre)}" style="width:100%;" /></td>
+            <td class="right"><button type="button" class="small primary" onclick="renameSucursalById('${s.id}', document.getElementById('row-suc-name-${s.id}').value)">Guardar</button></td>
+          </tr>
+        `);
+      });
+
+      DB.cajas.forEach(c => {
+        const sucObj = DB.sucursales.find(s => s.id === c.sucursal_id);
+        rows.push(`
+          <tr>
+            <td><span class="pill warn">Caja</span></td>
+            <td class="mono">${escapeHtml(c.codigo)} (${escapeHtml(sucObj?.nombre || '')})</td>
+            <td><b>${escapeHtml(c.nombre)}</b></td>
+            <td><input id="row-caja-name-${c.id}" value="${escapeHtml(c.nombre)}" style="width:100%;" /></td>
+            <td class="right"><button type="button" class="small primary" onclick="renameCajaById('${c.id}', document.getElementById('row-caja-name-${c.id}').value)">Guardar</button></td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rows.join('');
+    }
+
+    function deleteProductoById(prodId) {
+      const prod = DB.productos.find(p => p.id === prodId);
+      if (!prod) return;
+      if (!confirm(`¿Eliminar el producto "${prod.nombre}" del catálogo?`)) return;
+      DB.productos = DB.productos.filter(p => p.id !== prodId);
+      DB.existencias = DB.existencias.filter(e => e.producto_id !== prodId);
+      DB.cart = DB.cart.filter(c => c.producto_id !== prodId);
+      audit('producto.eliminar', `Eliminado "${prod.nombre}" (${prod.sku})`);
+      saveDB();
+      renderAll();
+      toast(`Producto "${prod.nombre}" eliminado.`);
+    }
+
+    function setFeedbackValidityDecision(fbId, decision) {
+      const item = (DB.system_feedback || []).find(x => x.id === fbId);
+      if (!item) return;
+      item.validez = decision; // 'valida' | 'no_valida'
+      if (decision === 'no_valida') {
+        item.estado = 'resuelto';
+      }
+      audit('soporte.evaluar_sugerencia', `${item.area}: marcada como ${decision === 'valida' ? 'VÁLIDA' : 'NO VÁLIDA'}`);
+      saveDB();
+      renderSupervisorFeedbackInbox();
+      renderEmployeeRecentFeedback();
+      toast(decision === 'valida' ? 'Sugerencia marcada como VÁLIDA.' : 'Sugerencia marcada como NO VÁLIDA.');
+    }
+
+    function sendFeedbackToWhatsApp(fbId) {
+      const item = (DB.system_feedback || []).find(x => x.id === fbId);
+      if (!item) return;
+      const emp = DB.empresas[0] || {};
+      const empresaName = emp.nombre_comercial || emp.razon_social || 'BreakPOS';
+      const validezLabel = item.validez === 'valida'
+        ? 'VÁLIDA'
+        : (item.validez === 'no_valida' ? 'NO VÁLIDA' : 'PENDIENTE DE EVALUAR');
+
+      const msgLines = [
+        `*BreakPOS · Revisión de Supervisor*`,
+        `Empresa: ${empresaName}`,
+        `Tipo: ${item.tipo === 'error_sistema' ? 'Error del Sistema' : 'Sugerencia'}`,
+        `Evaluación del Supervisor: *${validezLabel}*`,
+        `Reportado por: ${item.usuario}`,
+        `Área/Módulo: ${item.area}`,
+        `Detalle: ${item.mensaje}`
+      ];
+      const url = `https://wa.me/1${WHATSAPP_SUPERVISOR_NUMBER}?text=${encodeURIComponent(msgLines.join('
+'))}`;
+      item.enviado_whatsapp_at = Date.now();
+      audit('soporte.enviar_whatsapp', `Enviado a WhatsApp 849-545-8608 (${validezLabel}): ${item.mensaje}`);
+      saveDB();
+      renderSupervisorFeedbackInbox();
+      window.open(url, '_blank', 'noopener,noreferrer');
+      toast('Abriendo WhatsApp hacia 849-545-8608...');
+    }
 
     function getAvailableToppingsAndSyropsExtras() {
       const topExtras = ICE_TOPPINGS.map((nombre, idx) => ({
@@ -2890,7 +3310,8 @@
         authenticated: false,
         activeTab: 'cobros',
         supervisorUnlocked: false,
-        activeSupSection: 'ventas_emp'
+        activeSupSection: 'ventas_emp',
+        theme: 'dark'
       },
       ctx: { sucursal_id: 'suc-1', caja_id: 'caja-1', usuario_id: 'usr-2', mesa: 'M1' },
       cart: []
@@ -2912,7 +3333,7 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v17') || localStorage.getItem('breakpos.fase1.v16');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v19') || localStorage.getItem('breakpos.fase1.v18') || localStorage.getItem('breakpos.fase1.v17') || localStorage.getItem('breakpos.fase1.v16');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
@@ -3175,6 +3596,37 @@
         t.estado === 'abierto' &&
         (!usuarioId || t.usuario_id === usuarioId)
       ) || null;
+    }
+
+    
+    function getTotalCajaCashDeductions(turnoId) {
+      if (!turnoId || !Array.isArray(DB.gastos_menores)) return 0;
+      return Number(
+        DB.gastos_menores
+          .filter(g => g.turno_id === turnoId && g.origen === 'caja')
+          .reduce((sum, g) => sum + Number(g.monto || 0), 0)
+          .toFixed(2)
+      );
+    }
+
+    function recalculateTurnoEfectivoEsperado(trn) {
+      if (!trn) return 0;
+      const fondo = Number(trn.fondo_inicial || 0);
+      let netoVentasEfectivo = 0;
+      for (const v of DB.ventas) {
+        if (v.estado !== 'completada') continue;
+        if (v.turno_id !== trn.id) continue;
+        if (v.canal_pedido === 'PedidosYa' || v.canal_pedido === 'Uber Eats') continue;
+        if (!v.es_efectivo) continue;
+        const signo = v.tipo_ecf === 'E34' ? -1 : 1;
+        const recibidoVal = Number(v.recibido ?? v.total ?? 0);
+        const devueltaVal = Number(v.devuelta ?? 0);
+        const efectivoCobrado = Math.max(0, Number((recibidoVal - devueltaVal).toFixed(2)));
+        netoVentasEfectivo = Number((netoVentasEfectivo + signo * efectivoCobrado).toFixed(2));
+      }
+      const gastosCaja = getTotalCajaCashDeductions(trn.id);
+      trn.efectivo_esperado = Number((fondo + netoVentasEfectivo - gastosCaja).toFixed(2));
+      return trn.efectivo_esperado;
     }
 
     function getTurnoAbiertoGlobal() {
@@ -3647,6 +4099,7 @@
       currentActiveTab = targetTab;
 
       updateNavigationModeUI(targetTab);
+      updateSupervisorFullScreenLayout(targetTab === 'supervisor');
 
       document.querySelectorAll('.nav-item-btn, .qnav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === targetTab);
@@ -3673,9 +4126,7 @@
       document.querySelectorAll('.sup-section').forEach(el => {
         el.style.display = el.id === 'supsec-' + secKey ? 'block' : 'none';
       });
-      document.querySelectorAll('.sup-sub-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.supsec === secKey);
-      });
+      syncSupervisorNavHighlights(secKey);
       document.getElementById('supSubdrawer').classList.remove('open');
       saveDB();
     }
@@ -4867,7 +5318,7 @@
 
       if (!isDelivery && metodo.es_efectivo) {
         const netoEfectivo = Math.max(0, Number((recibido - devolver).toFixed(2)));
-        trn.efectivo_esperado = Number((trn.efectivo_esperado + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
+        trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) + (esNotaCredito ? -netoEfectivo : netoEfectivo)).toFixed(2));
       }
 
       if (!isDelivery && esTarjeta) {
@@ -4987,7 +5438,7 @@
       DB.gastos_menores.unshift(gasto);
 
       if (origen === 'caja') {
-        trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) - gasto.monto).toFixed(2));
+        recalculateTurnoEfectivoEsperado(trn);
       }
 
       enqueueSync('gastos_menores', gasto);
@@ -5008,7 +5459,7 @@
       if (g.origen === 'caja') {
         const trn = DB.turnos_caja.find(t => t.id === g.turno_id && t.estado === 'abierto') || getTurnoAbiertoGlobal();
         if (trn) {
-          trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) + Number(g.monto || 0)).toFixed(2));
+          recalculateTurnoEfectivoEsperado(trn);
         }
       }
       DB.gastos_menores.splice(idx, 1);
@@ -5446,6 +5897,7 @@
         }).join('');
       }
 
+      renderToppingsAndSyropsAccountingPanel();
       const summaryBody = document.getElementById('supMonthByMonthSummaryBody');
       const countPill = document.getElementById('supMonthsTrackedCountPill');
       if (countPill) countPill.textContent = `${monthSummaries.length} mes(es)`;
@@ -5617,16 +6069,29 @@
         const stPill = x.estado === 'resuelto'
           ? `<span class="pill ok">Resuelto</span>`
           : `<span class="pill warn">Pendiente</span>`;
+        const valBadge = x.validez === 'valida'
+          ? `<span class="pill ok">Válida</span>`
+          : (x.validez === 'no_valida' ? `<span class="pill danger">No Válida</span>` : `<span class="pill warn">Sin evaluar</span>`);
+        const waSentBadge = x.enviado_whatsapp_at ? `<div class="muted mono" style="font-size:10px; margin-top:3px;">✓ Enviado a WA 849-545-8608</div>` : '';
         return `
           <tr>
             <td class="mono">${formatThermalDate(x.ts)}</td>
             <td><b>${escapeHtml(x.usuario)}</b></td>
             <td>${typePill}</td>
             <td>${escapeHtml(x.area)}</td>
-            <td>${escapeHtml(x.mensaje)}</td>
+            <td>
+              <div>${escapeHtml(x.mensaje)}</div>
+              <div class="row-flex" style="margin-top:5px;">${valBadge}</div>
+              ${waSentBadge}
+            </td>
             <td>${stPill}</td>
             <td class="right">
-              <button type="button" class="small secondary" onclick="toggleFeedbackResolved('${x.id}')">${x.estado === 'resuelto' ? 'Reabrir' : 'Marcar Resuelto'}</button>
+              <div class="row-flex" style="justify-content:flex-end;">
+                <button type="button" class="small primary" onclick="setFeedbackValidityDecision('${x.id}', 'valida')">Válida</button>
+                <button type="button" class="small danger" onclick="setFeedbackValidityDecision('${x.id}', 'no_valida')">No Válida</button>
+                <button type="button" class="small secondary" onclick="sendFeedbackToWhatsApp('${x.id}')">WhatsApp 849-545-8608</button>
+                <button type="button" class="small secondary" onclick="toggleFeedbackResolved('${x.id}')">${x.estado === 'resuelto' ? 'Reabrir' : 'Resuelto'}</button>
+              </div>
             </td>
           </tr>
         `;
@@ -5769,7 +6234,7 @@
       v.devuelta = 0;
 
       if (trn) {
-        trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) - monto).toFixed(2));
+        recalculateTurnoEfectivoEsperado(trn);
         trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + 1;
         trn.monto_tarjeta_turno = Number((Number(trn.monto_tarjeta_turno || 0) + monto).toFixed(2));
       }
@@ -6198,7 +6663,7 @@
       const trn = DB.turnos_caja.find(t => t.id === v.turno_id && t.estado === 'abierto');
       if (trn) {
         if (v.es_efectivo) {
-          trn.efectivo_esperado = Number((trn.efectivo_esperado - Number(v.total)).toFixed(2));
+          recalculateTurnoEfectivoEsperado(trn);
         }
         if (v.es_tarjeta) {
           trn.conteo_tarjeta = Math.max(0, Number(trn.conteo_tarjeta || 0) - 1);
@@ -6393,6 +6858,14 @@
       cajaSel.innerHTML = cajasSuc.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
       cajaSel.value = DB.ctx.caja_id;
 
+      const activeSucObj = DB.sucursales.find(s => s.id === DB.ctx.sucursal_id);
+      const activeCajaObj = DB.cajas.find(c => c.id === DB.ctx.caja_id);
+      const renSucInp = document.getElementById('renameSucursalInput');
+      const renCajaInp = document.getElementById('renameCajaInput');
+      if (renSucInp && activeSucObj) renSucInp.value = activeSucObj.nombre;
+      if (renCajaInp && activeCajaObj) renCajaInp.value = activeCajaObj.nombre;
+      renderSucursalesYCajasTable();
+
       document.getElementById('supPayMethodsBody').innerHTML = DB.metodos_pago.map(m => {
         const esT = esMetodoTarjeta(m);
         const tipoTxt = m.es_efectivo ? 'Efectivo' : (esT ? 'Tarjeta (pide ticket verifón)' : 'Otro / Digital');
@@ -6442,18 +6915,27 @@
       const kSel = document.getElementById('kardexProdSelect');
       kSel.innerHTML = DB.productos.map(p => `<option value="${p.id}">${p.nombre} (Stock: ${getStock(p.id, alm.id)})</option>`).join('');
 
-      document.getElementById('invBody').innerHTML = DB.productos.map(p => `
-        <tr>
-          <td class="mono">${p.sku}</td>
-          <td><b>${p.nombre}</b></td>
-          <td>${p.categoria}</td>
-          <td class="right"><input type="number" step="0.01" class="mono inline-edit-inp" id="edit-price-${p.id}" value="${Number(p.precio_venta)}" /></td>
-          <td class="right"><input type="number" step="1" min="0" max="20" class="mono inline-edit-inp" style="width:58px;" id="edit-maxtop-${p.id}" value="${Number(p.max_toppings ?? 2)}" /></td>
-          <td class="right"><input type="number" step="1" min="0" max="20" class="mono inline-edit-inp" style="width:58px;" id="edit-maxsyr-${p.id}" value="${Number(p.max_syrops ?? 1)}" /></td>
-          <td class="right"><input type="number" step="1" class="mono inline-edit-inp" id="edit-stock-${p.id}" value="${getStock(p.id, alm.id)}" /></td>
-          <td class="right"><button type="button" class="small primary" onclick="saveInlineProduct('${p.id}')">Guardar</button></td>
-        </tr>
-      `).join('');
+      document.getElementById('invBody').innerHTML = DB.productos.map(p => {
+        const cats = Array.from(new Set([...PRODUCT_CATEGORIES_LIST, p.categoria].filter(Boolean)));
+        const catOpts = cats.map(c => `<option value="${escapeHtml(c)}" ${c === p.categoria ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+        return `
+          <tr>
+            <td class="mono">${escapeHtml(p.sku)}</td>
+            <td><input type="text" id="edit-name-${p.id}" value="${escapeHtml(p.nombre)}" style="width:165px; padding:4px 6px; font-size:12px;" /></td>
+            <td><select id="edit-cat-${p.id}" style="padding:4px 6px; font-size:12px;">${catOpts}</select></td>
+            <td class="right"><input type="number" step="0.01" class="mono inline-edit-inp" id="edit-price-${p.id}" value="${Number(p.precio_venta)}" /></td>
+            <td class="right"><input type="number" step="1" min="0" max="20" class="mono inline-edit-inp" style="width:58px;" id="edit-maxtop-${p.id}" value="${Number(p.max_toppings ?? 2)}" /></td>
+            <td class="right"><input type="number" step="1" min="0" max="20" class="mono inline-edit-inp" style="width:58px;" id="edit-maxsyr-${p.id}" value="${Number(p.max_syrops ?? 1)}" /></td>
+            <td class="right"><input type="number" step="1" class="mono inline-edit-inp" id="edit-stock-${p.id}" value="${getStock(p.id, alm.id)}" /></td>
+            <td class="right">
+              <div class="row-flex" style="justify-content:flex-end;">
+                <button type="button" class="small primary" onclick="saveInlineProduct('${p.id}')">Guardar</button>
+                <button type="button" class="small danger" onclick="deleteProductoById('${p.id}')">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
 
       const emp = DB.empresas[0] || {};
       document.getElementById('cfgEmpresaNombre').value = emp.nombre_comercial || emp.razon_social || '';
@@ -6481,13 +6963,18 @@
     function saveInlineProduct(prodId) {
       const prod = DB.productos.find(p => p.id === prodId);
       if (!prod) return;
+      const newName = (document.getElementById('edit-name-' + prodId)?.value || '').trim();
+      const newCat = (document.getElementById('edit-cat-' + prodId)?.value || prod.categoria || 'General').trim();
       const newPrice = Number(document.getElementById('edit-price-' + prodId).value);
       const newMaxTop = Math.max(0, Math.floor(Number(document.getElementById('edit-maxtop-' + prodId)?.value ?? 2)));
       const newMaxSyr = Math.max(0, Math.floor(Number(document.getElementById('edit-maxsyr-' + prodId)?.value ?? 1)));
       const newStock = Number(document.getElementById('edit-stock-' + prodId).value);
+      if (!newName) return toast('El nombre del producto no puede estar vacío.');
       if (isNaN(newPrice) || newPrice < 0) return toast('Precio inválido.');
       if (isNaN(newStock)) return toast('Stock inválido.');
 
+      prod.nombre = newName;
+      prod.categoria = newCat;
       prod.precio_venta = newPrice;
       prod.max_toppings = newMaxTop;
       prod.max_syrops = newMaxSyr;
@@ -6600,7 +7087,7 @@
       saveDB();
       const payload = {
         exported_at: new Date().toISOString(),
-        schema_version: 'v18',
+        schema_version: 'v20',
         data: DB
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -6639,6 +7126,7 @@
     function resetDemoDataToProductionClean() {
       if (!confirm('¿Reiniciar todos los datos de prueba y dejar el sistema listo para producción?')) return;
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('breakpos.fase1.v18');
       localStorage.removeItem('breakpos.fase1.v17');
       localStorage.removeItem('breakpos.fase1.v16');
       DB = seedData();
@@ -6665,6 +7153,29 @@
     }
 
     function bindEvents() {
+      const btnTheme = document.getElementById('btnToggleTheme');
+      if (btnTheme) btnTheme.addEventListener('click', toggleThemeMode);
+
+      document.querySelectorAll('.sup-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.suppill));
+      });
+
+      const btnRenSuc = document.getElementById('btnRenameSucursal');
+      if (btnRenSuc) {
+        btnRenSuc.addEventListener('click', () => {
+          const val = document.getElementById('renameSucursalInput')?.value || '';
+          renameSucursalById(DB.ctx.sucursal_id, val);
+        });
+      }
+
+      const btnRenCaja = document.getElementById('btnRenameCaja');
+      if (btnRenCaja) {
+        btnRenCaja.addEventListener('click', () => {
+          const val = document.getElementById('renameCajaInput')?.value || '';
+          renameCajaById(DB.ctx.caja_id, val);
+        });
+      }
+
       document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
       document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
       document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer(false));
@@ -7042,6 +7553,12 @@
           e.preventDefault();
           const inp = document.getElementById('posSearch');
           if (inp) { inp.focus(); inp.select(); }
+        } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          const anyModalOpen = Array.from(document.querySelectorAll('.modal-backdrop')).some(m => m.style.display === 'flex');
+          if (!anyModalOpen && sessionAuthenticated && currentActiveTab === 'cobros') {
+            e.preventDefault();
+            cobrarVenta();
+          }
         } else if (e.key === 'Escape') {
           setDrawer(false);
           closeItemOptionsModal();
@@ -7082,6 +7599,7 @@
     }
 
     restorePersistedSessionState();
+    applyThemeMode(DB.session?.theme === 'light' ? 'light' : 'dark', false);
     renderDenomGrid();
     bindEvents();
     renderAll();
@@ -7093,6 +7611,6 @@
     } else {
       renderAuthGate();
     }
-  </script>
+  </script></script></script>
 </body>
 </html>
