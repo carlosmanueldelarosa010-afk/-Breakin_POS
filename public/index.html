@@ -5061,8 +5061,7 @@
           const fecha = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
           rows.push([emp.rnc || '000000000', `"${(g.concepto || '').replace(/"/g, '""')}"`, `"${g.categoria}"`, fecha, Number(g.monto || 0).toFixed(2), g.origen]);
         });
-        csv = rows.map(r => r.join(',')).join('
-');
+       csv = rows.map(r => r.join(',')).join('\n');
         filename = `DGII_606_${emp.rnc || 'RNC'}_${periodo}.csv`;
       } else if (tipo === '608') {
         const anuladas = DB.ventas.filter(v => v.estado !== 'completada' || v.tipo_ecf === 'E34');
@@ -5072,7 +5071,7 @@
           const fecha = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
           rows.push([v.ncf, v.tipo_ecf, fecha, v.tipo_ecf === 'E34' ? '04_Nota_Credito' : '02_Errores_Impresion', Number(v.total || 0).toFixed(2)]);
         });
-        csv = rows.map(r => r.join(',')).join('
+        csv = rows.map(r => r.join(',')).join('\n');
 ');
         filename = `DGII_608_${emp.rnc || 'RNC'}_${periodo}.csv`;
       } else {
