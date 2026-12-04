@@ -2841,7 +2841,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script><script><script>
+  <script>
     const STORAGE_KEY = 'breakpos.fase1.v20';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
@@ -2907,7 +2907,9 @@
     }
 
     function syncSupervisorNavHighlights(secKey) {
-      syncSupervisorNavHighlights(secKey);
+      document.querySelectorAll('.sup-sub-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.supsec === secKey);
+      });
       document.querySelectorAll('.sup-pill-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.suppill === secKey);
       });
@@ -3160,8 +3162,7 @@
         `Área/Módulo: ${item.area}`,
         `Detalle: ${item.mensaje}`
       ];
-      const url = `https://wa.me/1${WHATSAPP_SUPERVISOR_NUMBER}?text=${encodeURIComponent(msgLines.join('
-'))}`;
+      const url = `https://wa.me/1${WHATSAPP_SUPERVISOR_NUMBER}?text=${encodeURIComponent(msgLines.join('\n'))}`;
       item.enviado_whatsapp_at = Date.now();
       audit('soporte.enviar_whatsapp', `Enviado a WhatsApp 849-545-8608 (${validezLabel}): ${item.mensaje}`);
       saveDB();
@@ -7611,6 +7612,6 @@
     } else {
       renderAuthGate();
     }
-  </script></script></script>
+  </script>
 </body>
 </html>
