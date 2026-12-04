@@ -5041,7 +5041,7 @@
       let filename = '';
 
       if (tipo === '607') {
-        const ventasValidas = DB.ventas.filter(v => v.estado === 'completada' && v.tipo_ecf !== 'E34');
+       const ventasValidas = DB.ventas.filter(v => v.estado === 'completada' && v.tipo_ecf !== 'E34');
         const rows = [['RNC_Cedula', 'Tipo_Id', 'NCF', 'NCF_Modificado', 'Fecha_Comprobante', 'Monto_Facturado', 'ITBIS_Facturado', 'Forma_Pago']];
         ventasValidas.forEach(v => {
           const rnc = (v.cliente_rnc || '').replace(/\D/g, '');
@@ -5051,8 +5051,7 @@
           const forma = v.es_efectivo ? '01' : (v.es_tarjeta ? '02' : '03');
           rows.push([rnc || '000000000', tipoId, v.ncf, '', fecha, Number(v.subtotal || 0).toFixed(2), Number(v.itbis || 0).toFixed(2), forma]);
         });
-        csv = rows.map(r => r.join(',')).join('
-');
+        csv = rows.map(r => r.join(',')).join('\n');
         filename = `DGII_607_${emp.rnc || 'RNC'}_${periodo}.csv`;
       } else if (tipo === '606') {
         const gastos = DB.gastos_menores || [];
