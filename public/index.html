@@ -3160,7 +3160,7 @@
     function deleteProductoById(prodId) {
       const prod = DB.productos.find(p => p.id === prodId);
       if (!prod) return;
-      if (!confirm(`¿Eliminar el producto "${prod.nombre}" del catálogo?`)) return;
+      if (!safeConfirm(`¿Eliminar el producto "${prod.nombre}" del catálogo?`)) return;
       DB.productos = DB.productos.filter(p => p.id !== prodId);
       DB.existencias = DB.existencias.filter(e => e.producto_id !== prodId);
       DB.cart = DB.cart.filter(c => c.producto_id !== prodId);
@@ -3429,6 +3429,9 @@
               delete u.pin;
             });
           }
+          if (!parsed.emp_labels || typeof parsed.emp_labels !== 'object') {
+            parsed.emp_labels = { cajero_label: 'Cajero', mesa_label: 'Mesa', delivery_label: 'Delivery' };
+          }
           return parsed;
         }
       } catch (e) {}
@@ -3612,6 +3615,14 @@
       return false;
     }
 
+    function safeConfirm(msg) {
+      try {
+        return window.confirm(msg);
+      } catch (_) {
+        return true;
+      }
+    }
+
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -3665,7 +3676,9 @@
         const signo = v.tipo_ecf === 'E34' ? -1 : 1;
         const recibidoVal = Number(v.recibido ?? v.total ?? 0);
         const devueltaVal = Number(v.devuelta ?? 0);
-        const efectivoCobrado = Math.max(0, Number((recibidoVal - devueltaVal).toFixed(2)));
+        const efectivoCobrado = v.tipo_ecf === 'E34'
+          ? Math.max(0, Number(v.total || 0))
+          : Math.max(0, Number((recibidoVal - devueltaVal).toFixed(2)));
         netoVentasEfectivo = Number((netoVentasEfectivo + signo * efectivoCobrado).toFixed(2));
       }
       const gastosCaja = getTotalCajaCashDeductions(trn.id);
@@ -4598,6 +4611,8 @@
       }).join('');
 
       document.getElementById('tkSubtotal').textContent = fmtNum(venta.subtotal);
+      const tkItbisLbl = document.getElementById('tkItbis')?.previousElementSibling;
+      if (tkItbisLbl) tkItbisLbl.textContent = venta.itbis_manual ? 'ITBIS (ajustado)' : 'ITBIS';
       document.getElementById('tkItbis').textContent = fmtNum(venta.itbis);
       document.getElementById('tkTotal').textContent = fmt(venta.total);
 
@@ -5224,20 +5239,26 @@
       toast(`Descuento del ${pct}% (${fmt(disc)}) aplicado.`);
     }
 
+    function calcLineItbis(item, factor = 1) {
+      if (!item || !item.itbis_aplicable) return 0;
+      const cant = Number(item.cantidad) || 0;
+      const pu = Number(item.precio_unitario) || 0;
+      const lineSub = cant * pu;
+      const prod = DB.productos.find(p => p.id === item.producto_id);
+      const customItbisUnit = prod && prod.itbis_monto_fijo != null ? Number(prod.itbis_monto_fijo) : null;
+      const rawItbis = (customItbisUnit != null && !isNaN(customItbisUnit))
+        ? customItbisUnit * cant
+        : lineSub * 0.18;
+      return Number((rawItbis * factor).toFixed(2));
+    }
+
     function calcTotales() {
-      let subtotal = 0, baseGravada = 0, catalogItbis = 0;
+      let subtotal = 0, catalogItbis = 0;
       for (const i of DB.cart) {
         const line = Number(i.precio_unitario) * Number(i.cantidad);
         subtotal += line;
         if (i.itbis_aplicable) {
-          baseGravada += line;
-          const prod = DB.productos.find(p => p.id === i.producto_id);
-          const customItbisUnit = prod && prod.itbis_monto_fijo != null ? Number(prod.itbis_monto_fijo) : null;
-          if (customItbisUnit != null && !isNaN(customItbisUnit)) {
-            catalogItbis += customItbisUnit * Number(i.cantidad);
-          } else {
-            catalogItbis += line * 0.18;
-          }
+          catalogItbis += calcLineItbis(i, 1);
         }
       }
       const descInput = Number(document.getElementById('posDescuento').value) || 0;
@@ -5247,14 +5268,16 @@
 
       const itbisInp = document.getElementById('sumItbisInput');
       let itbis = calculatedItbis;
+      let manualItbis = false;
       if (itbisInp && itbisInp.dataset.manualOverride === 'true') {
-        itbis = Math.max(0, Number(itbisInp.value) || 0);
+        itbis = Number(Math.max(0, Number(itbisInp.value) || 0).toFixed(2));
+        manualItbis = true;
       } else if (itbisInp) {
         itbisInp.value = calculatedItbis.toFixed(2);
       }
 
       const total = Number(Math.max(0, subtotal - desc + itbis).toFixed(2));
-      return { subtotal, desc, itbis, total };
+      return { subtotal, desc, itbis, total, factor, manualItbis };
     }
 
     function renderCart() {
@@ -5619,11 +5642,15 @@
         const alm = getAlmacenActual();
         const signo = tipoEcf === 'E34' ? -1 : 1;
 
+        const factorDesc = typeof totales.factor === 'number'
+          ? totales.factor
+          : (totales.subtotal > 0 ? Math.max(0, (totales.subtotal - totales.desc) / totales.subtotal) : 0);
+
         const detalles = DB.cart.map(i => {
           const cant = Number(i.cantidad);
           const pu = Number(i.precio_unitario);
           const lineSub = Number((cant * pu).toFixed(2));
-          const lineItbis = i.itbis_aplicable ? Number((lineSub * 0.18).toFixed(2)) : 0;
+          const lineItbis = calcLineItbis(i, factorDesc);
           return {
             producto_id: i.producto_id,
             descripcion: i.nombre,
@@ -5635,6 +5662,18 @@
             total_linea: Number((lineSub + lineItbis).toFixed(2))
           };
         });
+
+        const sumLinesItbis = Number(detalles.reduce((acc, d) => acc + Number(d.itbis || 0), 0).toFixed(2));
+        if (totales.manualItbis && detalles.length > 0) {
+          const diffItbis = Number((Number(totales.itbis || 0) - sumLinesItbis).toFixed(2));
+          if (Math.abs(diffItbis) >= 0.01) {
+            const lastIdx = detalles.length - 1;
+            const adj = Number(Math.max(0, Number(detalles[lastIdx].itbis || 0) + diffItbis).toFixed(2));
+            detalles[lastIdx].itbis = adj;
+            const lastSub = Number((detalles[lastIdx].cantidad * detalles[lastIdx].precio_unitario).toFixed(2));
+            detalles[lastIdx].total_linea = Number((lastSub + adj).toFixed(2));
+          }
+        }
 
         const dupCheck = verificarPosibleDuplicado({
           ncf,
@@ -5685,6 +5724,7 @@
           subtotal: totales.subtotal,
           descuento: totales.desc,
           itbis: totales.itbis,
+          itbis_manual: Boolean(totales.manualItbis),
           total: totales.total,
           metodo_pago_id: pm.id,
           metodo_pago_nombre: pm.nombre,
@@ -6257,7 +6297,7 @@
 
     function clearDeliveryOrdersHistory() {
       if (!DB.deliveryOrders.length) return toast('El historial de delivery ya está vacío.');
-      if (!confirm('¿Limpiar el historial de pedidos de PedidosYa y Uber Eats?')) return;
+      if (!safeConfirm('¿Limpiar el historial de pedidos de PedidosYa y Uber Eats?')) return;
       DB.deliveryOrders = [];
       audit('delivery.limpiar', 'Historial de PedidosYa / Uber Eats limpiado');
       saveDB();
@@ -6442,7 +6482,7 @@
     }
 
     function resetToCleanProductionData() {
-      if (!confirm('¿Reiniciar todos los datos de prueba y dejar el sistema listo para producción?')) return;
+      if (!safeConfirm('¿Reiniciar todos los datos de prueba y dejar el sistema listo para producción?')) return;
       localStorage.removeItem(STORAGE_KEY);
       ['breakpos.fase1.v20', 'breakpos.fase1.v19', 'breakpos.fase1.v18', 'breakpos.fase1.v17', 'breakpos.fase1.v16'].forEach(k => localStorage.removeItem(k));
       const clean = seedData();
@@ -7051,6 +7091,7 @@
         `;
       }).join('');
 
+      renderEmpLabelsEditor();
       document.getElementById('empleadosPinBody').innerHTML = DB.usuarios.map(u => `
         <tr>
           <td><b>${u.nombre}</b></td>
@@ -7175,6 +7216,47 @@
       renderContext();
       renderSupervisorArea();
       toast('Método de pago eliminado.');
+    }
+
+    function renderEmpLabelsEditor() {
+      const wrap = document.getElementById('supEmpLabelsEditor');
+      if (!wrap) return;
+      if (!DB.emp_labels || typeof DB.emp_labels !== 'object') {
+        DB.emp_labels = {
+          cajero_label: 'Cajero',
+          mesa_label: 'Mesa',
+          delivery_label: 'Delivery'
+        };
+      }
+      wrap.innerHTML = `
+        <div class="grid cols-3" style="gap:8px;">
+          <div>
+            <label class="muted">Etiqueta de Cajero</label>
+            <input id="empLblCajero" value="${escapeHtml(DB.emp_labels.cajero_label || 'Cajero')}" style="width:100%; margin-top:4px;" />
+          </div>
+          <div>
+            <label class="muted">Etiqueta de Mesas</label>
+            <input id="empLblMesa" value="${escapeHtml(DB.emp_labels.mesa_label || 'Mesa')}" style="width:100%; margin-top:4px;" />
+          </div>
+          <div>
+            <label class="muted">Etiqueta de Delivery</label>
+            <input id="empLblDelivery" value="${escapeHtml(DB.emp_labels.delivery_label || 'Delivery')}" style="width:100%; margin-top:4px;" />
+          </div>
+        </div>
+      `;
+    }
+
+    function saveEmpLabels() {
+      DB.emp_labels = {
+        cajero_label: (document.getElementById('empLblCajero')?.value || '').trim() || 'Cajero',
+        mesa_label: (document.getElementById('empLblMesa')?.value || '').trim() || 'Mesa',
+        delivery_label: (document.getElementById('empLblDelivery')?.value || '').trim() || 'Delivery'
+      };
+      audit('empleado.etiquetas', JSON.stringify(DB.emp_labels));
+      saveDB();
+      renderContext();
+      renderSupervisorArea();
+      toast('Nombres visibles de empleado guardados.');
     }
 
     function addEmpleado() {
@@ -7515,6 +7597,8 @@
       document.getElementById('btnCancelFixPayModal').addEventListener('click', closeFixPaymentModal);
       document.getElementById('fixPayVentaSelect').addEventListener('change', updateFixPaymentSelectedAmount);
       document.getElementById('btnConfirmFixPay').addEventListener('click', confirmFixPaymentToCard);
+      const btnSaveEmpLbl = document.getElementById('btnSaveEmpLabels');
+      if (btnSaveEmpLbl) btnSaveEmpLbl.addEventListener('click', saveEmpLabels);
 
       document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
       document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
