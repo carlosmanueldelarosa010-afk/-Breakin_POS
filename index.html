@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BreakPOS v16 · Breaking Technology Company</title>
+  <title>BreakPOS v17 · Breaking Technology Company</title>
   <style>
     :root {
       --bg: #060b12;
@@ -42,7 +42,7 @@
 
     /* Top bar tecnológica */
     header {
-      background: rgba(10, 19, 30, 0.92);
+      background: rgba(10, 19, 30, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 9px 16px;
@@ -106,6 +106,49 @@
       color: var(--muted);
     }
     .ctx-tag b { color: var(--text); }
+
+    /* Barra de navegación rápida */
+    .quick-nav-strip {
+      background: rgba(12, 22, 34, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      align-items: center;
+    }
+    .qnav-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qnav-btn:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+    .qnav-btn.active {
+      background: rgba(6, 182, 212, 0.18);
+      border-color: var(--primary);
+      color: var(--accent);
+    }
+    .qnav-btn.sup-pill {
+      margin-left: auto;
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+    .qnav-btn.sup-pill.active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--warn);
+      color: #fef3c7;
+    }
 
     select, input, button, textarea {
       font: inherit;
@@ -186,7 +229,7 @@
     }
     .drawer-backdrop.open { display: block; }
     .drawer {
-      position: fixed; top: 0; left: 0; bottom: 0; width: 275px;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 280px;
       background: var(--surface); border-right: 1px solid var(--border);
       padding: 16px; z-index: 55; transform: translateX(-100%);
       transition: transform .2s ease; display: flex; flex-direction: column; gap: 8px;
@@ -225,7 +268,7 @@
       position: absolute;
       top: 42px;
       left: 0;
-      width: 285px;
+      width: 295px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -381,14 +424,13 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 8px 10px;
       margin-bottom: 10px;
     }
     .channel-btn-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-top: 5px;
     }
     .channel-chip {
       padding: 6px 8px;
@@ -426,12 +468,23 @@
     .delivery-extra-fields.open { display: grid; }
     .delivery-full-span { grid-column: 1 / -1; }
 
+    /* Opciones avanzadas colapsables para mantener el pedido limpio */
+    .order-adv-drawer {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .order-adv-drawer.open { display: block; }
+
     .order-item-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 10px;
-      margin-bottom: 8px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
     }
     .order-item-top {
       display: flex;
@@ -440,15 +493,15 @@
       gap: 8px;
     }
     .order-item-mods {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--accent);
-      margin-top: 3px;
+      margin-top: 2px;
     }
     .order-item-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 7px;
+      gap: 4px;
+      margin-top: 6px;
     }
     .btn-charge-main {
       width: 100%;
@@ -492,6 +545,22 @@
       border-color: var(--ok);
       color: #a7f3d0;
     }
+    .extras-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 520px) {
+      .extras-split-grid { grid-template-columns: 1fr; }
+    }
+    .extras-split-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+    }
     .ice-allowance-banner {
       background: rgba(6, 182, 212, 0.1);
       border: 1px solid rgba(6, 182, 212, 0.35);
@@ -521,9 +590,9 @@
     th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
     th { color: var(--muted); font-size: 12px; background: var(--surface-2); }
     .right { text-align: right; }
-    .total-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 10px; }
-    .total-row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 12.5px; }
-    .total-row.grand { font-size: 17px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; color: var(--accent); }
+    .total-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 8px; }
+    .total-row { display: flex; justify-content: space-between; margin: 3px 0; font-size: 12.5px; }
+    .total-row.grand { font-size: 17px; font-weight: 800; border-top: 1px solid var(--border); padding-top: 7px; margin-top: 7px; color: var(--accent); }
     .verifon-summary-banner {
       margin-top: 10px;
       background: rgba(6, 182, 212, 0.08);
@@ -562,7 +631,8 @@
       font-size: 12.5px;
     }
     .mesas-pop {
-      margin-top: 10px;
+      margin-top: 8px;
+      margin-bottom: 8px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -611,6 +681,22 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .rank-1 { background: rgba(245, 158, 11, 0.24); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.55); }
+    .rank-2 { background: rgba(148, 163, 184, 0.22); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.45); }
+    .rank-3 { background: rgba(180, 83, 9, 0.24); color: #fdba74; border: 1px solid rgba(180, 83, 9, 0.45); }
+    .rank-other { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
 
     /* Inicio de sesión a pantalla completa y con movimiento vivo */
     @keyframes authAuroraShift {
@@ -874,18 +960,10 @@
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
       display: none; align-items: center; justify-content: center; z-index: 95; padding: 16px;
     }
-    #verifonPopupModal {
-      z-index: 105;
-    }
-    #fixPaymentModal {
-      z-index: 108;
-    }
-    #ticketModal {
-      z-index: 9999 !important;
-    }
-    #cierreTicketModal {
-      z-index: 9998 !important;
-    }
+    #verifonPopupModal { z-index: 105; }
+    #fixPaymentModal { z-index: 108; }
+    #ticketModal { z-index: 9999 !important; }
+    #cierreTicketModal { z-index: 9998 !important; }
     .modal-card {
       width: 100%; max-width: 340px; background: #ffffff; color: #111827;
       border-radius: 8px; padding: 14px 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
@@ -895,7 +973,7 @@
       line-height: 1.32;
     }
     .dark-modal-card {
-      width: 100%; max-width: 490px; background: var(--surface); color: var(--text);
+      width: 100%; max-width: 560px; background: var(--surface); color: var(--text);
       border: 1px solid var(--border); border-radius: 14px; padding: 18px;
       box-shadow: var(--shadow); max-height: 92vh; overflow-y: auto;
     }
@@ -1005,7 +1083,6 @@
       font-size: 10px;
     }
 
-    /* Mejoras visuales v16: profundidad, tarjetas táctiles, badges de estado y barras de progreso */
     body::before {
       content: "";
       position: fixed;
@@ -1064,13 +1141,8 @@
       transform: scale(1.06);
       background: rgba(6, 182, 212, 0.24);
     }
-    .prod-card.low-stock {
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-    .prod-card.out-stock {
-      border-color: rgba(239, 68, 68, 0.45);
-      opacity: 0.72;
-    }
+    .prod-card.low-stock { border-color: rgba(245, 158, 11, 0.45); }
+    .prod-card.out-stock { border-color: rgba(239, 68, 68, 0.45); opacity: 0.72; }
     .stock-pill {
       display: inline-block;
       padding: 1px 6px;
@@ -1083,51 +1155,6 @@
     .stock-pill.low { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .stock-pill.out { background: rgba(239, 68, 68, 0.2); color: #f87171; }
 
-    .pos-toolbar-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 10px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-    .pos-shortcut-hint {
-      font-size: 11px;
-      color: var(--muted);
-      margin-left: auto;
-    }
-    .kpi-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border-radius: 10px;
-      border: 1px solid rgba(29, 50, 71, 0.75);
-    }
-    .table-wrap table {
-      border-collapse: collapse;
-      min-width: 620px;
-    }
-    .table-wrap th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
-    tbody tr:hover {
-      background: rgba(56, 189, 248, 0.05);
-    }
     .btn-ghost-icon {
       padding: 5px 8px;
       font-size: 11.5px;
@@ -1140,20 +1167,9 @@
       color: var(--text);
       border-color: var(--primary);
     }
-    .shift-live-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 8px;
-      margin: 10px 0;
+    tbody tr:hover {
+      background: rgba(56, 189, 248, 0.05);
     }
-    .mini-stat {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 10px;
-    }
-    .mini-stat .lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .mini-stat .val { font-size: 14px; font-weight: 800; color: var(--text); margin-top: 2px; }
 
     @media print {
       @page { size: 80mm auto; margin: 2mm; }
@@ -1205,16 +1221,16 @@
               <span>Conteo de billetes, cuadre al instante y corrección de pagos.</span>
             </div>
             <div class="btc-feat">
-              <b>Toppings, Syrops y Extras</b>
-              <span>Cantidades incluidas editables y cobro automático de extras.</span>
+              <b>Toppings y Syrops Separados</b>
+              <span>Cantidades incluidas editables y cobro claro de extras.</span>
             </div>
             <div class="btc-feat">
               <b>Mesas en Espera (M1–M6)</b>
               <span>Asignación automática, edición y elección de mesa a cobrar.</span>
             </div>
             <div class="btc-feat">
-              <b>PedidosYa y Uber Eats</b>
-              <span>Monto real en app con explicación y vista en el menú de 3 rayas.</span>
+              <b>Mejor Empleado del Mes (Día 30)</b>
+              <span>Clasificación automática cada día 30 e historial mensual.</span>
             </div>
           </div>
         </div>
@@ -1260,7 +1276,7 @@
     </div>
   </div>
 
-  <!-- Modal Emergente de Código de Ticket del Verifón (Tarjeta -> Luego Factura) -->
+  <!-- Modal Emergente de Código de Ticket del Verifón -->
   <div class="modal-backdrop" id="verifonPopupModal">
     <div class="dark-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1314,7 +1330,7 @@
     </div>
   </div>
 
-  <!-- Modal Opciones / Toppings / Syrops / Extras con Precio del Ítem -->
+  <!-- Modal Opciones / Toppings / Syrops / Extras Separados -->
   <div class="modal-backdrop" id="itemOptionsModal">
     <div class="dark-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1334,8 +1350,16 @@
         <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;" id="iceSyropsHeading">Syrops</div>
         <div class="row-flex" id="iceSyropsWrap" style="margin-bottom:10px;"></div>
 
-        <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Extras de Toppings y Syrops disponibles (suman al precio)</div>
-        <div class="row-flex" id="iceExtrasWrap" style="margin-bottom:8px;"></div>
+        <div class="extras-split-grid">
+          <div class="extras-split-box">
+            <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Extras de Toppings</div>
+            <div class="row-flex" id="iceExtrasToppingsWrap"></div>
+          </div>
+          <div class="extras-split-box">
+            <div class="muted" style="font-weight:700; color:var(--text); margin-bottom:6px;">Extras de Syrops</div>
+            <div class="row-flex" id="iceExtrasSyropsWrap"></div>
+          </div>
+        </div>
 
         <div class="ice-price-preview">
           <div>
@@ -1359,7 +1383,7 @@
       </div>
 
       <div style="margin-top:10px; margin-bottom:14px;">
-        <label class="muted">Nota / Modificador personalizado (heladería)</label>
+        <label class="muted">Nota / Modificador personalizado</label>
         <div class="row-flex" style="margin-top:5px; margin-bottom:6px;">
           <button type="button" class="mod-chip" onclick="appendQuickNote('Sin nueces')">Sin nueces</button>
           <button type="button" class="mod-chip" onclick="appendQuickNote('Toppings aparte')">Toppings aparte</button>
@@ -1371,31 +1395,6 @@
       <div class="row-flex" style="justify-content:flex-end;">
         <button type="button" class="secondary small" id="btnCancelModModal">Cancelar</button>
         <button type="button" class="primary small" id="btnSaveModModal">Guardar Opciones</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Cambiar Usuario / Acceso Supervisor durante turno -->
-  <div class="modal-backdrop" id="switchUserModal">
-    <div class="dark-modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div style="font-size:16px; font-weight:800;">Cambiar Usuario / Supervisor</div>
-        <button type="button" class="small secondary" id="btnCloseSwitchModal">✕</button>
-      </div>
-      <div class="muted" style="margin-bottom:12px;">
-        Selecciona el usuario y escribe su clave/PIN. Si ingresas la clave de un supervisor, se abrirá el Área de Supervisor sin cerrar el turno.
-      </div>
-      <div style="margin-bottom:10px;">
-        <label class="muted">Usuario disponible</label>
-        <select id="switchUserSelect" style="width:100%; margin-top:4px;"></select>
-      </div>
-      <div style="margin-bottom:14px;">
-        <label class="muted">Clave / PIN</label>
-        <input type="password" id="switchUserPinInput" placeholder="Ingresa la clave / PIN" style="width:100%; margin-top:4px;" />
-      </div>
-      <div class="row-flex" style="justify-content:flex-end;">
-        <button type="button" class="secondary small" id="btnCancelSwitchModal">Cancelar</button>
-        <button type="button" class="primary small" id="btnConfirmSwitchUser">Confirmar</button>
       </div>
     </div>
   </div>
@@ -1415,7 +1414,6 @@
       <span class="ctx-tag">Usuario: <b id="hdrEmpleadoTxt">-</b></span>
       <span class="pill py mono" id="hdrPedidosYaPill">PedidosYa: 0</span>
       <span class="pill ue mono" id="hdrUberEatsPill">Uber Eats: 0</span>
-      <button type="button" class="secondary small" id="btnSwitchUserGate" title="Cambiar de usuario o abrir Supervisor">Cambiar Usuario</button>
       <button type="button" class="secondary small" id="btnLogoutSession" title="Cerrar sesión actual">Cerrar sesión</button>
       <button type="button" class="secondary small" id="btnToggleOffline" title="Simular caída o regreso de internet">
         Red: <span id="netStatus">Online</span>
@@ -1425,13 +1423,22 @@
     </div>
   </header>
 
+  <!-- Barra de navegación rápida -->
+  <nav class="quick-nav-strip" aria-label="Navegación rápida">
+    <button type="button" class="qnav-btn active" data-tab="cobros">1. Cobros</button>
+    <button type="button" class="qnav-btn" data-tab="cierre_turno">2. Seguimiento y Cierre</button>
+    <button type="button" class="qnav-btn" data-tab="historial">3. Historial</button>
+    <button type="button" class="qnav-btn" data-tab="delivery_hist">4. PedidosYa / Uber Eats</button>
+    <button type="button" class="qnav-btn sup-pill" data-tab="supervisor">5. Área de Supervisor</button>
+  </nav>
+
   <!-- Cajón de navegación de tres barras -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="navDrawer">
     <div class="drawer-head">
       <div>
         <div style="font-weight:800; font-size:14px;">Menú del Sistema</div>
-        <div class="muted" id="drawerRoleHint">Área Operativa</div>
+        <div class="muted" id="drawerRoleHint">Navegación directa</div>
       </div>
       <button type="button" class="small secondary" id="btnCloseDrawer">✕</button>
     </div>
@@ -1452,6 +1459,12 @@
     <button type="button" class="nav-item-btn" data-tab="delivery_hist">
       <span>4. PedidosYa / Uber Eats</span>
       <span class="pill py mono" id="drawerDeliveryCountBadge">0</span>
+    </button>
+
+    <div class="drawer-section">Administración</div>
+    <button type="button" class="nav-item-btn" data-tab="supervisor">
+      <span>5. Área de Supervisor</span>
+      <span class="pill warn mono">PIN</span>
     </button>
   </aside>
 
@@ -1485,7 +1498,7 @@
           <div class="prod-grid" id="posProductos"></div>
         </div>
 
-        <!-- Columna 3: Pedido -->
+        <!-- Columna 3: Pedido (Vista limpia) -->
         <div class="card pos-order-col">
           <h3>
             <span>Pedido</span>
@@ -1496,9 +1509,8 @@
             </div>
           </h3>
 
-          <!-- Canal de Pedido: Local / PedidosYa / Uber Eats -->
+          <!-- Canal de Pedido compacto -->
           <div class="delivery-channel-box">
-            <div class="muted" style="font-weight:700;">Canal del pedido</div>
             <div class="channel-btn-row">
               <button type="button" class="channel-chip active-local" id="chBtnLocal" onclick="setOrderChannel('Local')">Local</button>
               <button type="button" class="channel-chip" id="chBtnPedidosYa" onclick="setOrderChannel('PedidosYa')">PedidosYa</button>
@@ -1526,8 +1538,8 @@
                 </select>
               </div>
               <div class="delivery-full-span">
-                <label class="muted">Explicación del monto que aparece en la app (descuentos, promos, ajustes)</label>
-                <input id="deliveryAmountReasonInput" placeholder="Ej. Cupón de descuento de la app de RD$ 80 o promo 2x1..." style="width:100%; margin-top:3px;" />
+                <label class="muted">Explicación del monto en app</label>
+                <input id="deliveryAmountReasonInput" placeholder="Ej. Cupón de descuento o promo..." style="width:100%; margin-top:3px;" />
               </div>
             </div>
           </div>
@@ -1553,72 +1565,80 @@
             </table>
           </div>
 
-          <div class="grid cols-2" style="margin-bottom:8px; margin-top:6px;">
-            <div>
-              <label class="muted">Cliente</label>
-              <select id="posCliente" style="width:100%; margin-top:3px;"></select>
-            </div>
-            <div>
-              <label class="muted">Comprobante</label>
-              <select id="posTipoEcf" style="width:100%; margin-top:3px;">
-                <option value="E32">E32 · Consumo</option>
-                <option value="E31">E31 · Crédito Fiscal</option>
-                <option value="E34">E34 · Nota de Crédito</option>
-              </select>
-            </div>
-          </div>
+          <!-- Lista de productos del pedido -->
+          <div id="cartItemsList" style="margin-top:6px;"></div>
 
-          <div class="grid cols-2" id="creditoFiscalFields" style="display:none; margin-bottom:8px;">
-            <div>
-              <label class="muted">Nombre / Empresa del cliente</label>
-              <input id="posClienteEmpresa" placeholder="Nombre o empresa cliente" style="width:100%; margin-top:3px;" />
-            </div>
-            <div>
-              <label class="muted">RNC del cliente</label>
-              <input id="posClienteRnc" placeholder="Ej. 131000001" class="mono" style="width:100%; margin-top:3px;" />
-            </div>
-          </div>
-
-          <div id="posNcfModWrap" style="display:none; margin-bottom:8px;">
-            <label class="muted">NCF a modificar (E34)</label>
-            <input id="posNcfMod" placeholder="Ej. E320000000001" class="mono" style="width:100%; margin-top:3px;" />
-          </div>
-
-          <div id="cartItemsList" style="margin-top:8px;"></div>
-
+          <!-- Barra discreta de acciones del pedido -->
           <div class="row-flex" style="margin-top:8px; justify-content:space-between;">
-            <label class="muted">Descuento RD$:
-              <input type="number" id="posDescuento" value="0" min="0" step="1" class="mono" style="width:95px; margin-left:4px;" />
-            </label>
-            <button type="button" class="small secondary" id="btnLimpiarCarrito">Limpiar pedido</button>
+            <button type="button" class="btn-ghost-icon" id="btnToggleOrderAdv">Cliente / Comprobante / Desc. ▾</button>
+            <div class="row-flex">
+              <button type="button" class="btn-ghost-icon" onclick="reimprimirUltimaFactura()">Último Ticket</button>
+              <button type="button" class="btn-ghost-icon" id="btnLimpiarCarrito">Vaciar</button>
+            </div>
           </div>
 
-          <div class="pos-toolbar-strip">
-            <span class="muted" style="font-weight:700;">Desc. rápido:</span>
-            <button type="button" class="btn-ghost-icon mono" onclick="applyQuickDiscountPct(5)">5%</button>
-            <button type="button" class="btn-ghost-icon mono" onclick="applyQuickDiscountPct(10)">10%</button>
-            <button type="button" class="btn-ghost-icon mono" onclick="applyQuickDiscountPct(15)">15%</button>
-            <button type="button" class="btn-ghost-icon" onclick="reimprimirUltimaFactura()">Último Ticket</button>
+          <!-- Opciones secundarias colapsadas -->
+          <div class="order-adv-drawer" id="orderAdvDrawer">
+            <div class="grid cols-2" style="margin-bottom:8px;">
+              <div>
+                <label class="muted">Cliente</label>
+                <select id="posCliente" style="width:100%; margin-top:3px;"></select>
+              </div>
+              <div>
+                <label class="muted">Comprobante</label>
+                <select id="posTipoEcf" style="width:100%; margin-top:3px;">
+                  <option value="E32">E32 · Consumo</option>
+                  <option value="E31">E31 · Crédito Fiscal</option>
+                  <option value="E34">E34 · Nota de Crédito</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid cols-2" id="creditoFiscalFields" style="display:none; margin-bottom:8px;">
+              <div>
+                <label class="muted">Nombre / Empresa del cliente</label>
+                <input id="posClienteEmpresa" placeholder="Nombre o empresa cliente" style="width:100%; margin-top:3px;" />
+              </div>
+              <div>
+                <label class="muted">RNC del cliente</label>
+                <input id="posClienteRnc" placeholder="Ej. 131000001" class="mono" style="width:100%; margin-top:3px;" />
+              </div>
+            </div>
+
+            <div id="posNcfModWrap" style="display:none; margin-bottom:8px;">
+              <label class="muted">NCF a modificar (E34)</label>
+              <input id="posNcfMod" placeholder="Ej. E320000000001" class="mono" style="width:100%; margin-top:3px;" />
+            </div>
+
+            <div class="row-flex" style="justify-content:space-between;">
+              <label class="muted">Descuento RD$:
+                <input type="number" id="posDescuento" value="0" min="0" step="1" class="mono" style="width:88px; margin-left:4px;" />
+              </label>
+              <div class="row-flex">
+                <button type="button" class="btn-ghost-icon mono" onclick="applyQuickDiscountPct(5)">5%</button>
+                <button type="button" class="btn-ghost-icon mono" onclick="applyQuickDiscountPct(10)">10%</button>
+                <button type="button" class="btn-ghost-icon mono" onclick="applyQuickDiscountPct(15)">15%</button>
+              </div>
+            </div>
           </div>
 
           <div class="total-box">
             <div class="total-row"><span>Subtotal:</span><span class="mono" id="sumSubtotal">RD$ 0.00</span></div>
-            <div class="total-row"><span>Descuento:</span><span class="mono" id="sumDescuento">RD$ 0.00</span></div>
+            <div class="total-row" id="sumDescuentoRow" style="display:none;"><span>Descuento:</span><span class="mono" id="sumDescuento">RD$ 0.00</span></div>
             <div class="total-row"><span>ITBIS (18%):</span><span class="mono" id="sumItbis">RD$ 0.00</span></div>
             <div class="total-row grand"><span>Total:</span><span class="mono" id="sumTotal">RD$ 0.00</span></div>
           </div>
 
           <div id="localPaymentSection">
             <div style="margin-top:10px;">
-              <div class="muted" style="margin-bottom:6px;">Método de pago:</div>
               <div class="row-flex" id="posPaymentMethodsWrap"></div>
             </div>
 
             <div class="verifon-summary-banner" id="verifonSummaryBanner" style="display:none;">
-              Al pulsar <b>Cobrar</b> se abrirá la ventana para ingresar el <b>código del ticket del verifón</b> y luego se mostrará la <b>factura para imprimir</b>.
+              Al pulsar <b>Cobrar</b> se pedirá el <b>ticket del verifón</b> y se abrirá la <b>factura</b>.
             </div>
 
-            <div class="grid cols-2" style="margin-top:10px;">
+            <div class="grid cols-2" style="margin-top:8px;">
               <div>
                 <div class="row-flex" style="justify-content:space-between; margin-bottom:2px;">
                   <label class="muted">Recibido RD$</label>
@@ -1635,7 +1655,7 @@
             <div id="quickReferenceAmountsWrap" class="quick-amounts-wrap" title="Montos rápidos de referencia"></div>
           </div>
 
-          <div style="margin-top:12px;">
+          <div style="margin-top:10px;">
             <button type="button" class="primary btn-charge-main" id="btnCobrarVenta">
               <span id="btnCobrarLabelTxt">Cobrar</span> <span class="mono" id="btnCobrarMontoTxt">RD$ 0.00</span>
             </button>
@@ -1661,10 +1681,10 @@
 
         <div class="card">
           <h3>
-            <span>Fallos y Alertas en Tu Turno</span>
-            <span class="pill danger mono" id="turnoErrorCountPill">Fallos: 0</span>
+            <span>Eventos Críticos del Turno</span>
+            <span class="pill danger mono" id="turnoErrorCountPill">Críticos: 0</span>
           </h3>
-          <div class="muted">Revisa aquí si hubo algún fallo o intento bloqueado antes de cerrar tu turno.</div>
+          <div class="muted">Solo se registran incidentes críticos o graves (duplicados, descuadres, stock o fallos de red).</div>
           <div class="error-list-box" id="turnoErroresList"></div>
         </div>
       </div>
@@ -1742,7 +1762,7 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 4: HISTORIAL PEDIDOSYA Y UBER EATS (DESDE MENÚ DE 3 RAYAS) -->
+    <!-- SECCIÓN 4: HISTORIAL PEDIDOSYA Y UBER EATS -->
     <section id="tab-delivery_hist" class="tab-panel" style="display:none;">
       <div class="card">
         <h3>
@@ -1774,15 +1794,15 @@
       </div>
     </section>
 
-    <!-- SECCIÓN 5: ÁREA DE SUPERVISOR -->
+    <!-- SECCIÓN 5: ÁREA DE SUPERVISOR (Accesible aunque haya turno abierto) -->
     <section id="tab-supervisor" class="tab-panel" style="display:none;">
       <div class="card" id="supervisorLockCard">
         <h3>
-          <span>Acceso Restringido · Supervisor</span>
-          <span class="pill warn">Solo Supervisor</span>
+          <span>Acceso Restringido · Área de Supervisor</span>
+          <span class="pill warn">No cierra el turno activo</span>
         </h3>
         <p class="muted" style="margin-top:0;">
-          Ingresa una credencial de supervisor para acceder a los controles de gestión.
+          Ingresa una credencial de supervisor para gestionar el sistema mientras el empleado mantiene su turno abierto.
         </p>
         <div class="row-flex">
           <select id="supUserSelect"></select>
@@ -1805,7 +1825,7 @@
             <div class="sup-menu-wrap">
               <button type="button" class="hamburger-btn" id="btnSupSubmenu" title="Secciones del supervisor">☰</button>
               <div class="sup-subdrawer" id="supSubdrawer">
-                <button type="button" class="sup-sub-btn active" data-supsec="ventas_emp"><span>Ventas por Empleado</span></button>
+                <button type="button" class="sup-sub-btn active" data-supsec="ventas_emp"><span>Ventas por Empleado y Mes</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="registro_facturas"><span>Registro de Facturas</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="alertas_duplicados"><span>Alertas de Duplicados</span><span class="pill danger mono" id="supDupBadge">0</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="cierres_copia"><span>Cierres de Turno (Copias)</span></button>
@@ -1818,16 +1838,16 @@
               </div>
             </div>
             <div>
-              <div style="font-weight:800; font-size:15px;" id="supActiveSectionTitle">Ventas por Empleado</div>
-              <div class="muted">Usa el botón ☰ para cambiar de sección</div>
+              <div style="font-weight:800; font-size:15px;" id="supActiveSectionTitle">Ventas por Empleado y Mes</div>
+              <div class="muted">Usa el botón ☰ para cambiar de sección · Tu posición se mantiene al refrescar</div>
             </div>
           </div>
           <button type="button" class="secondary small" id="btnLockSupervisor">Bloquear Área</button>
         </div>
 
         <div id="supsec-ventas_emp" class="sup-section">
-          <div class="card">
-            <h3><span>Ventas por Empleado</span></h3>
+          <div class="card" style="margin-bottom:14px;">
+            <h3><span>Ventas por Empleado (Turno e Histórico)</span></h3>
             <table>
               <thead>
                 <tr>
@@ -1841,6 +1861,50 @@
                 </tr>
               </thead>
               <tbody id="supVentasPorEmpleadoBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card" style="margin-bottom:14px;">
+            <h3>
+              <span>Clasificación · Mejor Empleado del Mes (Corte Día 30)</span>
+              <div class="row-flex">
+                <span class="pill ok mono" id="monthlyRankingPeriodPill">Período actual</span>
+                <button type="button" class="secondary small" id="btnCerrarMesManual" title="Registra el ganador del período actual en el historial">Cerrar Corte Día 30 Ahora</button>
+              </div>
+            </h3>
+            <div class="muted" style="margin-bottom:10px;">
+              Esta tabla clasifica automáticamente a los empleados según sus ventas acumuladas del mes y guarda el ganador oficial cada día 30.
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Puesto</th>
+                  <th>Empleado</th>
+                  <th class="right">Ventas del Mes</th>
+                  <th class="right">Monto Vendido (Mes)</th>
+                  <th>Reconocimiento</th>
+                </tr>
+              </thead>
+              <tbody id="supMonthlyRankingBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>
+              <span>Historial de Empleados del Mes (Cortes Día 30)</span>
+              <span class="pill warn mono" id="monthlyWinnersCountPill">0 meses</span>
+            </h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha Corte (Día 30)</th>
+                  <th>Mes / Período</th>
+                  <th>Empleado del Mes</th>
+                  <th class="right">Ventas del Mes</th>
+                  <th class="right">Monto Total Vendido</th>
+                </tr>
+              </thead>
+              <tbody id="supMonthlyWinnersHistoryBody"></tbody>
             </table>
           </div>
         </div>
@@ -1932,7 +1996,7 @@
                   <th>Caja</th>
                   <th class="right">Ventas / Tarjeta</th>
                   <th class="right">Estado Caja</th>
-                  <th class="right">Errores</th>
+                  <th class="right">Críticos</th>
                   <th class="right">Ticket Cierre</th>
                 </tr>
               </thead>
@@ -2307,7 +2371,7 @@
         <div class="thermal-kv-row"><span>Pagos con tarjeta</span><span id="ctkTarjeta"></span></div>
         <div class="thermal-kv-row"><span>Ventas del turno</span><span id="ctkVentas"></span></div>
         <div class="thermal-kv-row"><span>Monto ventas turno</span><span id="ctkMontoVentas"></span></div>
-        <div class="thermal-kv-row"><span>Fallos en turno</span><span id="ctkErroresCant"></span></div>
+        <div class="thermal-kv-row"><span>Eventos críticos</span><span id="ctkErroresCant"></span></div>
       </div>
       <div id="ctkErroresDetalle" class="cierre-status-box" style="display:none;"></div>
       <div class="cierre-status-box" id="ctkDiagnosticoBox"></div>
@@ -2322,7 +2386,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'breakpos.fase1.v16';
+    const STORAGE_KEY = 'breakpos.fase1.v17';
     const API_URL = '';
     const DEVELOPER_BRAND = 'Breaking Technology Company';
     const DENOMS = [2000, 1000, 500, 200, 100, 50, 25, 10, 5, 1];
@@ -2338,6 +2402,9 @@
     const ICE_SYROPS = [
       'Syrop de Chocolate', 'Syrop de Caramelo', 'Syrop de Fresa', 'Leche Condensada'
     ];
+    const EXTRA_TOPPING_UNIT_PRICE = 40;
+    const EXTRA_SYROP_UNIT_PRICE = 35;
+
     function getAvailableToppingsAndSyropsExtras() {
       const topExtras = ICE_TOPPINGS.map((nombre, idx) => ({
         id: `ext-top-${idx}`,
@@ -2353,11 +2420,9 @@
       }));
       return [...topExtras, ...syrExtras];
     }
-    const EXTRA_TOPPING_UNIT_PRICE = 40;
-    const EXTRA_SYROP_UNIT_PRICE = 35;
 
     const SUP_SECTIONS = {
-      ventas_emp: 'Ventas por Empleado',
+      ventas_emp: 'Ventas por Empleado y Mes',
       registro_facturas: 'Registro de Facturas',
       alertas_duplicados: 'Alertas de Duplicados',
       cierres_copia: 'Cierres de Turno (Copias)',
@@ -2386,6 +2451,7 @@
     let gateReasonSubtitle = 'Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.';
     let supervisorUnlocked = false;
     let activeSupSection = 'ventas_emp';
+    let currentActiveTab = 'cobros';
     let pendingNextUserAfterClose = false;
     let isChargingSale = false;
     let draftLogoDataUrl = '';
@@ -2397,6 +2463,7 @@
       duplicateAlerts: [],
       deliveryOrders: [],
       gastos_menores: [],
+      monthly_winners: [],
       welcome_message: '¡Bienvenido al sistema! Ingresa tus datos y el monto en caja para abrir tu turno.',
       empresas: [{
         id: 'emp-1',
@@ -2467,7 +2534,7 @@
       cotizaciones: [],
       ventas: [],
       auditoria: [
-        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v15', detalle: 'App monto+explicación, login full-screen animado, mesas auto/editar/elegir y corrección efectivo->tarjeta' }
+        { ts: Date.now(), usuario: 'Sistema', accion: 'init.v17', detalle: 'Pedido limpio, extras separados, ranking mensual día 30 y persistencia de supervisor' }
       ],
       session: {
         authenticated: false,
@@ -2495,12 +2562,13 @@
 
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v15') || localStorage.getItem('breakpos.fase1.v14') || localStorage.getItem('breakpos.fase1.v13') || localStorage.getItem('breakpos.fase1.v12') || localStorage.getItem('breakpos.fase1.v11') || localStorage.getItem('breakpos.fase1.v10') || localStorage.getItem('breakpos.fase1.v9') || localStorage.getItem('breakpos.fase1.v8');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('breakpos.fase1.v16') || localStorage.getItem('breakpos.fase1.v15') || localStorage.getItem('breakpos.fase1.v14');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
           if (!Array.isArray(parsed.deliveryOrders)) parsed.deliveryOrders = [];
           if (!Array.isArray(parsed.gastos_menores)) parsed.gastos_menores = [];
+          if (!Array.isArray(parsed.monthly_winners)) parsed.monthly_winners = [];
           if (Array.isArray(parsed.productos)) {
             parsed.productos.forEach(p => {
               if (typeof p.max_toppings !== 'number') p.max_toppings = isIceCreamCategoria(p.categoria) ? 2 : 0;
@@ -2549,9 +2617,9 @@
     function syncSessionStateToDB() {
       if (!DB.session) DB.session = {};
       DB.session.authenticated = Boolean(sessionAuthenticated);
-      DB.session.activeTab = getCurrentActiveTab();
+      DB.session.activeTab = currentActiveTab || 'cobros';
       DB.session.supervisorUnlocked = Boolean(supervisorUnlocked);
-      DB.session.activeSupSection = activeSupSection;
+      DB.session.activeSupSection = activeSupSection || 'ventas_emp';
     }
 
     function saveDB() {
@@ -2562,9 +2630,7 @@
     }
 
     function getCurrentActiveTab() {
-      const activeBtn = document.querySelector('.nav-item-btn.active');
-      if (activeBtn?.dataset.tab) return activeBtn.dataset.tab;
-      return DB.session?.activeTab || 'cobros';
+      return currentActiveTab || DB.session?.activeTab || 'cobros';
     }
 
     function enqueueSync(col, record) {
@@ -2622,20 +2688,19 @@
         });
 
         let out = null;
-        try {
-          out = await res.json();
-        } catch (parseErr) {
-          out = null;
-        }
+        try { out = await res.json(); } catch (parseErr) { out = null; }
 
         if (!res.ok) {
           const msg = out?.error ? `Sync D1 (${res.status}): ${out.error}` : `Error HTTP ${res.status} al sincronizar con Cloudflare.`;
+          registrarErrorTurno('Fallo de sincronización', msg, true);
           if (!silent) toast(msg);
           return;
         }
 
         if (!out || out.ok === false) {
-          if (!silent) toast(out?.error || 'El Worker /api/sync rechazó la sincronización.');
+          const msg = out?.error || 'El Worker /api/sync rechazó la sincronización.';
+          registrarErrorTurno('Sincronización rechazada', msg, true);
+          if (!silent) toast(msg);
           return;
         }
 
@@ -2645,7 +2710,10 @@
         renderHistorialVentas();
         if (!silent) toast(`Sincronizado con Cloudflare D1 (${syncedSet.size}).`);
       } catch (err) {
-        if (!silent) toast('No se pudo conectar con /api/sync en Cloudflare.');
+        if (!silent) {
+          registrarErrorTurno('Error de conexión con servidor', 'No se pudo conectar con /api/sync en Cloudflare.', true);
+          toast('No se pudo conectar con /api/sync en Cloudflare.');
+        }
       }
     }
 
@@ -2756,7 +2824,9 @@
       ) || null;
     }
 
-    function registrarErrorTurno(motivo, detalle) {
+    /* Solo registra errores graves o importantes en el turno */
+    function registrarErrorTurno(motivo, detalle, esGrave = false) {
+      if (!esGrave) return;
       const trn = getTurnoAbiertoGlobal();
       if (!trn) return;
       if (!Array.isArray(trn.errores)) trn.errores = [];
@@ -2790,7 +2860,7 @@
         });
         if (DB.duplicateAlerts.length > 200) DB.duplicateAlerts.length = 200;
       }
-      registrarErrorTurno(`Alerta duplicado: ${motivo}`, detalle);
+      registrarErrorTurno(`Alerta duplicado: ${motivo}`, detalle, true);
       audit('factura.duplicada_bloqueada', `${motivo} · ${referencia || '-'} · ${detalle}`);
       saveDB();
       renderSupervisorArea();
@@ -2922,31 +2992,23 @@
         return {
           estadoCorto: 'Cuadrado',
           titulo: 'CAJA CUADRADA (SIN FALTANTE NI RESTANTE)',
-          explicacion: `El efectivo contado (${fmt(contado)}) coincide exactamente con el efectivo esperado (${fmt(esperado)}: monto inicial ${fmt(trn.fondo_inicial)} más ventas cobradas en efectivo).${errores.length ? ` Nota: se registraron ${errores.length} fallo(s) durante el turno que conviene revisar.` : ''}`
+          explicacion: `El efectivo contado (${fmt(contado)}) coincide exactamente con el efectivo esperado (${fmt(esperado)}: monto inicial ${fmt(trn.fondo_inicial)} más ventas cobradas en efectivo).${errores.length ? ` Nota: se registraron ${errores.length} evento(s) crítico(s) durante el turno.` : ''}`
         };
       }
 
       if (dif < 0) {
         const faltante = Math.abs(dif);
-        const causas = [];
-        if (errores.some(e => (e.motivo || '').toLowerCase().includes('insuficiente'))) {
-          causas.push('hubo intentos de cobro con monto insuficiente registrados en fallos');
-        }
-        if (errores.some(e => (e.motivo || '').toLowerCase().includes('verifón') || (e.motivo || '').toLowerCase().includes('ncf') || (e.motivo || '').toLowerCase().includes('rnc') || (e.motivo || '').toLowerCase().includes('duplicado'))) {
-          causas.push('se presentaron alertas o fallos de registro/cobro en el turno');
-        }
-        causas.push('pudo haber devuelta entregada de más, un cobro en efectivo no registrado o un retiro/gasto sin anotar');
         return {
           estadoCorto: `Faltante ${fmt(faltante)}`,
           titulo: `DINERO FALTANTE EN CAJA: ${fmt(faltante)}`,
-          explicacion: `Faltan ${fmt(faltante)} porque el efectivo contado (${fmt(contado)}) es menor que el efectivo esperado (${fmt(esperado)}). Posibles motivos: ${causas.join('; ')}.`
+          explicacion: `Faltan ${fmt(faltante)} porque el efectivo contado (${fmt(contado)}) es menor que el efectivo esperado (${fmt(esperado)}). Revisa devueltas entregadas de más, cobros en efectivo no registrados o retiros sin anotar.`
         };
       }
 
       return {
         estadoCorto: `Restante ${fmt(dif)}`,
         titulo: `DINERO RESTANTE (SOBRANTE) EN CAJA: ${fmt(dif)}`,
-        explicacion: `Sobra/queda un restante de ${fmt(dif)} porque el efectivo contado (${fmt(contado)}) supera el efectivo esperado (${fmt(esperado)}). Posibles motivos: se entregó menos devuelta de la debida, se cobró un monto adicional no registrado o se ingresó efectivo sin registrar en el sistema.`
+        explicacion: `Sobra/queda un restante de ${fmt(dif)} porque el efectivo contado (${fmt(contado)}) supera el efectivo esperado (${fmt(esperado)}).`
       };
     }
 
@@ -3031,10 +3093,25 @@
       }
       resetAuthAttempts();
       if (isNaN(montoCaja) || montoCaja < 0) {
-        return toast('Incorrecto');
+        return toast('Monto en caja inválido.');
       }
 
       DB.ctx.usuario_id = usr.id;
+
+      if (isSupervisorRole(usr.rol)) {
+        sessionAuthenticated = true;
+        supervisorUnlocked = true;
+        pendingNextUserAfterClose = false;
+        document.getElementById('gatePinInput').value = '';
+        document.getElementById('gateMontoCajaInput').value = 0;
+        saveDB();
+        renderAuthGate();
+        renderAll();
+        switchTab('supervisor');
+        toast(`Sesión de supervisor iniciada (${usr.nombre}).`);
+        return;
+      }
+
       let trn = getTurnoAbierto(DB.ctx.caja_id, usr.id);
       if (!trn) {
         const turnoCajaAbierto = getTurnoAbierto(DB.ctx.caja_id);
@@ -3069,92 +3146,20 @@
         const deltaFondo = Number((montoCaja - prevFondo).toFixed(2));
         trn.fondo_inicial = montoCaja;
         trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) + deltaFondo).toFixed(2));
-        audit('turno.actualizar_caja', `Monto inicial actualizado a ${fmt(montoCaja)} (ajuste efectivo: ${fmt(deltaFondo)})`);
+        audit('turno.actualizar_caja', `Monto inicial actualizado a ${fmt(montoCaja)}`);
       }
 
       sessionAuthenticated = true;
+      supervisorUnlocked = false;
       pendingNextUserAfterClose = false;
       document.getElementById('gatePinInput').value = '';
       document.getElementById('gateMontoCajaInput').value = 0;
 
-      if (isSupervisorRole(usr.rol)) {
-        supervisorUnlocked = true;
-        saveDB();
-        renderAuthGate();
-        renderAll();
-        switchTab('supervisor');
-        toast(`Sesión de supervisor iniciada (${usr.nombre}).`);
-        return;
-      }
-
-      supervisorUnlocked = false;
       saveDB();
       renderAuthGate();
       renderAll();
       switchTab('cobros');
       toast(`Turno activo para ${usr.nombre}.`);
-    }
-
-    function openSwitchUserModal() {
-      if (!sessionAuthenticated) return;
-      setDrawer(false);
-      const trn = getTurnoAbierto(DB.ctx.caja_id);
-      const sel = document.getElementById('switchUserSelect');
-
-      if (trn) {
-        const empEnTurno = DB.usuarios.find(u => u.id === trn.usuario_id);
-        const opciones = empEnTurno ? [empEnTurno] : DB.usuarios;
-        sel.innerHTML = opciones.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
-        sel.value = opciones[0].id;
-      } else {
-        sel.innerHTML = DB.usuarios.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
-        sel.value = DB.ctx.usuario_id;
-      }
-
-      document.getElementById('switchUserPinInput').value = '';
-      document.getElementById('switchUserModal').style.display = 'flex';
-      document.getElementById('switchUserPinInput').focus();
-    }
-
-    function closeSwitchUserModal() {
-      document.getElementById('switchUserModal').style.display = 'none';
-      document.getElementById('switchUserPinInput').value = '';
-    }
-
-    function confirmSwitchUserModal() {
-      if (checkAuthLockout()) return;
-      const uid = document.getElementById('switchUserSelect').value;
-      const pin = document.getElementById('switchUserPinInput').value.trim();
-      const usr = DB.usuarios.find(u => u.id === uid);
-      if (!usr) return toast('Usuario inválido.');
-
-      if (isSupervisorRole(usr.rol)) {
-        if (!verifyUserPin(usr, pin)) {
-          return registerFailedAuthAttempt(`Cambio/Supervisor (${usr.nombre})`);
-        }
-        resetAuthAttempts();
-        supervisorUnlocked = true;
-        closeSwitchUserModal();
-        renderSupervisorArea();
-        switchTab('supervisor');
-        audit('supervisor.unlock', `Área de Supervisor abierta por ${usr.nombre}`);
-        saveDB();
-        toast('Área de Supervisor abierta.');
-        return;
-      }
-
-      if (!verifyUserPin(usr, pin)) {
-        return registerFailedAuthAttempt(`Confirmación usuario (${usr.nombre})`);
-      }
-      resetAuthAttempts();
-
-      DB.ctx.usuario_id = usr.id;
-      supervisorUnlocked = isSupervisorRole(usr.rol);
-      closeSwitchUserModal();
-      saveDB();
-      renderAll();
-      switchTab(isSupervisorRole(usr.rol) ? 'supervisor' : 'cobros');
-      toast(`Usuario confirmado: ${usr.nombre}.`);
     }
 
     function lockForNextUser(title, subtitle) {
@@ -3173,19 +3178,26 @@
 
     function switchTab(tabName) {
       if (!sessionAuthenticated) return;
-      if (tabName === 'supervisor' && !supervisorUnlocked) {
-        toast('Área exclusiva para supervisor.');
-        return;
-      }
-      document.querySelectorAll('.nav-item-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      const validTabs = ['cobros', 'cierre_turno', 'historial', 'delivery_hist', 'supervisor'];
+      const targetTab = validTabs.includes(tabName) ? tabName : 'cobros';
+      currentActiveTab = targetTab;
+
+      document.querySelectorAll('.nav-item-btn, .qnav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === targetTab);
       });
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.style.display = 'none';
       });
-      const target = document.getElementById('tab-' + tabName);
+      const target = document.getElementById('tab-' + targetTab);
       if (target) target.style.display = 'block';
-      if (tabName === 'delivery_hist') renderDeliveryOrdersPanel();
+
+      if (targetTab === 'delivery_hist') renderDeliveryOrdersPanel();
+      if (targetTab === 'supervisor') {
+        renderSupervisorArea();
+        if (!supervisorUnlocked) {
+          setTimeout(() => document.getElementById('supPinInput')?.focus(), 50);
+        }
+      }
       setDrawer(false);
       saveDB();
     }
@@ -3674,7 +3686,7 @@
       const errBox = document.getElementById('ctkErroresDetalle');
       if (errores.length) {
         errBox.style.display = 'block';
-        errBox.innerHTML = `<div style="font-weight:700; margin-bottom:2px;">Detalle de fallos del turno:</div>` + errores.map(e =>
+        errBox.innerHTML = `<div style="font-weight:700; margin-bottom:2px;">Eventos críticos del turno:</div>` + errores.map(e =>
           `<div>• <b>${e.motivo}:</b> ${e.detalle}</div>`
         ).join('');
       } else {
@@ -3785,7 +3797,7 @@
         pill.textContent = `Turno abierto · ${trn.conteo_ventas || 0} ventas`;
         if (healthPill) {
           healthPill.className = 'pill ' + (errCount > 0 ? 'warn' : 'ok') + ' mono';
-          healthPill.textContent = `Caja al día · ${errCount} fallo(s)`;
+          healthPill.textContent = `Caja al día · ${errCount} crítico(s)`;
         }
       } else {
         pill.className = 'pill danger';
@@ -3952,7 +3964,7 @@
           ...ICE_SYROPS,
           ...getAvailableToppingsAndSyropsExtras().map(x => `${x.nombre} (+${fmt(x.precio)})`)
         ]);
-        const extraNotes = (item.opciones || '').split(',').map(s => s.trim()).filter(s => s && !knownStrings.has(s) && !s.startsWith('Extra topping (+') && !s.startsWith('Extra syrop (+'));
+        const extraNotes = (item.opciones || '').split(',').map(s => s.trim()).filter(s => s && !knownStrings.has(s) && !s.startsWith('+') && !s.startsWith('Extra topping (+') && !s.startsWith('Extra syrop (+'));
 
         document.getElementById('iceMaxTopTxt').textContent = String(modalMaxToppings);
         document.getElementById('iceMaxSyrTxt').textContent = String(modalMaxSyrops);
@@ -3977,7 +3989,7 @@
 
     function renderIceModalChips() {
       document.getElementById('iceToppingsHeading').textContent =
-        `Toppings (${draftIceToppings.length}/${modalMaxToppings} incluidos · repite hasta 2x · +${fmt(EXTRA_TOPPING_UNIT_PRICE)} extra)`;
+        `Toppings (${draftIceToppings.length}/${modalMaxToppings} incluidos · +${fmt(EXTRA_TOPPING_UNIT_PRICE)} extra)`;
       document.getElementById('iceSyropsHeading').textContent =
         `Syrops (${draftIceSyrops.length}/${modalMaxSyrops} incluidos · +${fmt(EXTRA_SYROP_UNIT_PRICE)} extra)`;
 
@@ -3999,11 +4011,24 @@
       }).join('');
 
       const catalogExtras = getAvailableToppingsAndSyropsExtras();
-      document.getElementById('iceExtrasWrap').innerHTML = catalogExtras.map(ex => {
+      const topExtras = catalogExtras.filter(x => x.tipo === 'topping');
+      const syrExtras = catalogExtras.filter(x => x.tipo === 'syrop');
+
+      document.getElementById('iceExtrasToppingsWrap').innerHTML = topExtras.map(ex => {
         const sel = draftIceExtraIds.includes(ex.id);
         return `
           <button type="button" class="extra-price-chip ${sel ? 'selected' : ''}" onclick="toggleIceExtra('${ex.id}')">
-            <span>${ex.nombre}</span>
+            <span>${ex.nombre.replace(/^Extra\s+/i, '')}</span>
+            <span class="mono">+${fmt(ex.precio)}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('iceExtrasSyropsWrap').innerHTML = syrExtras.map(ex => {
+        const sel = draftIceExtraIds.includes(ex.id);
+        return `
+          <button type="button" class="extra-price-chip ${sel ? 'selected' : ''}" onclick="toggleIceExtra('${ex.id}')">
+            <span>${ex.nombre.replace(/^Extra\s+/i, '')}</span>
             <span class="mono">+${fmt(ex.precio)}</span>
           </button>
         `;
@@ -4014,9 +4039,7 @@
 
     function toggleIceTopping(top) {
       const count = draftIceToppings.filter(x => x === top).length;
-      if (count === 0) {
-        draftIceToppings.push(top);
-      } else if (count === 1) {
+      if (count < 2) {
         draftIceToppings.push(top);
       } else {
         draftIceToppings = draftIceToppings.filter(x => x !== top);
@@ -4160,30 +4183,29 @@
     function renderCart() {
       const listEl = document.getElementById('cartItemsList');
       if (!DB.cart.length) {
-        listEl.innerHTML = `<div class="muted" style="text-align:center; padding:16px 8px; border:1px dashed var(--border); border-radius:10px;">Selecciona un producto para armar el pedido</div>`;
+        listEl.innerHTML = `<div class="muted" style="text-align:center; padding:18px 8px; border:1px dashed var(--border); border-radius:10px;">Selecciona un producto para armar el pedido</div>`;
       } else {
         listEl.innerHTML = DB.cart.map((it, idx) => {
           const sub = it.cantidad * it.precio_unitario;
           const tax = it.itbis_aplicable ? sub * 0.18 : 0;
           const lineTotal = sub + tax;
-          const extraTag = Number(it.extras_precio || 0) > 0 ? ` · Extras +${fmt(it.extras_precio)}` : '';
+          const extraTag = Number(it.extras_precio || 0) > 0 ? ` · +${fmt(it.extras_precio)}` : '';
           return `
             <div class="order-item-box">
               <div class="order-item-top">
                 <div>
-                  <span class="mono" style="color:var(--accent); font-weight:800; margin-right:6px;">${it.cantidad}</span>
+                  <span class="mono" style="color:var(--accent); font-weight:800; margin-right:5px;">${it.cantidad}x</span>
                   <b>${it.nombre}</b>
-                  <div class="muted mono">${fmt(it.precio_unitario)} c/u${extraTag} · ITBIS ${fmt(tax)}</div>
+                  <span class="muted mono" style="margin-left:6px;">${fmt(it.precio_unitario)}${extraTag}</span>
                   ${it.opciones ? `<div class="order-item-mods">${it.opciones}</div>` : ''}
                 </div>
                 <div class="mono" style="font-weight:800; font-size:13.5px;">${fmt(lineTotal)}</div>
               </div>
               <div class="order-item-actions">
                 <button type="button" class="small secondary" onclick="openItemOptionsModal(${idx})">Opciones</button>
-                <button type="button" class="small secondary" onclick="repeatCartItem(${idx})">Repetir</button>
                 <button type="button" class="small secondary" onclick="changeQty(${idx}, -1)">-</button>
                 <button type="button" class="small secondary" onclick="changeQty(${idx}, 1)">+</button>
-                <button type="button" class="small danger" onclick="removeCart(${idx})">Quitar</button>
+                <button type="button" class="small danger" onclick="removeCart(${idx})">✕</button>
               </div>
             </div>
           `;
@@ -4191,6 +4213,8 @@
       }
       const t = calcTotales();
       document.getElementById('sumSubtotal').textContent = fmt(t.subtotal);
+      const descRow = document.getElementById('sumDescuentoRow');
+      if (descRow) descRow.style.display = t.desc > 0 ? 'flex' : 'none';
       document.getElementById('sumDescuento').textContent = fmt(t.desc);
       document.getElementById('sumItbis').textContent = fmt(t.itbis);
       document.getElementById('sumTotal').textContent = fmt(t.total);
@@ -4225,15 +4249,9 @@
       setTimeout(() => inp.focus(), 50);
     }
 
-    function closeVerifonPopup(cancelado = false) {
+    function closeVerifonPopup() {
       document.getElementById('verifonPopupModal').style.display = 'none';
       document.getElementById('verifonPopupInput').value = '';
-      if (cancelado && (pendingCardSaleContext || pendingCardSaleBackup)) {
-        registrarErrorTurno(
-          'Cobro con tarjeta cancelado',
-          'Se cerró la ventana del código de ticket del verifón sin completar el cobro.'
-        );
-      }
       pendingCardSaleContext = null;
       pendingCardSaleBackup = null;
     }
@@ -4243,10 +4261,6 @@
       if (!ctx) return toast('No hay cobro con tarjeta pendiente.');
       const ticketCode = document.getElementById('verifonPopupInput').value.trim();
       if (!ticketCode) {
-        registrarErrorTurno(
-          'Ticket de verifón faltante',
-          'Intentó confirmar el pago con tarjeta sin ingresar el código del ticket del verifón.'
-        );
         return toast('Ingresa el código del ticket del verifón.');
       }
       pendingCardSaleContext = null;
@@ -4399,6 +4413,7 @@
       }
 
       DB.ventas.unshift(venta);
+      checkAndArchiveMonthlyCorte30();
       enqueueSync('ventas', venta);
       audit('venta.emitir', `${ncf} · ${isDelivery ? canal + ' #' + orderNum : mesa} · ${metodoNombreFinal} por ${fmt(totalCobradoFinal)}`);
 
@@ -4664,7 +4679,7 @@
             'Turno_ID', 'Estado', 'Empleado', 'Caja', 'Fondo_Inicial',
             'Efectivo_Esperado', 'Efectivo_Contado', 'Diferencia',
             'Ventas_Cantidad', 'Ventas_Monto', 'Tarjeta_Monto',
-            'Gastos_Menores_Turno', 'Fallos_Cantidad'
+            'Gastos_Menores_Turno', 'Criticos_Cantidad'
           ],
           rows
         );
@@ -4683,7 +4698,6 @@
           return;
         }
         if (!DB.cart.length) {
-          registrarErrorTurno('Ticket vacío', 'Intentó cobrar sin productos agregados en el ticket.');
           toast('El ticket está vacío.');
           return;
         }
@@ -4692,7 +4706,8 @@
         if (!stockCheck.ok) {
           registrarErrorTurno(
             'Stock insuficiente',
-            `${stockCheck.nombre}: requerido ${stockCheck.requerido}, disponible ${stockCheck.disponible}.`
+            `${stockCheck.nombre}: requerido ${stockCheck.requerido}, disponible ${stockCheck.disponible}.`,
+            true
           );
           toast(`Sin stock suficiente de ${stockCheck.nombre} (disp: ${stockCheck.disponible}).`);
           return;
@@ -4706,18 +4721,15 @@
         const appReason = isDelivery ? document.getElementById('deliveryAmountReasonInput').value.trim() : '';
 
         if (isDelivery && !orderNum) {
-          registrarErrorTurno('N° de orden app faltante', `Intentó registrar pedido de ${currentOrderChannel} sin número de orden.`);
           toast(`Ingresa el número de orden de ${currentOrderChannel}.`);
           return;
         }
         if (isDelivery && (isNaN(appAmountRaw) || appAmountRaw <= 0)) {
-          registrarErrorTurno('Monto en app faltante', `Intentó registrar pedido de ${currentOrderChannel} sin monto válido en la app.`);
           toast('Ingresa el monto que aparece en la app.');
           return;
         }
         if (isDelivery && !appReason) {
-          registrarErrorTurno('Explicación de monto faltante', `Registró ${currentOrderChannel} sin explicar por qué aparece ese monto en la app.`);
-          toast('Explica por qué aparece ese monto en la app (descuentos, promos, etc.).');
+          toast('Explica por qué aparece ese monto en la app.');
           return;
         }
 
@@ -4727,12 +4739,12 @@
         const cliEmpresa = tipoEcf === 'E31' ? document.getElementById('posClienteEmpresa').value.trim() : '';
 
         if (tipoEcf === 'E31' && !cliRnc) {
-          registrarErrorTurno('RNC faltante en Crédito Fiscal', 'Seleccionó E31 sin ingresar el RNC del cliente.');
+          document.getElementById('orderAdvDrawer').classList.add('open');
           toast('Ingresa el RNC del cliente para Crédito Fiscal (E31).');
           return;
         }
         if (tipoEcf === 'E34' && !ncfMod) {
-          registrarErrorTurno('NCF modificado faltante', 'Seleccionó E34 sin indicar el NCF a modificar.');
+          document.getElementById('orderAdvDrawer').classList.add('open');
           toast('Indica el NCF modificado para la Nota de Crédito (E34).');
           return;
         }
@@ -4742,10 +4754,6 @@
         const t = calcTotales();
 
         if (!isDelivery && recibido < t.total) {
-          registrarErrorTurno(
-            'Monto recibido insuficiente',
-            `Total ${fmt(t.total)} · Recibido ${fmt(recibido)} · Faltante ${fmt(t.total - recibido)}.`
-          );
           toast(`Falta por cubrir: ${fmt(t.total - recibido)}`);
           return;
         }
@@ -4963,12 +4971,12 @@
         const p = DB.productos.find(x => x.id === i.producto_id);
         return {
           producto_id: i.producto_id,
-          nombre: i.nombre || (p ? p.nombre : i.producto_id),
-          categoria: i.categoria || (p ? p.categoria : ''),
-          precio_base: i.precio_base ?? (p ? Number(p.precio_venta) : Number(i.precio_unitario)),
-          extras_precio: Number(i.extras_precio || 0),
+          nombre: i.nombre || p?.nombre || 'Producto',
+          categoria: i.categoria || p?.categoria || '',
+          precio_base: i.precio_base ?? p?.precio_venta ?? i.precio_unitario,
+          extras_precio: i.extras_precio || 0,
           precio_unitario: i.precio_unitario,
-          itbis_aplicable: i.itbis_aplicable ?? (p ? p.itbis_aplicable : 1),
+          itbis_aplicable: i.itbis_aplicable ?? p?.itbis_aplicable ?? 1,
           cantidad: i.cantidad,
           opciones: i.opciones || '',
           ice_toppings: Array.isArray(i.ice_toppings) ? [...i.ice_toppings] : [],
@@ -4977,48 +4985,34 @@
         };
       });
       if (modoEdicion) {
-        cot.editando = true;
-        audit('mesa.editar', `${DB.ctx.mesa} cargada para editar`);
+        cot.estado = 'editando';
       }
       document.getElementById('mesasPopPanel').classList.remove('open');
       saveDB();
       renderAll();
-      toast(modoEdicion ? `Editando pedido de ${DB.ctx.mesa}. Pulsa "En espera" para re-guardar.` : `Mesa ${DB.ctx.mesa} lista para cobrar.`);
-    }
-
-    function liberarMesa(cotId) {
-      const idx = DB.cotizaciones.findIndex(c => c.id === cotId);
-      if (idx === -1) return;
-      const mesa = DB.cotizaciones[idx].mesa || 'Mesa';
-      DB.cotizaciones.splice(idx, 1);
-      saveDB();
-      renderMesasPendientes();
-      renderContext();
-      toast(`${mesa} liberada.`);
+      toast(modoEdicion ? `Editando pedido de ${DB.ctx.mesa}.` : `${DB.ctx.mesa} cargada lista para cobrar.`);
     }
 
     function renderMesasPendientes() {
       const abiertas = DB.cotizaciones.filter(c => c.estado === 'abierta');
-      document.getElementById('btnToggleMesasPop').textContent = `Mesas (${abiertas.length}/${MESAS.length})`;
+      document.getElementById('btnToggleMesasPop').textContent = `Mesas (${abiertas.length}/6)`;
       const tbody = document.getElementById('mesasPendientesBody');
       if (!abiertas.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="muted">Sin pedidos en espera</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">No hay mesas en espera</td></tr>`;
         return;
       }
       tbody.innerHTML = abiertas.map(c => {
-        const resumen = (c.items || []).map(i => {
-          const p = DB.productos.find(x => x.id === i.producto_id);
-          return `${p ? p.nombre : i.producto_id} x${i.cantidad}${i.opciones ? ` [${i.opciones}]` : ''}`;
-        }).join(', ');
+        const resumen = (c.items || []).map(it => `${it.cantidad}x ${it.nombre}`).join(', ');
         return `
           <tr>
-            <td class="mono"><b>${c.mesa || c.numero}</b></td>
-            <td class="muted">${resumen || '-'}</td>
+            <td><span class="pill warn mono">${c.mesa || c.numero}</span></td>
+            <td style="font-size:11.5px;">${resumen || '-'}</td>
             <td class="right mono"><b>${fmt(c.total)}</b></td>
             <td class="right">
-              <button type="button" class="small primary" onclick="cargarMesa('${c.id}', false)">Cobrar esta</button>
-              <button type="button" class="small secondary" onclick="cargarMesa('${c.id}', true)">Editar</button>
-              <button type="button" class="small secondary" onclick="liberarMesa('${c.id}')">Liberar</button>
+              <div class="row-flex" style="justify-content:flex-end;">
+                <button type="button" class="small secondary" onclick="cargarMesa('${c.id}', true)">Editar</button>
+                <button type="button" class="small primary" onclick="cargarMesa('${c.id}', false)">Cobrar</button>
+              </div>
             </td>
           </tr>
         `;
@@ -5026,84 +5020,115 @@
     }
 
     function renderDenoms() {
-      const wrap = document.getElementById('denomGrid');
-      wrap.innerHTML = DENOMS.map(d => `
+      const grid = document.getElementById('denomGrid');
+      grid.innerHTML = DENOMS.map(d => `
         <div class="denom-item">
-          <label class="mono">RD$ ${d}</label>
-          <input type="number" min="0" step="1" value="0" data-denom="${d}" class="denom-input mono" oninput="calcArqueo()" />
+          <label>RD$ ${d}</label>
+          <input type="number" min="0" step="1" value="0" data-denom="${d}" class="denom-inp mono" />
           <div class="denom-sub mono" id="dsub-${d}">RD$ 0.00</div>
         </div>
       `).join('');
-      calcArqueo();
+      grid.querySelectorAll('.denom-inp').forEach(inp => {
+        inp.addEventListener('input', updateArqueoTotal);
+      });
+      updateArqueoTotal();
     }
 
-    function calcArqueo() {
+    function getArqueoInfo() {
       let total = 0;
-      let hasAnyInput = false;
-      document.querySelectorAll('.denom-input').forEach(inp => {
+      const detalle = {};
+      document.querySelectorAll('.denom-inp').forEach(inp => {
         const d = Number(inp.dataset.denom);
-        const raw = Number(inp.value) || 0;
-        if (raw > 0) hasAnyInput = true;
-        const cant = Math.max(0, raw);
-        const sub = d * cant;
+        const qty = Math.max(0, Math.floor(Number(inp.value) || 0));
+        const sub = d * qty;
         total += sub;
+        if (qty > 0) detalle[d] = qty;
         const subEl = document.getElementById('dsub-' + d);
         if (subEl) subEl.textContent = fmt(sub);
       });
-      document.getElementById('arqueoTotalPill').textContent = `Contado: ${fmt(total)}`;
-      renderLiveTurnoStatus(total, hasAnyInput);
-      return total;
+      return { total, detalle };
     }
 
-    function renderLiveTurnoStatus(contadoActual = 0, hasAnyInput = false) {
+    function getTurnoAbiertoGlobal() {
+      return getTurnoAbierto(DB.ctx.caja_id) || DB.turnos_caja.find(t => t.estado === 'abierto') || null;
+    }
+
+    function autoFillExactCashDenoms() {
       const trn = getTurnoAbiertoGlobal();
-      const diffPill = document.getElementById('turnoLiveDiffPill');
+      if (!trn) return toast('No hay turno abierto.');
+      let restante = Math.max(0, Math.round(Number(trn.efectivo_esperado || 0)));
+      document.querySelectorAll('.denom-inp').forEach(inp => {
+        const d = Number(inp.dataset.denom);
+        const cant = Math.floor(restante / d);
+        inp.value = cant;
+        restante -= cant * d;
+      });
+      updateArqueoTotal();
+      toast('Conteo autocompletado con el efectivo esperado.');
+    }
+
+    function clearDenomInputs() {
+      document.querySelectorAll('.denom-inp').forEach(inp => { inp.value = 0; });
+      updateArqueoTotal();
+    }
+
+    function updateArqueoTotal() {
+      const { total } = getArqueoInfo();
+      document.getElementById('arqueoTotalPill').textContent = `Contado: ${fmt(total)}`;
+
+      const trn = getTurnoAbiertoGlobal();
+      const livePill = document.getElementById('turnoLiveDiffPill');
       const monitorBox = document.getElementById('turnoLiveMonitorBox');
-      if (!diffPill || !monitorBox) return;
 
       if (!trn) {
-        diffPill.className = 'pill danger mono';
-        diffPill.textContent = 'Sin turno';
-        monitorBox.innerHTML = `<span class="muted">Abre un turno para ver el seguimiento en vivo.</span>`;
-        return;
+        livePill.className = 'pill danger mono';
+        livePill.textContent = 'Sin turno';
+        monitorBox.innerHTML = `<span class="muted">Abre un turno para monitorear el efectivo antes de cerrar.</span>`;
+        return total;
       }
 
       const esperado = Number(trn.efectivo_esperado || 0);
+      const dif = Number((total - esperado).toFixed(2));
+      const tarjetaMonto = Number(trn.monto_tarjeta_turno || 0);
+      const tarjetaCant = Number(trn.conteo_tarjeta || 0);
+      const ventasCant = Number(trn.conteo_ventas || 0);
+      const ventasMonto = Number(trn.monto_ventas_turno || 0);
       const errores = Array.isArray(trn.errores) ? trn.errores : [];
-      const dif = Number((contadoActual - esperado).toFixed(2));
 
-      if (!hasAnyInput && contadoActual === 0) {
-        diffPill.className = 'pill ' + (errores.length ? 'warn' : 'ok') + ' mono';
-        diffPill.textContent = errores.length ? `${errores.length} fallo(s)` : 'En seguimiento';
+      if (total === 0 && esperado > 0) {
+        livePill.className = 'pill warn mono';
+        livePill.textContent = 'Pendiente contar';
       } else if (dif === 0) {
-        diffPill.className = 'pill ok mono';
-        diffPill.textContent = 'Cuadrado (RD$ 0.00)';
+        livePill.className = 'pill ok mono';
+        livePill.textContent = 'Cuadrado RD$ 0.00';
       } else if (dif < 0) {
-        diffPill.className = 'pill danger mono';
-        diffPill.textContent = `Faltan ${fmt(Math.abs(dif))}`;
+        livePill.className = 'pill danger mono';
+        livePill.textContent = `Faltante: ${fmt(Math.abs(dif))}`;
       } else {
-        diffPill.className = 'pill warn mono';
-        diffPill.textContent = `Sobran ${fmt(dif)}`;
+        livePill.className = 'pill warn mono';
+        livePill.textContent = `Restante: ${fmt(dif)}`;
       }
 
-      const lines = [];
-      if (!hasAnyInput && contadoActual === 0) {
-        lines.push(`<div><b>Estado previo al cierre:</b> Efectivo esperado en caja: <span class="mono"><b>${fmt(esperado)}</b></span>. Empieza a contar billetes/monedas abajo para verificar si falta o sobra dinero.</div>`);
+      let estadoHtml = '';
+      if (total === 0 && esperado > 0) {
+        estadoHtml = `<div style="color:var(--warn); font-weight:700;">Ingresa los billetes abajo para verificar si cuadra o si falta/sobra dinero antes de cerrar.</div>`;
+      } else if (dif === 0) {
+        estadoHtml = `<div style="color:var(--ok); font-weight:700;">✓ Caja cuadrada al centavo (${fmt(total)} contado vs ${fmt(esperado)} esperado).</div>`;
       } else if (dif < 0) {
-        lines.push(`<div style="color:var(--danger);"><b>⚠️ Te falta dinero en caja:</b> Faltan <span class="mono"><b>${fmt(Math.abs(dif))}</b></span> respecto al efectivo esperado (<span class="mono">${fmt(esperado)}</span>).</div>`);
-      } else if (dif > 0) {
-        lines.push(`<div style="color:var(--warn);"><b>⚠️ Hay dinero restante (sobrante):</b> Hay <span class="mono"><b>${fmt(dif)}</b></span> por encima del efectivo esperado (<span class="mono">${fmt(esperado)}</span>).</div>`);
+        estadoHtml = `<div style="color:var(--danger); font-weight:700;">✗ Falta dinero en caja: ${fmt(Math.abs(dif))} (Contado ${fmt(total)} vs Esperado ${fmt(esperado)}).</div>`;
       } else {
-        lines.push(`<div style="color:var(--ok);"><b>✅ Caja cuadrada al momento:</b> El conteo (<span class="mono">${fmt(contadoActual)}</span>) coincide con el efectivo esperado (<span class="mono">${fmt(esperado)}</span>).</div>`);
+        estadoHtml = `<div style="color:var(--warn); font-weight:700;">! Sobra/resta dinero en caja: ${fmt(dif)} (Contado ${fmt(total)} vs Esperado ${fmt(esperado)}).</div>`;
       }
 
-      if (errores.length > 0) {
-        lines.push(`<div style="margin-top:5px; color:var(--warn);"><b>Fallos detectados en el turno:</b> ${errores.length} (revisa el panel derecho antes de cerrar).</div>`);
-      } else {
-        lines.push(`<div style="margin-top:5px;" class="muted"><b>Fallos detectados:</b> 0 fallos registrados hasta ahora.</div>`);
-      }
-
-      monitorBox.innerHTML = lines.join('');
+      monitorBox.innerHTML = `
+        <div class="row-flex" style="justify-content:space-between; margin-bottom:6px;">
+          <span>Ventas realizadas: <b>${ventasCant}</b> (${fmt(ventasMonto)})</span>
+          <span>Pagos tarjeta: <b>${tarjetaCant}</b> (${fmt(tarjetaMonto)})</span>
+        </div>
+        ${estadoHtml}
+        <div class="muted" style="margin-top:4px;">Eventos críticos registrados en este turno: <b>${errores.length}</b></div>
+      `;
+      return total;
     }
 
     function renderCierreTurno() {
@@ -5113,583 +5138,632 @@
       const errPill = document.getElementById('turnoErrorCountPill');
 
       if (!trn) {
-        box.innerHTML = `<span class="pill danger">SIN TURNO ABIERTO</span> · Abre un turno desde el inicio de sesión.`;
-        errPill.textContent = 'Fallos: 0';
+        box.innerHTML = `No hay turno abierto en esta caja.`;
+        errPill.textContent = 'Críticos: 0';
         errList.innerHTML = `<div class="muted">Sin turno activo.</div>`;
-        renderLiveTurnoStatus(0, false);
+        updateArqueoTotal();
         return;
       }
 
-      const empTurno = DB.usuarios.find(u => u.id === trn.usuario_id);
-      const conteo = Number(trn.conteo_ventas || 0);
-      const montoTurno = Number(trn.monto_ventas_turno || 0);
-      const cantTarjeta = Number(trn.conteo_tarjeta || 0);
-      const montoTarjeta = Number(trn.monto_tarjeta_turno || 0);
+      const emp = DB.usuarios.find(u => u.id === trn.usuario_id)?.nombre || trn.usuario_id;
       const errores = Array.isArray(trn.errores) ? trn.errores : [];
+      const gastosTurno = (Array.isArray(DB.gastos_menores) ? DB.gastos_menores : [])
+        .filter(g => g.turno_id === trn.id && g.origen === 'caja')
+        .reduce((s, g) => s + Number(g.monto || 0), 0);
 
       box.innerHTML = `
-        <div><span class="pill ok">TURNO ACTIVO</span> · Empleado: <b>${empTurno?.nombre || trn.usuario_id}</b></div>
-        <div style="margin-top:6px;">Monto recibido en caja al abrir: <b class="mono">${fmt(trn.fondo_inicial)}</b></div>
-        <div>Efectivo esperado en caja: <b class="mono">${fmt(trn.efectivo_esperado)}</b></div>
-        <div>Pagos con tarjeta en turno: <b class="mono">${cantTarjeta}</b> · Monto: <b class="mono">${fmt(montoTarjeta)}</b></div>
-        <div>Ventas realizadas en tu turno: <b class="mono">${conteo}</b> · Monto: <b class="mono">${fmt(montoTurno)}</b></div>
+        <div>Turno: <b class="mono">${trn.id}</b> · Empleado: <b>${emp}</b></div>
+        <div style="margin-top:4px;">Monto recibido al abrir: <b class="mono">${fmt(trn.fondo_inicial)}</b></div>
+        <div>Gastos menores descontados de caja: <b class="mono">${fmt(gastosTurno)}</b></div>
+        <div>Efectivo esperado en caja: <b class="mono" style="color:var(--accent);">${fmt(trn.efectivo_esperado)}</b></div>
+        <div>Pagos con tarjeta en turno: <b class="mono">${Number(trn.conteo_tarjeta || 0)} (${fmt(trn.monto_tarjeta_turno || 0)})</b></div>
       `;
 
-      errPill.textContent = `Fallos: ${errores.length}`;
-      errList.innerHTML = errores.length
-        ? errores.map(e => `
+      errPill.className = 'pill ' + (errores.length ? 'danger' : 'ok') + ' mono';
+      errPill.textContent = `Críticos: ${errores.length}`;
+
+      if (!errores.length) {
+        errList.innerHTML = `<div class="muted">Sin eventos críticos registrados en este turno.</div>`;
+      } else {
+        errList.innerHTML = errores.map(e => `
           <div class="error-item">
             <div>
-              <b style="color:var(--danger);">${e.motivo}</b>
-              <div class="muted">${e.detalle}</div>
+              <b style="color:var(--danger);">${escapeHtml(e.motivo)}</b>
+              <div class="muted">${escapeHtml(e.detalle)}</div>
             </div>
-            <span class="muted mono">${new Date(e.ts).toLocaleTimeString()}</span>
+            <div class="muted mono">${new Date(e.ts).toLocaleTimeString()}</div>
           </div>
-        `).join('')
-        : `<div class="muted">No se registraron fallos en este turno.</div>`;
-
-      calcArqueo();
-    }
-
-    function getTurnoAbiertoGlobal() {
-      return getTurnoAbierto(DB.ctx.caja_id) || DB.turnos_caja.find(t => t.estado === 'abierto') || null;
+        `).join('');
+      }
+      updateArqueoTotal();
     }
 
     function cerrarTurno() {
-      try {
-        const trn = getTurnoAbiertoGlobal();
-        if (!trn) return toast('No hay ningún turno abierto para cerrar.');
-        const arqueo = {};
-        document.querySelectorAll('.denom-input').forEach(inp => {
-          arqueo[inp.dataset.denom] = Math.max(0, Number(inp.value) || 0);
-        });
-        const contado = calcArqueo();
-        const esperado = Number(trn.efectivo_esperado || 0);
-        const dif = Number((contado - esperado).toFixed(2));
-        const conteoFinal = Number(trn.conteo_ventas || 0);
-        const montoFinal = Number(trn.monto_ventas_turno || 0);
+      const trn = getTurnoAbiertoGlobal();
+      if (!trn) return toast('No hay turno abierto.');
 
-        if (!Array.isArray(trn.errores)) trn.errores = [];
-        if (dif !== 0) {
-          trn.errores.unshift({
-            ts: Date.now(),
-            motivo: 'Diferencia en cierre de caja',
-            detalle: `Contado ${fmt(contado)} vs Esperado ${fmt(esperado)} (${dif < 0 ? 'Faltante' : 'Restante'} ${fmt(Math.abs(dif))}).`
-          });
-        }
-
-        trn.estado = 'cerrado';
-        trn.efectivo_contado = contado;
-        trn.diferencia = dif;
-        trn.conteo_ventas = conteoFinal;
-        trn.monto_ventas_turno = montoFinal;
-        trn.arqueo_json = arqueo;
-        const obsEl = document.getElementById('cierreObs');
-        trn.observaciones = obsEl ? obsEl.value.trim() : '';
-        trn.cerrado_at = Date.now();
-        const diag = calcularDiagnosticoCierre(trn);
-        trn.diagnostico_estado = diag.estadoCorto;
-        trn.diagnostico_explicacion = diag.explicacion;
-
-        enqueueSync('turnos_caja', trn);
-        audit('turno.cerrar', `Ventas: ${conteoFinal} (${fmt(montoFinal)}) · Tarjeta: ${Number(trn.conteo_tarjeta || 0)} (${fmt(trn.monto_tarjeta_turno || 0)}) · ${diag.estadoCorto}`);
-        document.querySelectorAll('.denom-input').forEach(i => { i.value = 0; });
-        if (obsEl) obsEl.value = '';
-        pendingNextUserAfterClose = true;
-        saveDB();
-        renderAll();
-        abrirCierreTicketModal(trn);
-        toast(`Turno cerrado correctamente. Se guardaron ${conteoFinal} ventas.`);
-      } catch (err) {
-        console.error('Error al cerrar turno:', err);
-        toast('Error inesperado al cerrar turno: ' + (err?.message || err));
+      const { total, detalle } = getArqueoInfo();
+      const dif = Number((total - trn.efectivo_esperado).toFixed(2));
+      if (dif !== 0) {
+        registrarErrorTurno(
+          dif < 0 ? 'Descuadre faltante al cerrar' : 'Descuadre sobrante al cerrar',
+          `Esperado ${fmt(trn.efectivo_esperado)}, contado ${fmt(total)} (Diferencia ${fmt(dif)}).`,
+          true
+        );
       }
+
+      trn.estado = 'cerrado';
+      trn.efectivo_contado = total;
+      trn.diferencia = dif;
+      trn.arqueo_json = detalle;
+      trn.observaciones = document.getElementById('cierreObs').value.trim();
+      trn.cerrado_at = Date.now();
+
+      enqueueSync('turnos_caja', trn);
+      audit('turno.cerrar', `Contado ${fmt(total)} · Esperado ${fmt(trn.efectivo_esperado)} · Dif ${fmt(trn.diferencia)} · Críticos ${trn.errores?.length || 0}`);
+
+      document.querySelectorAll('.denom-inp').forEach(inp => { inp.value = 0; });
+      document.getElementById('cierreObs').value = '';
+      updateArqueoTotal();
+
+      pendingNextUserAfterClose = true;
+      saveDB();
+      renderAll();
+      abrirCierreTicketModal(trn);
+      toast('Turno cerrado. Imprime el cierre y cierra la ventana para que entre el siguiente usuario.');
     }
 
     function renderHistorialVentas() {
       const q = (document.getElementById('histSearch')?.value || '').trim().toLowerCase();
-      const tbody = document.getElementById('historialVentasBody');
-      const chipsWrap = document.getElementById('histProductoResumen');
-
-      const list = DB.ventas.filter(v => {
-        if (!q) return true;
-        const nom = (v.cliente_nombre || '').toLowerCase();
-        const empCli = (v.cliente_empresa || '').toLowerCase();
-        const rnc = (v.cliente_rnc || '').toLowerCase();
-        const verif = (v.verifon_ticket || '').toLowerCase();
-        const cajero = (DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '').toLowerCase();
-        const prodMatch = (v.detalles || []).some(d => (d.descripcion || '').toLowerCase().includes(q));
-        return (v.ncf || '').toLowerCase().includes(q) || verif.includes(q) || nom.includes(q) || empCli.includes(q) || rnc.includes(q) || cajero.includes(q) || prodMatch;
-      });
-
-      const porProducto = new Map();
-      let unidadesTotales = 0;
+      const prodMap = new Map();
+      let unidadesTotal = 0;
+      let cantVentas = 0;
       let montoTotal = 0;
 
-      for (const v of list) {
-        const signo = v.tipo_ecf === 'E34' ? -1 : 1;
-        if (v.estado === 'completada') {
-          montoTotal = Number((montoTotal + signo * Number(v.total || 0)).toFixed(2));
-        }
+      for (const v of DB.ventas) {
+        if (v.estado !== 'completada') continue;
+        const sign = v.tipo_ecf === 'E34' ? -1 : 1;
+        cantVentas += sign;
+        montoTotal += sign * Number(v.total || 0);
         for (const d of (v.detalles || [])) {
-          const cant = signo * Number(d.cantidad || 0);
-          const imp = signo * Number(d.total_linea || 0);
-          unidadesTotales += cant;
-          const prev = porProducto.get(d.descripcion) || { nombre: d.descripcion, cantidad: 0, monto: 0 };
-          prev.cantidad += cant;
-          prev.monto = Number((prev.monto + imp).toFixed(2));
-          porProducto.set(d.descripcion, prev);
+          const prev = prodMap.get(d.descripcion) || { cant: 0, monto: 0 };
+          prev.cant += sign * Number(d.cantidad || 0);
+          prev.monto += sign * Number(d.total_linea || 0);
+          prodMap.set(d.descripcion, prev);
+          unidadesTotal += sign * Number(d.cantidad || 0);
         }
       }
 
-      document.getElementById('histUnidadesTotal').textContent = String(unidadesTotales);
-      document.getElementById('histCantVentas').textContent = String(list.length);
-      document.getElementById('histMontoTotalBox').textContent = fmt(montoTotal);
       document.getElementById('histMontoTotalPill').textContent = `Monto Total: ${fmt(montoTotal)}`;
+      document.getElementById('histUnidadesTotal').textContent = String(unidadesTotal);
+      document.getElementById('histCantVentas').textContent = String(cantVentas);
+      document.getElementById('histMontoTotalBox').textContent = fmt(montoTotal);
 
-      const prodArr = Array.from(porProducto.values());
-      chipsWrap.innerHTML = prodArr.length
-        ? prodArr.map(p => `
-          <div class="prod-summary-chip">
-            <span><b>${p.cantidad}</b> ${p.nombre}</span>
-            <span class="mono muted">${fmt(p.monto)}</span>
-          </div>
-        `).join('')
-        : `<span class="muted">Sin productos vendidos en las ventas mostradas.</span>`;
+      const chipsEl = document.getElementById('histProductoResumen');
+      const prodEntries = Array.from(prodMap.entries()).sort((a, b) => b[1].cant - a[1].cant);
+      chipsEl.innerHTML = prodEntries.length
+        ? prodEntries.map(([nombre, info]) => `
+            <div class="prod-summary-chip">
+              <span>${nombre}:</span>
+              <b class="mono">${info.cant} uds</b>
+              <span class="muted mono">(${fmt(info.monto)})</span>
+            </div>
+          `).join('')
+        : `<span class="muted">Aún no hay ventas registradas</span>`;
 
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="muted">No hay ventas en el historial</td></tr>`;
-        return;
-      }
+      const filtradas = DB.ventas.filter(v => {
+        if (!q) return true;
+        return (v.ncf || '').toLowerCase().includes(q) ||
+          (v.verifon_ticket || '').toLowerCase().includes(q) ||
+          (v.cliente_nombre || '').toLowerCase().includes(q) ||
+          (v.cliente_rnc || '').toLowerCase().includes(q) ||
+          (v.mesa || '').toLowerCase().includes(q);
+      });
 
-      tbody.innerHTML = list.map(v => {
-        const nom = v.cliente_nombre || 'Consumidor Final';
-        const rnc = v.cliente_rnc || '-';
-        const cajero = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
-        const esEfectivo = Boolean(v.es_efectivo || (v.metodo_pago_nombre || '').toLowerCase().includes('efectivo'));
-        const pagoTxt = v.verifon_ticket
-          ? `<b>${v.metodo_pago_nombre || 'Tarjeta'}</b><br><span class="muted mono">Verifón: ${v.verifon_ticket}</span>`
-          : `<b>${v.metodo_pago_nombre || 'Efectivo'}</b>`;
-        const fixBtn = (v.estado === 'completada' && v.tipo_ecf !== 'E34' && esEfectivo)
-          ? `<button type="button" class="small secondary" onclick="openFixPaymentModal('${v.id}')">A Tarjeta</button>`
-          : '';
+      const tbody = document.getElementById('historialVentasBody');
+      tbody.innerHTML = filtradas.length ? filtradas.map(v => {
+        const emp = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
+        const cliTxt = v.cliente_rnc ? `${v.cliente_nombre} (${v.cliente_rnc})` : (v.cliente_nombre || 'CONSUMIDOR FINAL');
+        const payTxt = v.verifon_ticket ? `${v.metodo_pago_nombre || 'Tarjeta'} · #${v.verifon_ticket}` : (v.metodo_pago_nombre || '-');
+        const esEfectivoCorr = v.estado === 'completada' && v.tipo_ecf !== 'E34' && v.canal_pedido !== 'PedidosYa' && v.canal_pedido !== 'Uber Eats' && (v.es_efectivo || (v.metodo_pago_nombre || '').toLowerCase().includes('efectivo'));
         return `
           <tr>
-            <td class="muted mono">${new Date(v.created_at).toLocaleTimeString()}</td>
-            <td class="mono"><b>${v.ncf}</b></td>
+            <td class="muted">${new Date(v.created_at).toLocaleTimeString()}</td>
+            <td class="mono">${v.ncf}</td>
             <td class="mono">${v.mesa || 'M1'}</td>
-            <td>${cajero}</td>
-            <td>${pagoTxt}</td>
-            <td><b>${nom}</b>${rnc !== '-' ? `<br><span class="muted mono">${rnc}</span>` : ''}</td>
-            <td class="right mono"><b>${fmt(v.total)}</b></td>
+            <td>${emp}</td>
+            <td>${payTxt}</td>
+            <td>${cliTxt}</td>
+            <td class="right mono">${fmt(v.total)}</td>
             <td><span class="pill ${v.estado === 'completada' ? 'ok' : 'danger'}">${v.estado}</span></td>
             <td class="right">
-              ${fixBtn}
-              <button type="button" class="small secondary" onclick="abrirTicketModal(DB.ventas.find(x => x.id === '${v.id}'))">Ver Ticket</button>
+              <div class="row-flex" style="justify-content:flex-end;">
+                ${esEfectivoCorr ? `<button type="button" class="small warn" onclick="openFixPaymentModal('${v.id}')" title="Cambiar este cobro a Tarjeta">→ Tarjeta</button>` : ''}
+                <button type="button" class="small secondary" onclick="reimprimirVenta('${v.id}')">Ticket</button>
+              </div>
             </td>
           </tr>
         `;
-      }).join('');
+      }).join('') : `<tr><td colspan="9" class="muted">Sin ventas que coincidan</td></tr>`;
     }
 
-    function syncLogoPreviewBox() {
-      const box = document.getElementById('cfgLogoPreviewBox');
-      if (!box) return;
-      if (draftLogoDataUrl) {
-        box.innerHTML = `<img src="${draftLogoDataUrl}" alt="Vista previa logo" />`;
-      } else {
-        box.innerHTML = `<span class="client-preview-placeholder">Sin logo</span>`;
-      }
+    function reimprimirVenta(ventaId) {
+      const v = DB.ventas.find(x => x.id === ventaId);
+      if (v) abrirTicketModal(v);
     }
 
-    function handleLogoFileChange(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (!file.type.startsWith('image/')) {
-        e.target.value = '';
-        return toast('Selecciona un archivo de imagen válido.');
+    function reimprimirUltimaFactura() {
+      const v = DB.ventas[0];
+      if (!v) return toast('Aún no hay facturas emitidas.');
+      abrirTicketModal(v);
+    }
+
+    function applyQuickDiscountPct(pct) {
+      const tot = calcTotales();
+      if (tot.bruto <= 0) return toast('Agrega productos primero para aplicar descuento.');
+      const descVal = Number(((tot.bruto * pct) / 100).toFixed(2));
+      const inp = document.getElementById('posDescuento');
+      if (inp) inp.value = descVal;
+      renderCart();
+      toast(`Descuento de ${pct}% aplicado (${fmt(descVal)}).`);
+    }
+
+    function getMonthlyPeriodInfo(refDate = new Date()) {
+      const y = refDate.getFullYear();
+      const m = refDate.getMonth();
+      const d = refDate.getDate();
+      // Si ya pasó el día 30, el período activo corresponde al siguiente ciclo mensual
+      let periodYear = y;
+      let periodMonth = m;
+      if (d > 30) {
+        periodMonth += 1;
+        if (periodMonth > 11) {
+          periodMonth = 0;
+          periodYear += 1;
+        }
       }
-      if (file.size > 650 * 1024) {
-        e.target.value = '';
-        return toast('La imagen supera los 650 KB. Usa una imagen más ligera.');
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        draftLogoDataUrl = typeof reader.result === 'string' ? reader.result : '';
-        syncLogoPreviewBox();
-        toast('Logo cargado. Pulsa "Guardar Configuración" para aplicarlo.');
+      const key = `${periodYear}-${String(periodMonth + 1).padStart(2, '0')}`;
+      const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      const label = `${meses[periodMonth]} ${periodYear}`;
+      return { key, label, year: periodYear, month: periodMonth, dayOfMonth: d };
+    }
+
+    function getVentasForPeriodKey(periodKey) {
+      return DB.ventas.filter(v => {
+        if (v.estado !== 'completada') return false;
+        const dt = new Date(v.created_at || Date.now());
+        const p = getMonthlyPeriodInfo(dt);
+        return p.key === periodKey;
+      });
+    }
+
+    function buildMonthlyRanking(periodKey) {
+      const ventasMes = getVentasForPeriodKey(periodKey);
+      const map = new Map();
+      DB.usuarios.forEach(u => {
+        map.set(u.id, {
+          usuario_id: u.id,
+          nombre: u.nombre,
+          rol: u.rol,
+          ventas: 0,
+          monto: 0
+        });
+      });
+
+      ventasMes.forEach(v => {
+        const uid = v.vendedor_id || v.cajero_id;
+        if (!uid) return;
+        const sign = v.tipo_ecf === 'E34' ? -1 : 1;
+        if (!map.has(uid)) {
+          const usr = DB.usuarios.find(x => x.id === uid);
+          map.set(uid, {
+            usuario_id: uid,
+            nombre: usr ? usr.nombre : uid,
+            rol: usr ? usr.rol : 'cajero',
+            ventas: 0,
+            monto: 0
+          });
+        }
+        const row = map.get(uid);
+        row.ventas += sign;
+        row.monto = Number((row.monto + sign * Number(v.total || 0)).toFixed(2));
+      });
+
+      return Array.from(map.values()).sort((a, b) => {
+        if (b.monto !== a.monto) return b.monto - a.monto;
+        return b.ventas - a.ventas;
+      });
+    }
+
+    function archiveMonthlyCorte30(periodKey, periodLabel, fechaCorteStr, isAuto = false) {
+      if (!Array.isArray(DB.monthly_winners)) DB.monthly_winners = [];
+      const ranking = buildMonthlyRanking(periodKey);
+      const lider = ranking[0];
+      if (!lider || lider.monto <= 0) return false;
+
+      const idxExistente = DB.monthly_winners.findIndex(w => w.period_key === periodKey);
+      const registro = {
+        id: 'mwin-' + periodKey,
+        period_key: periodKey,
+        period_label: periodLabel,
+        fecha_corte: fechaCorteStr,
+        usuario_id: lider.usuario_id,
+        empleado_nombre: lider.nombre,
+        ventas: lider.ventas,
+        monto: lider.monto,
+        updated_at: Date.now()
       };
-      reader.readAsDataURL(file);
+
+      if (idxExistente >= 0) {
+        DB.monthly_winners[idxExistente] = registro;
+      } else {
+        DB.monthly_winners.unshift(registro);
+        audit('empleado_mes.corte_30', `${periodLabel} · Ganador: ${lider.nombre} (${fmt(lider.monto)})`);
+      }
+      return true;
     }
 
-    function removeLogoDraft() {
-      draftLogoDataUrl = '';
-      const fileInp = document.getElementById('cfgLogoFileInput');
-      if (fileInp) fileInp.value = '';
-      syncLogoPreviewBox();
-      toast('Logo retirado del borrador. Pulsa "Guardar Configuración" para confirmar.');
+    function checkAndArchiveMonthlyCorte30() {
+      const now = new Date();
+      if (now.getDate() === 30) {
+        const p = getMonthlyPeriodInfo(now);
+        const fechaStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        archiveMonthlyCorte30(p.key, p.label, fechaStr, true);
+      }
+    }
+
+    function cerrarCorteDia30Manual() {
+      const now = new Date();
+      const p = getMonthlyPeriodInfo(now);
+      const fechaStr = `30/${String(p.month + 1).padStart(2, '0')}/${p.year}`;
+      const ok = archiveMonthlyCorte30(p.key, p.label, fechaStr, false);
+      if (!ok) {
+        return toast('Aún no hay ventas registradas en este mes para premiar.');
+      }
+      saveDB();
+      renderSupervisorArea();
+      toast(`Corte día 30 (${p.label}) guardado en el historial.`);
+    }
+
+    function unlockSupervisorArea() {
+      if (checkAuthLockout()) return;
+      const uid = document.getElementById('supUserSelect').value;
+      const pin = document.getElementById('supPinInput').value.trim();
+      const usr = DB.usuarios.find(u => u.id === uid && isSupervisorRole(u.rol));
+      if (!usr || !verifyUserPin(usr, pin)) {
+        return registerFailedAuthAttempt(`Área de supervisor (${usr ? usr.nombre : uid})`);
+      }
+      resetAuthAttempts();
+      supervisorUnlocked = true;
+      document.getElementById('supPinInput').value = '';
+      audit('supervisor.acceso', `Acceso concedido a ${usr.nombre}`);
+      saveDB();
+      renderSupervisorArea();
+      toast(`Área de supervisor desbloqueada (${usr.nombre}).`);
+    }
+
+    function lockSupervisorArea() {
+      supervisorUnlocked = false;
+      saveDB();
+      renderSupervisorArea();
+      toast('Área de supervisor bloqueada.');
     }
 
     function renderSupervisorArea() {
-      const dupCount = Array.isArray(DB.duplicateAlerts) ? DB.duplicateAlerts.length : 0;
-      const badgeEl = document.getElementById('supDupBadge');
-      if (badgeEl) badgeEl.textContent = String(dupCount);
-
-      const bannerEl = document.getElementById('supDupAlertBanner');
-      const bannerTxt = document.getElementById('supDupAlertText');
-      if (bannerEl && bannerTxt) {
-        if (dupCount > 0 && supervisorUnlocked) {
-          bannerEl.style.display = 'flex';
-          const last = DB.duplicateAlerts[0];
-          bannerTxt.textContent = `${dupCount} alerta(s) de duplicado registrada(s). Última: ${last.motivo} (${last.referencia}) por ${last.cajero}.`;
-        } else {
-          bannerEl.style.display = 'none';
-        }
-      }
-
+      const supUsers = DB.usuarios.filter(u => isSupervisorRole(u.rol));
       const supSel = document.getElementById('supUserSelect');
       const prevSup = supSel.value;
-      const supervisors = DB.usuarios.filter(u => isSupervisorRole(u.rol));
-      const pool = supervisors.length ? supervisors : DB.usuarios;
-      supSel.innerHTML = pool.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
-      if (prevSup && pool.some(u => u.id === prevSup)) supSel.value = prevSup;
+      supSel.innerHTML = supUsers.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
+      if (prevSup && supUsers.some(u => u.id === prevSup)) supSel.value = prevSup;
 
-      document.getElementById('supervisorLockCard').style.display = supervisorUnlocked ? 'none' : 'block';
-      document.getElementById('supervisorWorkspace').style.display = supervisorUnlocked ? 'block' : 'none';
-      if (!supervisorUnlocked) return;
+      const lockCard = document.getElementById('supervisorLockCard');
+      const workspace = document.getElementById('supervisorWorkspace');
 
-      renderEmpLabelsEditor();
-
-      selectSupervisorSection(activeSupSection);
-
-      const dupBody = document.getElementById('supDupAlertsBody');
-      if (dupBody) {
-        dupBody.innerHTML = dupCount
-          ? DB.duplicateAlerts.map(a => `
-            <tr>
-              <td class="muted mono">${new Date(a.ts).toLocaleString()}</td>
-              <td><b>${a.cajero}</b></td>
-              <td><span class="pill danger">${a.motivo}</span></td>
-              <td class="mono"><b>${a.referencia}</b></td>
-              <td class="right mono">${fmt(a.monto)}</td>
-              <td>${a.detalle}</td>
-            </tr>
-          `).join('')
-          : `<tr><td colspan="6" class="muted">Sin alertas de facturas duplicadas</td></tr>`;
+      if (!supervisorUnlocked) {
+        lockCard.style.display = 'block';
+        workspace.style.display = 'none';
+        return;
       }
 
-      document.getElementById('supVentasPorEmpleadoBody').innerHTML = DB.usuarios.map(u => {
-        const turnoAbiertoEmp = DB.turnos_caja.find(t => t.usuario_id === u.id && t.estado === 'abierto');
-        const ventasTurno = turnoAbiertoEmp ? Number(turnoAbiertoEmp.conteo_ventas || 0) : 0;
-        const montoTurno = turnoAbiertoEmp ? Number(turnoAbiertoEmp.monto_ventas_turno || 0) : 0;
-        const cantTarjeta = turnoAbiertoEmp ? Number(turnoAbiertoEmp.conteo_tarjeta || 0) : 0;
-        const montoTarjeta = turnoAbiertoEmp ? Number(turnoAbiertoEmp.monto_tarjeta_turno || 0) : 0;
+      lockCard.style.display = 'none';
+      workspace.style.display = 'block';
+      selectSupervisorSection(activeSupSection);
 
-        const ventasEmp = DB.ventas.filter(v => v.cajero_id === u.id && v.estado === 'completada');
-        const cantHist = ventasEmp.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -1 : 1), 0);
-        const montoHist = ventasEmp.reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -Number(v.total || 0) : Number(v.total || 0)), 0);
+      const dupCount = DB.duplicateAlerts.length;
+      document.getElementById('supDupBadge').textContent = String(dupCount);
+      const dupBanner = document.getElementById('supDupAlertBanner');
+      if (dupCount > 0) {
+        dupBanner.style.display = 'flex';
+        document.getElementById('supDupAlertText').textContent = `Se han detectado y bloqueado ${dupCount} intento(s) de factura/ticket duplicado.`;
+      } else {
+        dupBanner.style.display = 'none';
+      }
+
+      const trnActivo = getTurnoAbiertoGlobal();
+      document.getElementById('supVentasPorEmpleadoBody').innerHTML = DB.usuarios.map(u => {
+        const ventasTurno = trnActivo
+          ? DB.ventas.filter(v => v.estado === 'completada' && v.turno_id === trnActivo.id && v.cajero_id === u.id)
+          : [];
+        const ventasHist = DB.ventas.filter(v => v.estado === 'completada' && v.cajero_id === u.id);
+
+        const cantTurno = ventasTurno.reduce((s, v) => s + (v.tipo_ecf === 'E34' ? -1 : 1), 0);
+        const montoTurno = ventasTurno.reduce((s, v) => s + (v.tipo_ecf === 'E34' ? -1 : 1) * Number(v.total || 0), 0);
+        const tarjTurno = ventasTurno.filter(v => v.es_tarjeta || v.verifon_ticket).reduce((s, v) => s + Number(v.total || 0), 0);
+
+        const cantHist = ventasHist.reduce((s, v) => s + (v.tipo_ecf === 'E34' ? -1 : 1), 0);
+        const montoHist = ventasHist.reduce((s, v) => s + (v.tipo_ecf === 'E34' ? -1 : 1) * Number(v.total || 0), 0);
 
         return `
           <tr>
             <td><b>${u.nombre}</b></td>
             <td>${u.rol}</td>
-            <td class="right mono"><b>${ventasTurno}</b></td>
+            <td class="right mono">${cantTurno}</td>
             <td class="right mono">${fmt(montoTurno)}</td>
-            <td class="right mono">${cantTarjeta} (${fmt(montoTarjeta)})</td>
-            <td class="right mono"><b>${cantHist}</b></td>
+            <td class="right mono">${fmt(tarjTurno)}</td>
+            <td class="right mono">${cantHist}</td>
             <td class="right mono">${fmt(montoHist)}</td>
           </tr>
         `;
       }).join('');
 
+      // Clasificación Mejor Empleado del Mes (corte día 30)
+      checkAndArchiveMonthlyCorte30();
+      const periodoActual = getMonthlyPeriodInfo(new Date());
+      document.getElementById('monthlyRankingPeriodPill').textContent = `${periodoActual.label} · Corte Día 30`;
+      const rankingMes = buildMonthlyRanking(periodoActual.key);
+      const rankTbody = document.getElementById('supMonthlyRankingBody');
+      rankTbody.innerHTML = rankingMes.length ? rankingMes.map((r, idx) => {
+        const pos = idx + 1;
+        const badgeCls = pos === 1 ? 'rank-1' : (pos === 2 ? 'rank-2' : (pos === 3 ? 'rank-3' : 'rank-other'));
+        const recTxt = pos === 1 && r.monto > 0
+          ? `<span class="pill ok">★ Líder del Mes</span>`
+          : (pos === 2 && r.monto > 0 ? `<span class="pill warn">2° Lugar</span>` : `<span class="muted">En competencia</span>`);
+        return `
+          <tr>
+            <td><span class="rank-badge ${badgeCls}">#${pos}</span></td>
+            <td><b>${escapeHtml(r.nombre)}</b> <span class="muted">(${escapeHtml(r.rol)})</span></td>
+            <td class="right mono">${r.ventas}</td>
+            <td class="right mono"><b>${fmt(r.monto)}</b></td>
+            <td>${recTxt}</td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="5" class="muted">Sin datos en el período actual</td></tr>`;
+
+      const ganadores = Array.isArray(DB.monthly_winners) ? DB.monthly_winners : [];
+      document.getElementById('monthlyWinnersCountPill').textContent = `${ganadores.length} mes(es)`;
+      const winTbody = document.getElementById('supMonthlyWinnersHistoryBody');
+      winTbody.innerHTML = ganadores.length ? ganadores.map(w => `
+        <tr>
+          <td class="mono">${escapeHtml(w.fecha_corte)}</td>
+          <td><b>${escapeHtml(w.period_label)}</b></td>
+          <td><span class="pill ok">★ ${escapeHtml(w.empleado_nombre)}</span></td>
+          <td class="right mono">${w.ventas}</td>
+          <td class="right mono"><b>${fmt(w.monto)}</b></td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="muted">Aún no hay cortes mensuales registrados (se guarda cada día 30)</td></tr>`;
+
       const fq = (document.getElementById('supFacturaSearch')?.value || '').trim().toLowerCase();
-      const facturasList = DB.ventas.filter(v => {
+      const facturasFiltradas = DB.ventas.filter(v => {
         if (!fq) return true;
         return (v.ncf || '').toLowerCase().includes(fq) ||
           (v.verifon_ticket || '').toLowerCase().includes(fq) ||
           (v.cliente_nombre || '').toLowerCase().includes(fq) ||
           (v.cliente_rnc || '').toLowerCase().includes(fq);
       });
-      document.getElementById('supRegistroFacturasBody').innerHTML = facturasList.length
-        ? facturasList.map(v => {
-          const empNom = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
-          return `
-            <tr>
-              <td class="muted mono">${new Date(v.created_at).toLocaleString()}</td>
-              <td class="mono">${v.tipo_ecf || 'E32'}</td>
-              <td class="mono"><b>${v.ncf}</b></td>
-              <td>${empNom}</td>
-              <td><b>${v.cliente_nombre || 'Consumidor Final'}</b>${v.cliente_rnc ? `<br><span class="muted mono">RNC: ${v.cliente_rnc}</span>` : ''}</td>
-              <td class="mono">${v.verifon_ticket || '-'}</td>
-              <td class="right mono"><b>${fmt(v.total)}</b></td>
-              <td class="right">
-                <button type="button" class="small secondary" onclick="abrirTicketModal(DB.ventas.find(x => x.id === '${v.id}'))">Ver Factura</button>
-              </td>
-            </tr>
-          `;
-        }).join('')
+      document.getElementById('supRegistroFacturasBody').innerHTML = facturasFiltradas.length
+        ? facturasFiltradas.map(v => {
+            const emp = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
+            const cliTxt = v.cliente_rnc ? `${v.cliente_nombre} (${v.cliente_rnc})` : (v.cliente_nombre || 'CONSUMIDOR FINAL');
+            return `
+              <tr>
+                <td class="muted">${new Date(v.created_at).toLocaleString()}</td>
+                <td class="mono">${v.tipo_ecf}</td>
+                <td class="mono"><b>${v.ncf}</b></td>
+                <td>${emp}</td>
+                <td>${cliTxt}</td>
+                <td class="mono">${v.verifon_ticket || '-'}</td>
+                <td class="right mono">${fmt(v.total)}</td>
+                <td class="right"><button type="button" class="small secondary" onclick="reimprimirVenta('${v.id}')">Ver / Imprimir</button></td>
+              </tr>
+            `;
+          }).join('')
         : `<tr><td colspan="8" class="muted">Sin facturas registradas</td></tr>`;
 
-      const supSuc = document.getElementById('supSucursal');
-      supSuc.innerHTML = DB.sucursales.map(s => `<option value="${s.id}">${s.codigo} - ${s.nombre}</option>`).join('');
-      supSuc.value = DB.ctx.sucursal_id;
+      const dupBody = document.getElementById('supDupAlertsBody');
+      dupBody.innerHTML = dupCount
+        ? DB.duplicateAlerts.map(a => `
+            <tr>
+              <td class="muted">${new Date(a.ts).toLocaleString()}</td>
+              <td><b>${a.cajero}</b></td>
+              <td><span class="pill danger">${a.motivo}</span></td>
+              <td class="mono">${a.referencia}</td>
+              <td class="right mono">${fmt(a.monto)}</td>
+              <td class="muted">${a.detalle}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="6" class="muted">Sin facturas duplicadas detectadas</td></tr>`;
 
-      const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
-      const supCaja = document.getElementById('supCaja');
-      supCaja.innerHTML = cajasSuc.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
-      supCaja.value = DB.ctx.caja_id;
-
-      document.getElementById('supPayMethodsBody').innerHTML = DB.metodos_pago.map(m => {
-        const isCard = esMetodoTarjeta(m);
-        const tipoTxt = m.es_efectivo ? 'Efectivo' : (isCard ? 'Tarjeta (Verifón)' : 'Otro');
-        const pillCls = m.es_efectivo ? 'ok' : (isCard ? 'warn' : 'ok');
-        return `
-          <tr>
-            <td><b>${m.nombre}</b></td>
-            <td><span class="pill ${pillCls}">${tipoTxt}</span></td>
-            <td class="right">
-              <button type="button" class="small danger" onclick="removePayMethod('${m.id}')">Retirar</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      const emp = DB.empresas[0] || { nombre_comercial: '', rnc: '', ubicacion: '', telefono: '', logo_data_url: '' };
-      const inpNom = document.getElementById('cfgEmpresaNombre');
-      const inpRnc = document.getElementById('cfgEmpresaRnc');
-      const inpUbi = document.getElementById('cfgEmpresaUbicacion');
-      const inpTel = document.getElementById('cfgEmpresaTelefono');
-      const inpWel = document.getElementById('cfgWelcomeMsg');
-      if (inpNom && document.activeElement !== inpNom) inpNom.value = emp.nombre_comercial || '';
-      if (inpRnc && document.activeElement !== inpRnc) inpRnc.value = emp.rnc || '';
-      if (inpUbi && document.activeElement !== inpUbi) inpUbi.value = emp.ubicacion || '';
-      if (inpTel && document.activeElement !== inpTel) inpTel.value = emp.telefono || '';
-      if (inpWel && document.activeElement !== inpWel) inpWel.value = DB.welcome_message || '';
-      if (!draftLogoDataUrl && emp.logo_data_url) {
-        draftLogoDataUrl = emp.logo_data_url;
+      let netVentas = 0, netItbis = 0, tarjCnt = 0, tarjMnt = 0;
+      for (const v of DB.ventas) {
+        if (v.estado !== 'completada') continue;
+        const sign = v.tipo_ecf === 'E34' ? -1 : 1;
+        netVentas += sign * v.total;
+        netItbis += sign * v.itbis;
+        if (v.es_tarjeta || v.verifon_ticket) {
+          tarjCnt += sign;
+          tarjMnt += sign * v.total;
+        }
       }
-      syncLogoPreviewBox();
-
-      const completadas = DB.ventas.filter(v => v.estado === 'completada');
-      const totalVentas = completadas.reduce((a, b) => a + Number(b.total || 0), 0);
-      const totalItbis = completadas.reduce((a, b) => a + Number(b.itbis || 0), 0);
-      const tarjetasVentas = completadas.filter(v => v.es_tarjeta || esMetodoTarjeta({ nombre: v.metodo_pago_nombre }));
-      const montoTarjetas = tarjetasVentas.reduce((a, b) => a + Number(b.total || 0), 0);
-
-      document.getElementById('supTotalVentas').textContent = fmt(totalVentas);
-      document.getElementById('supTotalItbis').textContent = fmt(totalItbis);
-      document.getElementById('supTotalTarjeta').textContent = `${tarjetasVentas.length} · ${fmt(montoTarjetas)}`;
+      document.getElementById('supTotalVentas').textContent = fmt(netVentas);
+      document.getElementById('supTotalItbis').textContent = fmt(netItbis);
+      document.getElementById('supTotalTarjeta').textContent = `${tarjCnt} · ${fmt(tarjMnt)}`;
 
       document.getElementById('ncfBody').innerHTML = DB.secuencias_ncf.map(s => `
-        <tr><td class="mono"><b>${s.tipo_ecf}</b></td><td class="mono">${s.secuencia_actual}</td><td class="mono">${s.secuencia_limite}</td></tr>
+        <tr>
+          <td class="mono">${s.tipo_ecf}</td>
+          <td class="mono">${s.tipo_ecf}${String(s.secuencia_actual).padStart(10, '0')}</td>
+          <td class="mono">${s.secuencia_limite}</td>
+        </tr>
       `).join('');
 
       const cerrados = DB.turnos_caja.filter(t => t.estado === 'cerrado');
       document.getElementById('turnosHistorialBody').innerHTML = cerrados.length
         ? cerrados.map(t => {
-          const empNom = DB.usuarios.find(u => u.id === t.usuario_id)?.nombre || t.usuario_id;
-          const cajNom = DB.cajas.find(c => c.id === t.caja_id)?.nombre || t.caja_id;
-          const errCant = Array.isArray(t.errores) ? t.errores.length : 0;
-          const diag = calcularDiagnosticoCierre(t);
-          const pillCls = Number(t.diferencia || 0) === 0 ? 'ok' : (Number(t.diferencia || 0) < 0 ? 'danger' : 'warn');
-          return `
-            <tr>
-              <td class="mono">${new Date(t.cerrado_at || Date.now()).toLocaleString()}</td>
-              <td><b>${empNom}</b></td>
-              <td>${cajNom}</td>
-              <td class="right mono"><b>${Number(t.conteo_ventas || 0)}</b> (${fmt(t.monto_ventas_turno || 0)}) · Tarjeta: ${Number(t.conteo_tarjeta || 0)}</td>
-              <td class="right"><span class="pill ${pillCls}">${diag.estadoCorto}</span></td>
-              <td class="right mono">${errCant}</td>
-              <td class="right">
-                <button type="button" class="small secondary" onclick="abrirCierreTicketModal(DB.turnos_caja.find(x => x.id === '${t.id}'))">Ver Cierre</button>
-              </td>
-            </tr>
-          `;
-        }).join('')
-        : `<tr><td colspan="7" class="muted">Sin cierres de turno registrados</td></tr>`;
+            const emp = DB.usuarios.find(u => u.id === t.usuario_id)?.nombre || t.usuario_id;
+            const caj = DB.cajas.find(c => c.id === t.caja_id)?.nombre || t.caja_id;
+            const errCnt = Array.isArray(t.errores) ? t.errores.length : 0;
+            const diag = calcularDiagnosticoCierre(t);
+            const pillCls = t.diferencia === 0 ? 'ok' : (t.diferencia < 0 ? 'danger' : 'warn');
+            return `
+              <tr>
+                <td class="muted">${new Date(t.cerrado_at).toLocaleString()}</td>
+                <td><b>${emp}</b></td>
+                <td>${caj}</td>
+                <td class="right mono">${t.conteo_ventas || 0} / ${fmt(t.monto_tarjeta_turno || 0)}</td>
+                <td class="right"><span class="pill ${pillCls}">${diag.estadoCorto}</span></td>
+                <td class="right mono">${errCnt}</td>
+                <td class="right"><button type="button" class="small secondary" onclick="verCopiaCierre('${t.id}')">Ver Copia</button></td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="7" class="muted">Sin cierres de turno registrados aún</td></tr>`;
 
-      const kSel = document.getElementById('kardexProdSelect');
-      kSel.innerHTML = DB.productos.filter(p => p.activo).map(p => `<option value="${p.id}">${p.sku} - ${p.nombre}</option>`).join('');
+      const sucSel = document.getElementById('supSucursal');
+      sucSel.innerHTML = DB.sucursales.map(s => `<option value="${s.id}">${s.nombre}</option>`).join('');
+      sucSel.value = DB.ctx.sucursal_id;
 
-      document.getElementById('invBody').innerHTML = DB.productos.filter(p => p.activo).map(p => {
-        const st = getStock(p.id);
-        const maxTop = Number(p.max_toppings ?? 0);
-        const maxSyr = Number(p.max_syrops ?? 0);
+      const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
+      const cajaSel = document.getElementById('supCaja');
+      cajaSel.innerHTML = cajasSuc.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+      cajaSel.value = DB.ctx.caja_id;
+
+      document.getElementById('supPayMethodsBody').innerHTML = DB.metodos_pago.map(m => {
+        const tipoLbl = m.es_efectivo ? 'Efectivo' : (esMetodoTarjeta(m) ? 'Tarjeta (Verifón)' : 'Otro');
         return `
           <tr>
-            <td class="mono">${p.sku}</td>
-            <td><b>${p.nombre}</b></td>
-            <td>${p.categoria}</td>
+            <td><b>${m.nombre}</b></td>
+            <td>${tipoLbl}</td>
             <td class="right">
-              <input type="number" step="0.01" min="0" id="edit-precio-${p.id}" value="${p.precio_venta}" class="inline-edit-inp mono" />
-            </td>
-            <td class="right">
-              <input type="number" step="1" min="0" max="20" id="edit-top-${p.id}" value="${maxTop}" class="inline-edit-inp mono" title="Toppings incluidos" />
-            </td>
-            <td class="right">
-              <input type="number" step="1" min="0" max="20" id="edit-syr-${p.id}" value="${maxSyr}" class="inline-edit-inp mono" title="Syrops incluidos" />
-            </td>
-            <td class="right">
-              <input type="number" step="1" min="0" id="edit-stock-${p.id}" value="${st}" class="inline-edit-inp mono" />
-            </td>
-            <td class="right">
-              <button type="button" class="small primary" onclick="guardarEdicionProducto('${p.id}')">Guardar</button>
-              <button type="button" class="small danger" onclick="retirarProducto('${p.id}')">Retirar</button>
+              ${DB.metodos_pago.length > 1 ? `<button type="button" class="small danger" onclick="eliminarMetodoPago('${m.id}')">Eliminar</button>` : '<span class="muted">Base</span>'}
             </td>
           </tr>
         `;
       }).join('');
 
+      const empLabelsEditor = document.getElementById('supEmpLabelsEditor');
+      if (empLabelsEditor) {
+        const sucRows = DB.sucursales.map(s => `
+          <div class="row-flex" style="margin-bottom:6px;">
+            <span class="muted" style="width:90px;">Sucursal:</span>
+            <input data-suc-label="${s.id}" value="${escapeHtml(s.nombre)}" style="flex:1; min-width:180px;" />
+          </div>
+        `).join('');
+        const cajaRows = DB.cajas.map(c => `
+          <div class="row-flex" style="margin-bottom:6px;">
+            <span class="muted" style="width:90px;">Caja (${escapeHtml(c.codigo)}):</span>
+            <input data-caja-label="${c.id}" value="${escapeHtml(c.nombre)}" style="flex:1; min-width:180px;" />
+          </div>
+        `).join('');
+        empLabelsEditor.innerHTML = sucRows + cajaRows;
+      }
+
       document.getElementById('empleadosPinBody').innerHTML = DB.usuarios.map(u => `
         <tr>
-          <td><b>${escapeHtml(u.nombre)}</b></td>
-          <td>${escapeHtml(u.rol)}</td>
-          <td class="mono">${u.pin_hash ? '•••••• (Protegida)' : '••••'}</td>
+          <td>
+            <input id="emp-name-inp-${u.id}" value="${escapeHtml(u.nombre)}" style="width:180px;" />
+          </td>
+          <td>${u.rol}</td>
+          <td>
+            <div class="row-flex">
+              <input type="password" id="pin-inp-${u.id}" placeholder="Nueva clave" class="mono" style="width:130px;" />
+              <button type="button" class="small secondary" onclick="cambiarPinEmpleado('${u.id}')">Guardar</button>
+            </div>
+          </td>
           <td class="right">
-            <input type="password" id="pin-edit-${escapeHtml(u.id)}" placeholder="Nueva clave (mín. 4)" style="width:130px; padding:4px 8px;" />
-            <button type="button" class="small secondary" onclick="cambiarPinEmpleado('${escapeHtml(u.id)}')">Clave</button>
-            ${DB.usuarios.length > 1 ? `<button type="button" class="small danger" onclick="retirarEmpleado('${escapeHtml(u.id)}')">Retirar</button>` : ''}
+            ${u.id !== 'usr-1' ? `<button type="button" class="small danger" onclick="eliminarEmpleado('${u.id}')">Eliminar</button>` : '<span class="muted">Principal</span>'}
           </td>
         </tr>
       `).join('');
 
+      renderInventario();
+      renderGastosMenoresTurno();
+
+      const emp = DB.empresas[0] || {};
+      document.getElementById('cfgEmpresaNombre').value = emp.nombre_comercial || emp.razon_social || '';
+      document.getElementById('cfgEmpresaRnc').value = emp.rnc || '';
+      document.getElementById('cfgEmpresaUbicacion').value = emp.ubicacion || '';
+      document.getElementById('cfgEmpresaTelefono').value = emp.telefono || '';
+      document.getElementById('cfgWelcomeMsg').value = DB.welcome_message || '';
+      draftLogoDataUrl = emp.logo_data_url || '';
+      renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), draftLogoDataUrl, 'Sin logo', true);
+
       document.getElementById('clientesBody').innerHTML = DB.clientes.map(c => `
         <tr>
-          <td><b>${escapeHtml(c.nombre)}</b>${c.empresa_cliente ? `<br><span class="muted">${escapeHtml(c.empresa_cliente)}</span>` : ''}</td>
-          <td class="muted mono">${escapeHtml(c.rnc_cedula || '-')}</td>
+          <td>${c.empresa_cliente ? `<b>${c.empresa_cliente}</b> (${c.nombre})` : c.nombre}</td>
+          <td class="mono">${c.rnc_cedula || '-'}</td>
         </tr>
       `).join('');
 
-      document.getElementById('auditBody').innerHTML = DB.auditoria.slice(0, 30).map(a => `
+      document.getElementById('auditBody').innerHTML = DB.auditoria.slice(0, 40).map(a => `
         <tr>
-          <td class="muted mono">${new Date(a.ts).toLocaleTimeString()}</td>
-          <td>${escapeHtml(a.usuario)}</td>
-          <td class="mono"><b>${escapeHtml(a.accion)}</b></td>
-          <td>${escapeHtml(a.detalle)}</td>
+          <td class="muted">${new Date(a.ts).toLocaleTimeString()}</td>
+          <td>${a.usuario}</td>
+          <td class="mono">${a.accion}</td>
+          <td>${a.detalle}</td>
         </tr>
       `).join('');
     }
 
-    function guardarEdicionProducto(prodId) {
-      if (!supervisorUnlocked) return;
-      const prod = DB.productos.find(p => p.id === prodId);
-      if (!prod) return;
-
-      const nuevoPrecio = Number(document.getElementById('edit-precio-' + prodId)?.value);
-      const nuevoTop = Math.max(0, Math.floor(Number(document.getElementById('edit-top-' + prodId)?.value ?? 0)));
-      const nuevoSyr = Math.max(0, Math.floor(Number(document.getElementById('edit-syr-' + prodId)?.value ?? 0)));
-      const nuevoStock = Number(document.getElementById('edit-stock-' + prodId)?.value);
-      if (isNaN(nuevoPrecio) || nuevoPrecio <= 0) return toast('Ingresa un precio válido mayor a 0.');
-      if (isNaN(nuevoStock) || nuevoStock < 0) return toast('Ingresa un stock válido (0 o mayor).');
-
-      const stockActual = getStock(prodId);
-      const diffStock = Number((nuevoStock - stockActual).toFixed(4));
-
-      prod.precio_venta = nuevoPrecio;
-      prod.max_toppings = nuevoTop;
-      prod.max_syrops = nuevoSyr;
-
-      DB.cart.forEach(item => {
-        if (item.producto_id === prodId) {
-          item.precio_base = nuevoPrecio;
-          item.precio_unitario = Number((nuevoPrecio + Number(item.extras_precio || 0)).toFixed(2));
-        }
-      });
-      enqueueSync('productos', prod);
-
-      if (diffStock !== 0) {
-        moverKardex({
-          productoId: prodId,
-          almacenId: getAlmacenActual().id,
-          tipoMov: diffStock > 0 ? 'ajuste_positivo' : 'ajuste_negativo',
-          cantidad: Math.abs(diffStock),
-          ref: 'AJUSTE-SUPERVISOR'
-        });
-      }
-
-      audit('producto.editar', `${prod.sku} · Precio ${fmt(nuevoPrecio)} · Top:${nuevoTop} Syr:${nuevoSyr} · Stock ${nuevoStock}`);
-      saveDB();
-      renderAll();
-      toast(`Producto "${prod.nombre}" actualizado (Toppings: ${nuevoTop}, Syrops: ${nuevoSyr}).`);
+    function verCopiaCierre(turnoId) {
+      const trn = DB.turnos_caja.find(t => t.id === turnoId);
+      if (trn) abrirCierreTicketModal(trn);
     }
 
-    function unlockSupervisor() {
-      if (checkAuthLockout()) return;
-      const uid = document.getElementById('supUserSelect').value;
-      const pin = document.getElementById('supPinInput').value.trim();
-      const usr = DB.usuarios.find(u => u.id === uid);
-      if (!usr || !isSupervisorRole(usr.rol) || !verifyUserPin(usr, pin)) {
-        registrarErrorTurno('Acceso supervisor denegado', `Intento fallido para ${usr ? usr.nombre : uid}.`);
-        return registerFailedAuthAttempt(`Desbloqueo supervisor (${usr ? usr.nombre : uid})`);
-      }
-      resetAuthAttempts();
-      supervisorUnlocked = true;
-      document.getElementById('supPinInput').value = '';
-      audit('supervisor.unlock', `Acceso concedido a ${usr.nombre}`);
-      saveDB();
-      renderSupervisorArea();
-      toast('Área de supervisor desbloqueada.');
-    }
-
-    function lockSupervisor() {
-      supervisorUnlocked = false;
-      document.getElementById('supSubdrawer').classList.remove('open');
-      saveDB();
-      renderSupervisorArea();
-      switchTab('cobros');
-      toast('Área de supervisor bloqueada.');
-    }
-
-    function addPayMethod() {
-      if (!supervisorUnlocked) return;
+    function agregarMetodoPago() {
       const nombre = document.getElementById('newPayNombre').value.trim();
       const esEfectivo = document.getElementById('newPayEsEfectivo').checked;
       const esTarjeta = document.getElementById('newPayEsTarjeta').checked;
-      if (!nombre) return toast('Ingresa el nombre del método de pago.');
-      if (esEfectivo && esTarjeta) return toast('Elige Efectivo o Tarjeta (Verifón), no ambos.');
+      if (!nombre) return toast('Escribe el nombre del método de pago.');
+
       const nuevo = {
         id: 'pm-' + Date.now(),
         nombre,
         es_efectivo: esEfectivo,
-        es_tarjeta: esTarjeta || nombre.toLowerCase().includes('tarjeta')
+        es_tarjeta: esTarjeta
       };
       DB.metodos_pago.push(nuevo);
-      selectedPayMethodId = nuevo.id;
       document.getElementById('newPayNombre').value = '';
       document.getElementById('newPayEsEfectivo').checked = false;
       document.getElementById('newPayEsTarjeta').checked = false;
-      audit('pago.agregar_metodo', `${nombre} (efectivo=${esEfectivo}, tarjeta=${nuevo.es_tarjeta})`);
+      audit('pago_metodo.agregar', `${nombre} (${esEfectivo ? 'Efectivo' : (esTarjeta ? 'Tarjeta' : 'Otro')})`);
       saveDB();
-      renderContext();
-      renderSupervisorArea();
+      renderAll();
       toast('Método de pago agregado.');
     }
 
-    function removePayMethod(id) {
-      if (!supervisorUnlocked) return;
+    function eliminarMetodoPago(methodId) {
       if (DB.metodos_pago.length <= 1) return toast('Debe quedar al menos un método de pago.');
-      DB.metodos_pago = DB.metodos_pago.filter(m => m.id !== id);
-      if (selectedPayMethodId === id) selectedPayMethodId = DB.metodos_pago[0].id;
-      audit('pago.retirar_metodo', id);
+      DB.metodos_pago = DB.metodos_pago.filter(m => m.id !== methodId);
+      if (selectedPayMethodId === methodId) selectedPayMethodId = DB.metodos_pago[0].id;
+      audit('pago_metodo.eliminar', methodId);
       saveDB();
-      renderContext();
-      renderSupervisorArea();
-      toast('Método retirado.');
+      renderAll();
+      toast('Método de pago eliminado.');
     }
 
-    function addEmpleado() {
-      if (!supervisorUnlocked) return;
+    function agregarEmpleado() {
       const nombre = document.getElementById('newEmpNombre').value.trim();
       const rol = document.getElementById('newEmpRol').value;
       const pin = document.getElementById('newEmpPin').value.trim();
       if (!nombre) return toast('Ingresa el nombre del empleado.');
-      if (pin.length < 4) return toast('La contraseña/PIN debe tener al menos 4 caracteres.');
-      const id = 'usr-' + Date.now();
+      if (pin.length < 4) return toast('La clave debe tener al menos 4 caracteres.');
+
+      const nuevoId = 'usr-' + Date.now();
       const nuevo = {
-        id,
+        id: nuevoId,
         nombre,
         rol,
-        pin_hash: hashPinSync(pin, id),
+        pin_hash: hashPinSync(pin, nuevoId),
         comision_pct: 0
       };
       DB.usuarios.push(nuevo);
@@ -5697,44 +5771,223 @@
       document.getElementById('newEmpPin').value = '';
       audit('empleado.crear', `${nombre} (${rol})`);
       saveDB();
-      renderAuthGate();
-      renderContext();
-      renderSupervisorArea();
-      toast(`Empleado ${nombre} agregado.`);
+      renderAll();
+      toast('Empleado agregado.');
     }
 
     function cambiarPinEmpleado(uid) {
-      if (!supervisorUnlocked) return;
-      const inp = document.getElementById('pin-edit-' + uid);
-      const nueva = (inp?.value || '').trim();
-      if (nueva.length < 4) return toast('La nueva clave debe tener al menos 4 caracteres.');
       const usr = DB.usuarios.find(u => u.id === uid);
+      const pinInp = document.getElementById('pin-inp-' + uid);
+      const nameInp = document.getElementById('emp-name-inp-' + uid);
       if (!usr) return;
-      usr.pin_hash = hashPinSync(nueva, usr.id);
-      delete usr.pin;
-      inp.value = '';
-      audit('empleado.clave', `Clave actualizada para ${usr.nombre}`);
+      const nuevoNombre = (nameInp?.value || '').trim();
+      const nuevoPin = (pinInp?.value || '').trim();
+      if (!nuevoNombre) return toast('El nombre del empleado no puede quedar vacío.');
+      if (nuevoPin && nuevoPin.length < 4) return toast('La clave debe tener al menos 4 caracteres.');
+
+      usr.nombre = nuevoNombre;
+      if (nuevoPin) {
+        usr.pin_hash = hashPinSync(nuevoPin, usr.id);
+        delete usr.pin;
+        pinInp.value = '';
+      }
+      audit('empleado.actualizar', `${usr.nombre}${nuevoPin ? ' · clave actualizada' : ''}`);
       saveDB();
-      renderSupervisorArea();
-      toast(`Clave actualizada para ${usr.nombre}.`);
+      renderAll();
+      toast(`Datos actualizados para ${usr.nombre}.`);
     }
 
-    function retirarEmpleado(uid) {
-      if (!supervisorUnlocked) return;
-      if (DB.usuarios.length <= 1) return toast('Debe quedar al menos un usuario.');
-      const usr = DB.usuarios.find(u => u.id === uid);
+    function guardarNombresAreaEmpleado() {
+      document.querySelectorAll('[data-suc-label]').forEach(inp => {
+        const sid = inp.dataset.sucLabel;
+        const val = inp.value.trim();
+        const suc = DB.sucursales.find(s => s.id === sid);
+        if (suc && val) suc.nombre = val;
+      });
+      document.querySelectorAll('[data-caja-label]').forEach(inp => {
+        const cid = inp.dataset.cajaLabel;
+        const val = inp.value.trim();
+        const caj = DB.cajas.find(c => c.id === cid);
+        if (caj && val) caj.nombre = val;
+      });
+      audit('operacion.nombres_actualizados', 'Nombres de sucursales/cajas actualizados por supervisor');
+      saveDB();
+      renderAll();
+      toast('Nombres del área de empleado guardados.');
+    }
+
+    function eliminarEmpleado(uid) {
+      if (uid === 'usr-1') return;
       DB.usuarios = DB.usuarios.filter(u => u.id !== uid);
-      if (DB.ctx.usuario_id === uid) DB.ctx.usuario_id = DB.usuarios[0].id;
-      audit('empleado.retirar', usr ? usr.nombre : uid);
+      audit('empleado.eliminar', uid);
       saveDB();
-      renderAuthGate();
-      renderContext();
-      renderSupervisorArea();
-      toast('Empleado retirado.');
+      renderAll();
+      toast('Empleado eliminado.');
     }
 
-    function guardarConfigEmpresa() {
-      if (!supervisorUnlocked) return;
+    function renderInventario() {
+      const sel = document.getElementById('kardexProdSelect');
+      const prevSel = sel.value;
+      sel.innerHTML = DB.productos.map(p => `<option value="${p.id}">${p.sku} · ${p.nombre}</option>`).join('');
+      if (prevSel) sel.value = prevSel;
+
+      document.getElementById('invBody').innerHTML = DB.productos.map(p => {
+        const st = getStock(p.id);
+        const esHelado = isIceCreamCategoria(p.categoria);
+        return `
+          <tr>
+            <td class="mono">${p.sku}</td>
+            <td>${p.nombre}</td>
+            <td>${p.categoria}</td>
+            <td class="right"><input type="number" step="0.01" min="0" id="edit-price-${p.id}" value="${Number(p.precio_venta)}" class="inline-edit-inp mono" /></td>
+            <td class="right">${esHelado ? `<input type="number" step="1" min="0" max="20" id="edit-top-${p.id}" value="${Number(p.max_toppings ?? 2)}" class="inline-edit-inp mono" style="width:54px;" />` : '<span class="muted">-</span>'}</td>
+            <td class="right">${esHelado ? `<input type="number" step="1" min="0" max="20" id="edit-syr-${p.id}" value="${Number(p.max_syrops ?? 1)}" class="inline-edit-inp mono" style="width:54px;" />` : '<span class="muted">-</span>'}</td>
+            <td class="right"><input type="number" step="1" id="edit-stock-${p.id}" value="${st}" class="inline-edit-inp mono" /></td>
+            <td class="right">
+              <div class="row-flex" style="justify-content:flex-end;">
+                <button type="button" class="small primary" onclick="guardarEdicionProducto('${p.id}')">Guardar</button>
+                <button type="button" class="small danger" onclick="eliminarProducto('${p.id}')">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function guardarEdicionProducto(prodId) {
+      const prod = DB.productos.find(p => p.id === prodId);
+      if (!prod) return;
+      const nuevoPrecio = Number(document.getElementById('edit-price-' + prodId).value);
+      const nuevoStock = Number(document.getElementById('edit-stock-' + prodId).value);
+      const topInp = document.getElementById('edit-top-' + prodId);
+      const syrInp = document.getElementById('edit-syr-' + prodId);
+
+      if (isNaN(nuevoPrecio) || nuevoPrecio < 0) return toast('Precio inválido.');
+      if (isNaN(nuevoStock)) return toast('Stock inválido.');
+
+      prod.precio_venta = Number(nuevoPrecio.toFixed(2));
+      if (topInp) prod.max_toppings = Math.max(0, Math.floor(Number(topInp.value) || 0));
+      if (syrInp) prod.max_syrops = Math.max(0, Math.floor(Number(syrInp.value) || 0));
+
+      const alm = getAlmacenActual();
+      const stockActual = getStock(prodId, alm.id);
+      const dif = Number((nuevoStock - stockActual).toFixed(4));
+      if (dif !== 0) {
+        moverKardex({
+          productoId: prodId,
+          almacenId: alm.id,
+          tipoMov: dif > 0 ? 'ajuste_positivo' : 'ajuste_negativo',
+          cantidad: Math.abs(dif),
+          ref: 'Edición directa en catálogo'
+        });
+      }
+      audit('producto.editar', `${prod.nombre} · Precio ${fmt(prod.precio_venta)} · Top ${prod.max_toppings ?? 0}/Syr ${prod.max_syrops ?? 0} · Stock ${nuevoStock}`);
+      saveDB();
+      renderAll();
+      toast('Producto actualizado.');
+    }
+
+    function eliminarProducto(prodId) {
+      const prod = DB.productos.find(p => p.id === prodId);
+      if (!prod) return;
+      DB.productos = DB.productos.filter(p => p.id !== prodId);
+      DB.existencias = DB.existencias.filter(e => e.producto_id !== prodId);
+      DB.cart = DB.cart.filter(c => c.producto_id !== prodId);
+      audit('producto.eliminar', `${prod.sku} · ${prod.nombre}`);
+      saveDB();
+      renderAll();
+      toast('Producto eliminado.');
+    }
+
+    function crearProducto() {
+      const sku = document.getElementById('newProdSku').value.trim();
+      const nombre = document.getElementById('newProdNombre').value.trim();
+      const categoria = document.getElementById('newProdCat').value;
+      const unidad = document.getElementById('newProdUnidad').value.trim() || 'UND';
+      const precio = Number(document.getElementById('newProdPrecio').value);
+      const costo = Number(document.getElementById('newProdCosto').value) || 0;
+      const stockIni = Number(document.getElementById('newProdStock').value) || 0;
+      const reorden = Number(document.getElementById('newProdReorden').value) || 5;
+      const maxTop = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxTop').value) || 0));
+      const maxSyr = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxSyr').value) || 0));
+      if (!sku || !nombre || precio <= 0) return toast('Completa SKU, nombre y precio.');
+
+      const prod = {
+        id: 'p-' + Date.now(),
+        sku, nombre, categoria, unidad,
+        precio_venta: precio,
+        costo_promedio: costo,
+        itbis_aplicable: 1,
+        punto_reorden: reorden,
+        max_toppings: isIceCreamCategoria(categoria) ? maxTop : 0,
+        max_syrops: isIceCreamCategoria(categoria) ? maxSyr : 0,
+        activo: 1
+      };
+      DB.productos.push(prod);
+      if (stockIni > 0) {
+        moverKardex({
+          productoId: prod.id,
+          almacenId: getAlmacenActual().id,
+          tipoMov: 'entrada_compra',
+          cantidad: stockIni,
+          costoUnitario: costo,
+          ref: 'Stock inicial'
+        });
+      }
+      enqueueSync('productos', prod);
+      audit('producto.crear', `${sku} · ${nombre}`);
+      saveDB();
+      renderAll();
+      toast('Producto creado.');
+    }
+
+    function registrarKardexManual() {
+      const productoId = document.getElementById('kardexProdSelect').value;
+      const tipoMov = document.getElementById('kardexTipoMov').value;
+      const cantidad = Number(document.getElementById('kardexCant').value);
+      const costoRaw = document.getElementById('kardexCosto').value;
+      const ref = document.getElementById('kardexNota').value.trim();
+      if (!productoId || cantidad <= 0) return toast('Indica una cantidad válida.');
+
+      moverKardex({
+        productoId,
+        almacenId: getAlmacenActual().id,
+        tipoMov,
+        cantidad,
+        costoUnitario: costoRaw !== '' ? Number(costoRaw) : null,
+        ref: ref || tipoMov
+      });
+      document.getElementById('kardexCant').value = '';
+      document.getElementById('kardexNota').value = '';
+      saveDB();
+      renderAll();
+      toast('Inventario actualizado.');
+    }
+
+    function handleLogoFileChange(evt) {
+      const file = evt.target.files?.[0];
+      if (!file) return;
+      if (file.size > 700 * 1024) {
+        evt.target.value = '';
+        return toast('El logo pesa más de 700 KB. Usa una imagen más ligera.');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftLogoDataUrl = String(reader.result || '');
+        renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), draftLogoDataUrl, 'Sin logo', true);
+        toast('Logo cargado. Pulsa "Guardar Configuración" para aplicarlo.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeDraftLogo() {
+      draftLogoDataUrl = '';
+      document.getElementById('cfgLogoFileInput').value = '';
+      renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), '', 'Sin logo', true);
+      toast('Logo quitado. Pulsa "Guardar Configuración" para confirmar.');
+    }
+
+    function guardarEmpresa() {
       const nombre = document.getElementById('cfgEmpresaNombre').value.trim();
       const rnc = document.getElementById('cfgEmpresaRnc').value.trim();
       const ubicacion = document.getElementById('cfgEmpresaUbicacion').value.trim();
@@ -5742,419 +5995,90 @@
       const welcome = document.getElementById('cfgWelcomeMsg').value.trim();
       if (!nombre) return toast('Ingresa el nombre de la empresa.');
 
-      if (!DB.empresas[0]) DB.empresas[0] = { id: 'emp-1', moneda_base: 'DOP', itbis_porcentaje: 18 };
-      DB.empresas[0].nombre_comercial = nombre;
-      DB.empresas[0].razon_social = nombre;
-      DB.empresas[0].rnc = rnc;
-      DB.empresas[0].ubicacion = ubicacion;
-      DB.empresas[0].telefono = telefono;
-      DB.empresas[0].logo_data_url = draftLogoDataUrl || '';
+      const emp = DB.empresas[0];
+      emp.nombre_comercial = nombre;
+      emp.razon_social = nombre;
+      emp.rnc = rnc;
+      emp.ubicacion = ubicacion;
+      emp.telefono = telefono;
+      emp.logo_data_url = draftLogoDataUrl || '';
       DB.welcome_message = welcome || '¡Bienvenido al sistema!';
 
-      enqueueSync('empresas', DB.empresas[0]);
-      audit('empresa.configurar', `${nombre} · RNC ${rnc || '-'}`);
-      saveDB();
-      renderAuthGate();
-      renderContext();
-      renderSupervisorArea();
-      toast('Configuración de empresa, logo y bienvenida guardada.');
-    }
-
-    function crearProducto() {
-      if (!supervisorUnlocked) return;
-      const sku = document.getElementById('newProdSku').value.trim();
-      const nombre = document.getElementById('newProdNombre').value.trim();
-      const categoria = document.getElementById('newProdCat').value;
-      const unidad = document.getElementById('newProdUnidad').value.trim() || 'VASO';
-      const precio = Number(document.getElementById('newProdPrecio').value);
-      const costo = Number(document.getElementById('newProdCosto').value) || 0;
-      const stockInicial = Number(document.getElementById('newProdStock').value) || 0;
-      const reorden = Number(document.getElementById('newProdReorden').value) || 5;
-      const maxToppings = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxTop').value ?? 2)));
-      const maxSyrops = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxSyr').value ?? 1)));
-
-      if (!sku || !nombre || !precio) return toast('Completa SKU, nombre y precio.');
-      const prod = {
-        id: 'p-' + Date.now(),
-        sku,
-        nombre,
-        categoria,
-        unidad,
-        precio_venta: precio,
-        costo_promedio: costo,
-        itbis_aplicable: 1,
-        punto_reorden: reorden,
-        max_toppings: maxToppings,
-        max_syrops: maxSyrops,
-        activo: 1
-      };
-      DB.productos.push(prod);
-      enqueueSync('productos', prod);
-
-      if (stockInicial > 0) {
-        moverKardex({
-          productoId: prod.id,
-          almacenId: getAlmacenActual().id,
-          tipoMov: 'entrada_compra',
-          cantidad: stockInicial,
-          costoUnitario: costo,
-          ref: 'ALTA-INICIAL'
-        });
-      }
-
-      document.getElementById('newProdSku').value = '';
-      document.getElementById('newProdNombre').value = '';
-      document.getElementById('newProdPrecio').value = '';
-      document.getElementById('newProdCosto').value = '';
-      audit('producto.crear', `${sku} - ${nombre} · Top:${maxToppings} Syr:${maxSyrops}`);
+      enqueueSync('empresas', emp);
+      audit('empresa.actualizar', `${nombre}${rnc ? ' · RNC ' + rnc : ''}`);
       saveDB();
       renderAll();
-      toast('Producto creado.');
+      toast('Configuración y logo guardados.');
     }
 
-    function retirarProducto(prodId) {
-      if (!supervisorUnlocked) return;
-      const prod = DB.productos.find(p => p.id === prodId);
-      if (!prod) return;
-      prod.activo = 0;
-      DB.cart = DB.cart.filter(i => i.producto_id !== prodId);
-      enqueueSync('productos', prod);
-      audit('producto.retirar', `${prod.sku} - ${prod.nombre}`);
-      saveDB();
-      renderAll();
-      toast(`Producto "${prod.nombre}" retirado.`);
-    }
-
-    function registrarKardexManual() {
-      if (!supervisorUnlocked) return;
-      const productoId = document.getElementById('kardexProdSelect').value;
-      const tipoMov = document.getElementById('kardexTipoMov').value;
-      const cant = Number(document.getElementById('kardexCant').value);
-      const costo = document.getElementById('kardexCosto').value ? Number(document.getElementById('kardexCosto').value) : null;
-      const nota = document.getElementById('kardexNota').value.trim();
-      if (!productoId || !cant || cant <= 0) return toast('Ingresa una cantidad válida.');
-
-      moverKardex({
-        productoId,
-        almacenId: getAlmacenActual().id,
-        tipoMov,
-        cantidad: cant,
-        costoUnitario: costo,
-        ref: nota || 'AJUSTE-MANUAL'
-      });
-      document.getElementById('kardexCant').value = '';
-      document.getElementById('kardexNota').value = '';
-      audit('kardex.ajuste', `${tipoMov} ${cant} (${nota || 'sin nota'})`);
-      saveDB();
-      renderAll();
-      toast('Inventario actualizado.');
-    }
-
-    function crearCliente() {
-      if (!supervisorUnlocked) return;
-      const nombre = document.getElementById('cliNombre').value.trim();
-      const empresa = document.getElementById('cliEmpresa').value.trim();
-      const rnc = document.getElementById('cliRnc').value.trim();
-      if (!nombre) return toast('Ingresa el nombre del cliente.');
-      const cli = { id: 'cli-' + Date.now(), nombre, empresa_cliente: empresa, rnc_cedula: rnc };
-      DB.clientes.push(cli);
-      enqueueSync('clientes', cli);
-      document.getElementById('cliNombre').value = '';
-      document.getElementById('cliEmpresa').value = '';
-      document.getElementById('cliRnc').value = '';
-      audit('cliente.crear', `${nombre} (${rnc || 'sin RNC'})`);
-      saveDB();
-      renderContext();
-      renderSupervisorArea();
-      toast('Cliente guardado.');
-    }
-
-    function applyQuickDiscountPct(pct) {
-      const t = calcTotales();
-      if (t.bruto <= 0) return toast('Agrega productos al pedido antes de aplicar descuento.');
-      const descVal = Number(((t.bruto * Number(pct || 0)) / 100).toFixed(2));
-      document.getElementById('posDescuento').value = descVal;
-      renderCart();
-      toast(`Descuento del ${pct}% aplicado (${fmt(descVal)}).`);
-    }
-
-    function reimprimirUltimaFactura() {
-      const lastVenta = DB.ventas.find(v => v.estado === 'completada') || DB.ventas[0];
-      if (!lastVenta) return toast('Aún no hay facturas emitidas para reimprimir.');
-      abrirTicketModal(lastVenta);
-    }
-
-    function autoFillExactCashDenoms() {
-      const trn = getTurnoAbiertoGlobal();
-      if (!trn) return toast('No hay turno abierto.');
-      let remaining = Math.max(0, Math.round(Number(trn.efectivo_esperado || 0)));
-      document.querySelectorAll('.denom-input').forEach(inp => {
-        const denom = Number(inp.dataset.denom);
-        if (!denom || denom <= 0) {
-          inp.value = 0;
-          return;
-        }
-        const count = Math.floor(remaining / denom);
-        remaining = remaining - (count * denom);
-        inp.value = count;
-      });
-      calcArqueo();
-      toast('Conteo autocompletado con el efectivo esperado.');
-    }
-
-    function clearAllDenoms() {
-      document.querySelectorAll('.denom-input').forEach(inp => { inp.value = 0; });
-      calcArqueo();
-      toast('Conteo de billetes y monedas reiniciado.');
-    }
-
-    function exportarRespaldoJson() {
-      syncSessionStateToDB();
+    function exportBackupJson() {
       const payload = {
-        app: 'BreakPOS',
-        version: 'v16',
-        developer: DEVELOPER_BRAND,
         exported_at: new Date().toISOString(),
+        app: 'BreakPOS v17',
+        developer: DEVELOPER_BRAND,
         data: DB
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `breakpos-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      audit('respaldo.exportar_json', 'Respaldo completo descargado');
-      saveDB();
+      a.remove();
+      URL.revokeObjectURL(url);
       toast('Respaldo JSON descargado.');
     }
 
-    function importarRespaldoJson(e) {
-      const file = e.target.files?.[0];
+    function importBackupJson(evt) {
+      const file = evt.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || '{}'));
-          const restored = parsed?.data && Array.isArray(parsed.data.productos) ? parsed.data : parsed;
-          if (!restored || !Array.isArray(restored.productos) || !Array.isArray(restored.usuarios)) {
-            return toast('El archivo de respaldo no tiene una estructura válida de BreakPOS.');
+          const nextData = parsed.data && parsed.data.empresas ? parsed.data : parsed;
+          if (!nextData || !Array.isArray(nextData.empresas) || !Array.isArray(nextData.productos)) {
+            throw new Error('Formato de respaldo no válido');
           }
-          DB = restored;
-          sessionAuthenticated = false;
-          supervisorUnlocked = false;
+          DB = nextData;
+          if (!Array.isArray(DB.gastos_menores)) DB.gastos_menores = [];
+          if (!Array.isArray(DB.monthly_winners)) DB.monthly_winners = [];
+          if (!Array.isArray(DB.deliveryOrders)) DB.deliveryOrders = [];
+          if (!Array.isArray(DB.duplicateAlerts)) DB.duplicateAlerts = [];
           saveDB();
           renderAll();
-          renderAuthGate('Respaldo Restaurado', 'Inicia sesión para continuar operando con los datos importados.');
-          toast('Respaldo restaurado correctamente.');
+          toast('Respaldo importado y aplicado correctamente.');
         } catch (err) {
-          toast('Error al leer el archivo JSON de respaldo.');
+          toast('No se pudo importar: el archivo JSON no es válido.');
         } finally {
-          e.target.value = '';
+          evt.target.value = '';
         }
       };
       reader.readAsText(file);
     }
 
-    function bindEvents() {
-      document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
-      document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
-      document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer(false));
+    function crearCliente() {
+      const nombre = document.getElementById('cliNombre').value.trim();
+      const empresaCliente = document.getElementById('cliEmpresa').value.trim();
+      const rnc = document.getElementById('cliRnc').value.trim();
+      if (!nombre && !empresaCliente) return toast('Nombre o empresa requerido.');
 
-      document.querySelectorAll('.nav-item-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      document.getElementById('btnSupSubmenu').addEventListener('click', (e) => {
-        e.stopPropagation();
-        document.getElementById('supSubdrawer').classList.toggle('open');
-      });
-      document.querySelectorAll('.sup-sub-btn').forEach(btn => {
-        btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.supsec));
-      });
-      document.addEventListener('click', (e) => {
-        const sub = document.getElementById('supSubdrawer');
-        const btn = document.getElementById('btnSupSubmenu');
-        if (sub && sub.classList.contains('open') && !sub.contains(e.target) && !btn.contains(e.target)) {
-          sub.classList.remove('open');
-        }
-      });
-
-      document.getElementById('btnGateOpenShift').addEventListener('click', submitGateOpenShift);
-      document.getElementById('gatePinInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') submitGateOpenShift();
-      });
-      document.getElementById('gateMontoCajaInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') submitGateOpenShift();
-      });
-
-      document.getElementById('btnSwitchUserGate').addEventListener('click', openSwitchUserModal);
-      document.getElementById('btnCloseSwitchModal').addEventListener('click', closeSwitchUserModal);
-      document.getElementById('btnCancelSwitchModal').addEventListener('click', closeSwitchUserModal);
-      document.getElementById('btnConfirmSwitchUser').addEventListener('click', confirmSwitchUserModal);
-      document.getElementById('switchUserPinInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') confirmSwitchUserModal();
-      });
-
-      document.getElementById('btnCloseVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
-      document.getElementById('btnCancelVerifonModal').addEventListener('click', () => closeVerifonPopup(true));
-      document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
-      document.getElementById('verifonPopupInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          e.stopPropagation();
-          confirmVerifonAndFinalizeSale();
-        }
-      });
-
-      document.getElementById('btnOpenFixPayModal').addEventListener('click', () => openFixPaymentModal());
-      document.getElementById('btnCloseFixPayModal').addEventListener('click', closeFixPaymentModal);
-      document.getElementById('btnCancelFixPayModal').addEventListener('click', closeFixPaymentModal);
-      document.getElementById('fixPayVentaSelect').addEventListener('change', updateFixPayPreview);
-      document.getElementById('btnConfirmFixPay').addEventListener('click', confirmFixPaymentToCard);
-      document.getElementById('fixPayVerifonInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') confirmFixPaymentToCard();
-      });
-
-      document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
-      document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
-      document.getElementById('btnSaveModModal').addEventListener('click', saveItemOptionsModal);
-      document.getElementById('modCustomInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') saveItemOptionsModal();
-      });
-
-      document.getElementById('posSearch').addEventListener('input', renderCatalogo);
-      document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
-      document.getElementById('posCliente').addEventListener('change', () => {
-        if (document.getElementById('posTipoEcf').value === 'E31') syncClienteFieldsFromSelect();
-      });
-      document.getElementById('posDescuento').addEventListener('input', renderCart);
-      document.getElementById('payRecibido').addEventListener('input', () => {
-        updateDevolver();
-        renderQuickReferenceAmounts();
-      });
-      document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
-      document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
-      document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
-        DB.cart = [];
-        document.getElementById('payRecibido').value = 0;
-        saveDB();
-        renderCart();
-      });
-
-      document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesaPendiente);
-      document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
-        document.getElementById('mesasPopPanel').classList.toggle('open');
-      });
-      document.getElementById('btnCloseMesasPop').addEventListener('click', () => {
-        document.getElementById('mesasPopPanel').classList.remove('open');
-      });
-
-      document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
-      document.getElementById('btnRegistrarGastoMenor').addEventListener('click', registrarGastoMenor);
-      document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
-      document.getElementById('btnClearDeliveryOrders').addEventListener('click', clearDeliveryOrdersHistory);
-
-      document.getElementById('btnUnlockSupervisor').addEventListener('click', unlockSupervisor);
-      document.getElementById('supPinInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') unlockSupervisor();
-      });
-      document.getElementById('btnLockSupervisor').addEventListener('click', lockSupervisor);
-      document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
-      document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
-      document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
-        if (!supervisorUnlocked) return;
-        DB.duplicateAlerts = [];
-        saveDB();
-        renderSupervisorArea();
-        toast('Alertas de duplicados limpiadas.');
-      });
-      document.getElementById('btnJumpDupAlerts').addEventListener('click', () => selectSupervisorSection('alertas_duplicados'));
-
-      document.getElementById('supSucursal').addEventListener('change', (e) => {
-        if (!supervisorUnlocked) return;
-        DB.ctx.sucursal_id = e.target.value;
-        const cajas = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
-        DB.ctx.caja_id = cajas[0]?.id || '';
-        saveDB();
-        renderAll();
-      });
-      document.getElementById('supCaja').addEventListener('change', (e) => {
-        if (!supervisorUnlocked) return;
-        DB.ctx.caja_id = e.target.value;
-        saveDB();
-        renderAll();
-      });
-
-      document.getElementById('btnAddPayMethod').addEventListener('click', addPayMethod);
-      document.getElementById('btnAddEmpleado').addEventListener('click', addEmpleado);
-      document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileChange);
-      document.getElementById('btnRemoveLogo').addEventListener('click', removeLogoDraft);
-      document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarConfigEmpresa);
-      document.getElementById('btnResetDemoData')?.addEventListener('click', () => {
-        if (!supervisorUnlocked) return;
-        if (!confirm('¿Seguro que deseas borrar ventas, turnos, gastos, alertas y reiniciar las secuencias NCF a 1? Se conservarán empresa, empleados, productos y métodos de pago.')) return;
-
-        DB.ventas = [];
-        DB.turnos_caja = [];
-        DB.gastos_menores = [];
-        DB.duplicateAlerts = [];
-        DB.deliveryOrders = [];
-        DB.kardex_movimientos = [];
-        DB.cotizaciones = [];
-        DB.cart = [];
-        DB.syncQueue = [];
-        DB.secuencias_ncf.forEach(s => { s.secuencia_actual = 1; });
-        DB.auditoria = [{
-          ts: Date.now(),
-          usuario: 'Supervisor',
-          accion: 'sistema.reset_produccion',
-          detalle: 'Datos operativos reiniciados para puesta en producción'
-        }];
-
-        sessionAuthenticated = false;
-        supervisorUnlocked = false;
-        saveDB();
-        renderAll();
-        renderAuthGate('Sistema listo para producción', 'Inicia el primer turno con el fondo real de caja.');
-        toast('Datos de prueba eliminados. Sistema listo para producción.');
-      });
-      document.getElementById('btnCrearProducto').addEventListener('click', crearProducto);
-      document.getElementById('btnRegistrarKardex').addEventListener('click', registrarKardexManual);
-      document.getElementById('btnCrearCliente').addEventListener('click', crearCliente);
-
-      document.getElementById('btnToggleOffline').addEventListener('click', () => {
-        DB.online = !DB.online;
-        saveDB();
-        renderAuthGate();
-        toast(DB.online ? 'Conexión restaurada (Online).' : 'Modo Offline activado.');
-        if (DB.online) flushSync(true);
-      });
-      document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
-
-      document.getElementById('btnAutoFillExactCash')?.addEventListener('click', autoFillExactCashDenoms);
-      document.getElementById('btnClearDenoms')?.addEventListener('click', clearAllDenoms);
-      document.getElementById('btnExportBackupJson')?.addEventListener('click', exportarRespaldoJson);
-      document.getElementById('inputImportBackupJson')?.addEventListener('change', importarRespaldoJson);
-
-      window.addEventListener('keydown', (e) => {
-        if (!sessionAuthenticated) return;
-        if (e.key === 'F2') {
-          e.preventDefault();
-          switchTab('cobros');
-          document.getElementById('posSearch').focus();
-        } else if (e.key === 'F4') {
-          e.preventDefault();
-          switchTab('cobros');
-          setMontoExacto();
-        } else if (e.key === 'Escape') {
-          closeItemOptionsModal();
-          closeSwitchUserModal();
-          closeFixPaymentModal();
-        }
-      });
+      const cli = {
+        id: 'cli-' + Date.now(),
+        nombre: nombre || empresaCliente,
+        empresa_cliente: empresaCliente,
+        rnc_cedula: rnc
+      };
+      DB.clientes.unshift(cli);
+      document.getElementById('cliNombre').value = '';
+      document.getElementById('cliEmpresa').value = '';
+      document.getElementById('cliRnc').value = '';
+      enqueueSync('clientes', cli);
+      audit('cliente.crear', `${cli.nombre} (${rnc || 'Sin RNC'})`);
+      saveDB();
+      renderAll();
+      toast('Cliente guardado.');
     }
 
     function renderAll() {
@@ -6163,93 +6087,237 @@
       renderCart();
       renderMesasPendientes();
       renderCierreTurno();
-      renderGastosMenoresTurno();
       renderHistorialVentas();
       renderDeliveryOrdersPanel();
       renderSupervisorArea();
     }
 
-    function restorePersistedSessionState() {
-      const savedSession = DB.session || {};
-      const trnAbierto = getTurnoAbierto(DB.ctx.caja_id);
-      const usrActual = DB.usuarios.find(u => u.id === DB.ctx.usuario_id);
-      const esSup = Boolean(usrActual && isSupervisorRole(usrActual.rol));
+    document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
+    document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
+    document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer(false));
+    document.querySelectorAll('.nav-item-btn, .qnav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
 
-      if (savedSession.authenticated && (trnAbierto || esSup)) {
-        if (trnAbierto) {
-          DB.ctx.usuario_id = trnAbierto.usuario_id || DB.ctx.usuario_id;
-        }
-        sessionAuthenticated = true;
-        supervisorUnlocked = esSup ? true : Boolean(savedSession.supervisorUnlocked);
-        activeSupSection = SUP_SECTIONS[savedSession.activeSupSection] ? savedSession.activeSupSection : 'ventas_emp';
-      } else {
-        sessionAuthenticated = false;
-        supervisorUnlocked = false;
-        activeSupSection = 'ventas_emp';
+    document.getElementById('btnToggleOrderAdv').addEventListener('click', () => {
+      const drawer = document.getElementById('orderAdvDrawer');
+      const isOpen = drawer.classList.toggle('open');
+      document.getElementById('btnToggleOrderAdv').textContent = isOpen
+        ? 'Cliente / Comprobante / Desc. ▴'
+        : 'Cliente / Comprobante / Desc. ▾';
+    });
+
+    document.getElementById('btnSupSubmenu').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('supSubdrawer').classList.toggle('open');
+    });
+    document.querySelectorAll('.sup-sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.supsec));
+    });
+    document.addEventListener('click', (e) => {
+      const wrap = document.querySelector('.sup-menu-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        document.getElementById('supSubdrawer').classList.remove('open');
       }
-    }
+    });
 
-    renderDenoms();
-    bindEvents();
-    restorePersistedSessionState();
-    renderAll();
-    renderAuthGate();
-    if (sessionAuthenticated) {
-      switchTab(DB.session?.activeTab || 'cobros');
-    }
-    if (DB.online && DB.syncQueue.length > 0) {
-      flushSync(true);
-    }
+    document.getElementById('btnGateOpenShift').addEventListener('click', submitGateOpenShift);
+    document.getElementById('gatePinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitGateOpenShift();
+    });
+    document.getElementById('gateMontoCajaInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitGateOpenShift();
+    });
 
-    const DEFAULT_EMP_VIEW_LABELS = [
-      { key: 'puesto_1', label: 'Puesto 1', value: 'Caja Principal' },
-      { key: 'puesto_2', label: 'Puesto 2', value: 'Barra / Heladería' },
-      { key: 'puesto_3', label: 'Puesto 3', value: 'Salón / Mesas M1–M6' },
-      { key: 'puesto_4', label: 'Puesto 4', value: 'PedidosYa / Uber Eats' }
-    ];
-
-    function getEmpViewLabels() {
-      if (!Array.isArray(DB.emp_view_labels) || !DB.emp_view_labels.length) {
-        DB.emp_view_labels = DEFAULT_EMP_VIEW_LABELS.map(x => ({ ...x }));
-      }
-      return DB.emp_view_labels;
-    }
-
-    function renderEmpLabelsEditor() {
-      const wrap = document.getElementById('supEmpLabelsEditor');
-      if (!wrap) return;
-      const items = getEmpViewLabels();
-      wrap.innerHTML = items.map(it => `
-        <div class="row-flex" style="margin-bottom:8px;">
-          <span class="muted mono" style="min-width:85px;">${escapeHtml(it.label)}</span>
-          <input type="text" data-emp-key="${escapeHtml(it.key)}" value="${escapeHtml(it.value)}" style="flex:1; min-width:200px;" />
-        </div>
-      `).join('');
-    }
-
-    function saveEmpLabelsFromSupervisor() {
-      if (!supervisorUnlocked) return;
-      const current = getEmpViewLabels();
-      document.querySelectorAll('#supEmpLabelsEditor [data-emp-key]').forEach(inp => {
-        const k = inp.getAttribute('data-emp-key');
-        const found = current.find(x => x.key === k);
-        if (found && inp.value.trim()) found.value = inp.value.trim();
-      });
-      audit('empleado.nombres_visibles', 'Nombres del área de empleado actualizados');
-      saveDB();
-      renderAll();
-      toast('Nombres del área de empleado guardados.');
-    }
-
-    document.getElementById('btnSaveEmpLabels')?.addEventListener('click', saveEmpLabelsFromSupervisor);
-    document.getElementById('btnLogoutSession')?.addEventListener('click', () => {
-      audit('sesion.cerrar', 'Sesión cerrada manualmente');
+    document.getElementById('btnLogoutSession').addEventListener('click', () => {
       lockForNextUser(
-        'Sesión Cerrada',
-        'Ingresa tu usuario, contraseña y monto en caja para volver a operar.'
+        'Sesión Cerrada · Ingresar Usuario',
+        'Ingresa tu usuario y contraseña para continuar operando en BreakPOS.'
       );
     });
 
+    document.getElementById('btnCloseVerifonModal').addEventListener('click', closeVerifonPopup);
+    document.getElementById('btnCancelVerifonModal').addEventListener('click', closeVerifonPopup);
+    document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
+    document.getElementById('verifonPopupInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmVerifonAndFinalizeSale();
+    });
+
+    document.getElementById('btnOpenFixPayModal').addEventListener('click', () => openFixPaymentModal());
+    document.getElementById('btnCloseFixPayModal').addEventListener('click', closeFixPaymentModal);
+    document.getElementById('btnCancelFixPayModal').addEventListener('click', closeFixPaymentModal);
+    document.getElementById('fixPayVentaSelect').addEventListener('change', updateFixPayPreview);
+    document.getElementById('btnConfirmFixPay').addEventListener('click', confirmFixPaymentToCard);
+    document.getElementById('fixPayVerifonInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmFixPaymentToCard();
+    });
+
+    document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
+    document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
+    document.getElementById('btnSaveModModal').addEventListener('click', saveItemOptionsModal);
+    document.getElementById('modCustomInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveItemOptionsModal();
+    });
+
+    document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
+      document.getElementById('mesasPopPanel').classList.toggle('open');
+    });
+    document.getElementById('btnCloseMesasPop').addEventListener('click', () => {
+      document.getElementById('mesasPopPanel').classList.remove('open');
+    });
+
+    document.getElementById('btnUnlockSupervisor').addEventListener('click', unlockSupervisorArea);
+    document.getElementById('supPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlockSupervisorArea();
+    });
+    document.getElementById('btnLockSupervisor').addEventListener('click', lockSupervisorArea);
+    document.getElementById('btnCerrarMesManual').addEventListener('click', cerrarCorteDia30Manual);
+
+    document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
+    document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
+      DB.duplicateAlerts = [];
+      saveDB();
+      renderSupervisorArea();
+      toast('Alertas de duplicados limpiadas.');
+    });
+    document.getElementById('btnJumpDupAlerts').addEventListener('click', () => {
+      selectSupervisorSection('alertas_duplicados');
+    });
+
+    document.getElementById('supSucursal').addEventListener('change', e => {
+      DB.ctx.sucursal_id = e.target.value;
+      saveDB();
+      renderAll();
+    });
+    document.getElementById('supCaja').addEventListener('change', e => {
+      DB.ctx.caja_id = e.target.value;
+      saveDB();
+      renderAll();
+    });
+    document.getElementById('btnAddPayMethod').addEventListener('click', agregarMetodoPago);
+    document.getElementById('btnAddEmpleado').addEventListener('click', agregarEmpleado);
+    document.getElementById('btnSaveEmpLabels').addEventListener('click', guardarNombresAreaEmpleado);
+    document.getElementById('btnRegistrarGastoMenor').addEventListener('click', registrarGastoMenor);
+
+    document.getElementById('posSearch').addEventListener('input', renderCatalogo);
+    document.getElementById('posDescuento').addEventListener('input', renderCart);
+    document.getElementById('payRecibido').addEventListener('input', () => {
+      updateDevolver();
+      renderQuickReferenceAmounts();
+    });
+    document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
+    document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
+    document.getElementById('posCliente').addEventListener('change', syncClienteFieldsFromSelect);
+    document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
+    document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
+    document.getElementById('btnClearDeliveryOrders').addEventListener('click', clearDeliveryOrdersHistory);
+
+    document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
+    document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesaPendiente);
+    document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
+      DB.cart = [];
+      document.getElementById('posDescuento').value = 0;
+      document.getElementById('payRecibido').value = 0;
+      document.getElementById('payDevolver').value = fmt(0);
+      saveDB();
+      renderCart();
+    });
+    document.getElementById('btnAutoFillExactCash').addEventListener('click', autoFillExactCashDenoms);
+    document.getElementById('btnClearDenoms').addEventListener('click', clearDenomInputs);
+    document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
+    document.getElementById('btnCrearProducto').addEventListener('click', crearProducto);
+    document.getElementById('btnRegistrarKardex').addEventListener('click', registrarKardexManual);
+    document.getElementById('cfgLogoFileInput').addEventListener('change', handleLogoFileChange);
+    document.getElementById('btnRemoveLogo').addEventListener('click', removeDraftLogo);
+    document.getElementById('btnGuardarEmpresa').addEventListener('click', guardarEmpresa);
+    document.getElementById('btnExportBackupJson').addEventListener('click', exportBackupJson);
+    document.getElementById('inputImportBackupJson').addEventListener('change', importBackupJson);
+    document.getElementById('btnCrearCliente').addEventListener('click', crearCliente);
+
+    document.getElementById('btnResetDemoData').addEventListener('click', () => {
+      if (!confirm('¿Reiniciar todos los datos de prueba (ventas, turnos, clientes y secuencias) para iniciar en producción?')) return;
+      const empActual = DB.empresas[0];
+      const usuariosActuales = DB.usuarios;
+      const sucursalesActuales = DB.sucursales;
+      const cajasActuales = DB.cajas;
+      const productosActuales = DB.productos;
+      const welcomeActual = DB.welcome_message;
+      localStorage.removeItem(STORAGE_KEY);
+      DB = seedData();
+      if (empActual) DB.empresas[0] = empActual;
+      if (usuariosActuales?.length) DB.usuarios = usuariosActuales;
+      if (sucursalesActuales?.length) DB.sucursales = sucursalesActuales;
+      if (cajasActuales?.length) DB.cajas = cajasActuales;
+      if (productosActuales?.length) {
+        DB.productos = productosActuales;
+        const almId = DB.almacenes[0]?.id || 'alm-1';
+        DB.existencias = productosActuales.map(p => ({ almacen_id: almId, producto_id: p.id, cantidad: 0 }));
+      }
+      if (welcomeActual) DB.welcome_message = welcomeActual;
+      supervisorUnlocked = true;
+      sessionAuthenticated = true;
+      activeSupSection = 'empresa_bienvenida';
+      currentActiveTab = 'supervisor';
+      saveDB();
+      renderAll();
+      toast('Sistema reiniciado y listo para producción.');
+    });
+
+    document.getElementById('btnToggleOffline').addEventListener('click', () => {
+      DB.online = !DB.online;
+      saveDB();
+      if (DB.online) {
+        toast('Conexión restaurada. Sincronizando...');
+        flushSync();
+      } else {
+        toast('Modo Offline activado.');
+      }
+    });
+    document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
+
+    document.addEventListener('keydown', (e) => {
+      if (!sessionAuthenticated) return;
+      if (e.key === 'F2') {
+        e.preventDefault();
+        switchTab('cobros');
+        document.getElementById('posSearch').focus();
+      }
+      if (e.key === 'Escape') {
+        document.getElementById('mesasPopPanel').classList.remove('open');
+        document.getElementById('supSubdrawer').classList.remove('open');
+        closeItemOptionsModal();
+        closeVerifonPopup();
+        closeFixPaymentModal();
+        cerrarTicketModal();
+        cerrarCierreTicketModal();
+      }
+    });
+
+    // Restaurar sesión y sección activa al refrescar
+    checkAndArchiveMonthlyCorte30();
+    renderDenoms();
+    updateEcfVisibility();
+    setOrderChannel('Local');
+
+    const savedSession = DB.session || {};
+    const turnoAbiertoAlCargar = getTurnoAbiertoGlobal();
+    if (savedSession.authenticated && (turnoAbiertoAlCargar || savedSession.supervisorUnlocked)) {
+      sessionAuthenticated = true;
+      supervisorUnlocked = Boolean(savedSession.supervisorUnlocked);
+      activeSupSection = SUP_SECTIONS[savedSession.activeSupSection] ? savedSession.activeSupSection : 'ventas_emp';
+      currentActiveTab = savedSession.activeTab || 'cobros';
+      renderAuthGate();
+      renderAll();
+      switchTab(currentActiveTab);
+    } else {
+      sessionAuthenticated = false;
+      supervisorUnlocked = false;
+      renderAll();
+      renderAuthGate(
+        'Inicio de Sesión y Apertura de Turno',
+        'Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.'
+      );
+    }
   </script>
 </body>
 </html>
