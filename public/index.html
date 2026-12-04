@@ -2732,7 +2732,6 @@
     const EXTRA_TOPPING_UNIT_PRICE = 40;
     const EXTRA_SYROP_UNIT_PRICE = 35;
 
-    /* Directorio local + caché RNC República Dominicana para autocompletado instantáneo */
     const KNOWN_RD_RNC_DIRECTORY = {
       '101000018': 'CERVECERIA NACIONAL DOMINICANA S A',
       '101012873': 'CLARO DOMINICANA (COMPANIA DOMINICANA DE TELEFONOS S A)',
@@ -3182,7 +3181,6 @@
       return getTurnoAbierto(DB.ctx.caja_id) || DB.turnos_caja.find(t => t.estado === 'abierto') || null;
     }
 
-    /* Solo registra errores graves o importantes en el turno */
     function registrarErrorTurno(motivo, detalle, esGrave = false) {
       if (!esGrave) return;
       const trn = getTurnoAbiertoGlobal();
@@ -3198,7 +3196,6 @@
       renderContext();
     }
 
-    /* Búsqueda automática de empresa por RNC / Cédula (RD) */
     function normalizeRncDigits(raw) {
       return String(raw || '').replace(/\D/g, '');
     }
@@ -3212,7 +3209,6 @@
         return null;
       }
 
-      // 1. Buscar en clientes ya guardados en el sistema
       const savedClient = DB.clientes.find(c => normalizeRncDigits(c.rnc_cedula) === digits);
       if (savedClient && (savedClient.empresa_cliente || savedClient.nombre)) {
         const foundName = savedClient.empresa_cliente || savedClient.nombre;
@@ -3224,7 +3220,6 @@
         return foundName;
       }
 
-      // 2. Buscar en caché / directorio RNC RD
       if (DB.rnc_cache && DB.rnc_cache[digits]) {
         const cachedName = DB.rnc_cache[digits];
         if (companyInp) companyInp.value = cachedName;
@@ -3235,7 +3230,6 @@
         return cachedName;
       }
 
-      // 3. Consultar endpoint público DGII / API RNC si hay internet
       if (statusEl) {
         statusEl.style.color = 'var(--accent)';
         statusEl.textContent = 'Consultando RNC...';
@@ -3258,9 +3252,7 @@
             return nombreApi;
           }
         }
-      } catch (e) {
-        // Silencioso en modo offline o CORS; permite ingreso manual
-      }
+      } catch (e) {}
 
       if (statusEl) {
         statusEl.style.color = 'var(--muted)';
@@ -3549,7 +3541,6 @@
       }
       resetAuthAttempts();
 
-      // Si es Supervisor, entra directamente al Área de Supervisor sin tocar el turno abierto del empleado
       if (isSupervisorRole(usr.rol)) {
         DB.ctx.supervisor_id = usr.id;
         sessionAuthenticated = true;
@@ -4469,22 +4460,36 @@
       document.getElementById('iceSyropsHeading').textContent =
         `Syrops (${draftIceSyrops.length}/${modalMaxSyrops} incluidos · +${fmt(EXTRA_SYROP_UNIT_PRICE)} extra)`;
 
-      document.getElementById('iceToppingsWrap').innerHTML = ICE_TOPPINGS.map(t => {
+      document.getElementById('iceToppingsWrap').innerHTML = ICE_TOPPINGS.map((t, idx) => {
         const count = draftIceToppings.filter(x => x === t).length;
         const lastIdx = draftIceToppings.lastIndexOf(t);
         const isOverage = count > 0 && lastIdx >= modalMaxToppings;
         const cls = isOverage ? 'mod-chip extra-charge' : (count > 0 ? 'mod-chip selected' : 'mod-chip');
         const qtyBadge = count > 1 ? ` (x${count})` : '';
-        return `<button type="button" class="${cls}" onclick="toggleIceTopping('${t.replace(/'/g, "\'")}')">${t}${qtyBadge}${isOverage ? ` (+${fmt(EXTRA_TOPPING_UNIT_PRICE)})` : ''}</button>`;
+        return `<button type="button" class="${cls}" data-top-idx="${idx}">${escapeHtml(t)}${qtyBadge}${isOverage ? ` (+${fmt(EXTRA_TOPPING_UNIT_PRICE)})` : ''}</button>`;
       }).join('');
 
-      document.getElementById('iceSyropsWrap').innerHTML = ICE_SYROPS.map(s => {
-        const idx = draftIceSyrops.indexOf(s);
-        const isSelected = idx !== -1;
-        const isOverage = isSelected && idx >= modalMaxSyrops;
+      document.getElementById('iceSyropsWrap').innerHTML = ICE_SYROPS.map((s, idx) => {
+        const foundIdx = draftIceSyrops.indexOf(s);
+        const isSelected = foundIdx !== -1;
+        const isOverage = isSelected && foundIdx >= modalMaxSyrops;
         const cls = isOverage ? 'mod-chip extra-charge' : (isSelected ? 'mod-chip selected' : 'mod-chip');
-        return `<button type="button" class="${cls}" onclick="toggleIceSyrop('${s.replace(/'/g, "\'")}')">${s}${isOverage ? ` (+${fmt(EXTRA_SYROP_UNIT_PRICE)})` : ''}</button>`;
+        return `<button type="button" class="${cls}" data-syr-idx="${idx}">${escapeHtml(s)}${isOverage ? ` (+${fmt(EXTRA_SYROP_UNIT_PRICE)})` : ''}</button>`;
       }).join('');
+
+      document.querySelectorAll('#iceToppingsWrap [data-top-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = ICE_TOPPINGS[Number(btn.dataset.topIdx)];
+          if (t) toggleIceTopping(t);
+        });
+      });
+
+      document.querySelectorAll('#iceSyropsWrap [data-syr-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = ICE_SYROPS[Number(btn.dataset.syrIdx)];
+          if (s) toggleIceSyrop(s);
+        });
+      });
 
       const catalogExtras = getAvailableToppingsAndSyropsExtras();
       const topExtras = catalogExtras.filter(x => x.tipo === 'topping');
@@ -4494,7 +4499,7 @@
         const sel = draftIceExtraIds.includes(ex.id);
         return `
           <button type="button" class="extra-price-chip ${sel ? 'selected' : ''}" onclick="toggleIceExtra('${ex.id}')">
-            <span>${ex.nombre.replace(/^Extra\s+/i, '')}</span>
+            <span>${escapeHtml(ex.nombre.replace(/^Extra\s+/i, ''))}</span>
             <span class="mono">+${fmt(ex.precio)}</span>
           </button>
         `;
@@ -4504,7 +4509,7 @@
         const sel = draftIceExtraIds.includes(ex.id);
         return `
           <button type="button" class="extra-price-chip ${sel ? 'selected' : ''}" onclick="toggleIceExtra('${ex.id}')">
-            <span>${ex.nombre.replace(/^Extra\s+/i, '')}</span>
+            <span>${escapeHtml(ex.nombre.replace(/^Extra\s+/i, ''))}</span>
             <span class="mono">+${fmt(ex.precio)}</span>
           </button>
         `;
@@ -4539,10 +4544,17 @@
 
     function renderModChips() {
       const wrap = document.getElementById('modChipsWrap');
-      wrap.innerHTML = QUICK_MODIFIERS.map(mod => {
+      wrap.innerHTML = QUICK_MODIFIERS.map((mod, idx) => {
         const sel = draftSelectedMods.includes(mod);
-        return `<button type="button" class="mod-chip ${sel ? 'selected' : ''}" onclick="toggleDraftMod('${mod.replace(/'/g, "\'")}')">${mod}</button>`;
+        return `<button type="button" class="mod-chip ${sel ? 'selected' : ''}" data-mod-idx="${idx}">${escapeHtml(mod)}</button>`;
       }).join('');
+
+      wrap.querySelectorAll('[data-mod-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mod = QUICK_MODIFIERS[Number(btn.dataset.modIdx)];
+          if (mod) toggleDraftMod(mod);
+        });
+      });
     }
 
     function toggleDraftMod(mod) {
@@ -4671,9 +4683,9 @@
               <div class="order-item-top">
                 <div>
                   <span class="mono" style="color:var(--accent); font-weight:800; margin-right:5px;">${it.cantidad}x</span>
-                  <b>${it.nombre}</b>
+                  <b>${escapeHtml(it.nombre)}</b>
                   <span class="muted mono" style="margin-left:6px;">${fmt(it.precio_unitario)}${extraTag}</span>
-                  ${it.opciones ? `<div class="order-item-mods">${it.opciones}</div>` : ''}
+                  ${it.opciones ? `<div class="order-item-mods">${escapeHtml(it.opciones)}</div>` : ''}
                 </div>
                 <div class="mono" style="font-weight:800; font-size:13.5px;">${fmt(lineTotal)}</div>
               </div>
@@ -4957,15 +4969,13 @@
       const monto = Number(document.getElementById('gastoMontoInput')?.value || 0);
       const origen = document.getElementById('gastoOrigenSelect')?.value || 'caja';
 
-      if (!concepto) return toast('Ingresa el concepto del gasto.');
-      if (isNaN(monto) || monto <= 0) return toast('Ingresa un monto mayor a 0.');
+      if (!concepto) return toast('Escribe el concepto del gasto menor.');
+      if (isNaN(monto) || monto <= 0) return toast('Ingresa un monto válido mayor a 0.');
 
       const gasto = {
         id: 'gst-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
         turno_id: trn.id,
-        usuario_id: trn.usuario_id || DB.ctx.usuario_id,
-        sucursal_id: DB.ctx.sucursal_id,
-        caja_id: DB.ctx.caja_id,
+        usuario_id: DB.ctx.usuario_id,
         concepto,
         categoria,
         monto: Number(monto.toFixed(2)),
@@ -4981,112 +4991,104 @@
       }
 
       enqueueSync('gastos_menores', gasto);
-      audit('gasto_menor.registrar', `${concepto} (${categoria}) · ${fmt(gasto.monto)} · ${origen}`);
+      audit('gasto_menor.registrar', `${concepto} (${fmt(gasto.monto)}) · ${origen === 'caja' ? 'Sale de caja' : 'Caja chica'}`);
+
       document.getElementById('gastoConceptoInput').value = '';
       document.getElementById('gastoMontoInput').value = '';
       saveDB();
-      renderAll();
-      toast(`Gasto menor registrado (${fmt(gasto.monto)}).`);
+      renderSupervisorArea();
+      renderCierreTurno();
+      toast('Gasto menor registrado.');
     }
 
     function eliminarGastoMenor(gastoId) {
       const idx = (DB.gastos_menores || []).findIndex(g => g.id === gastoId);
       if (idx === -1) return;
       const g = DB.gastos_menores[idx];
-      const trn = DB.turnos_caja.find(t => t.id === g.turno_id && t.estado === 'abierto');
-      if (trn && g.origen === 'caja') {
-        trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) + Number(g.monto || 0)).toFixed(2));
+      if (g.origen === 'caja') {
+        const trn = DB.turnos_caja.find(t => t.id === g.turno_id && t.estado === 'abierto') || getTurnoAbiertoGlobal();
+        if (trn) {
+          trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) + Number(g.monto || 0)).toFixed(2));
+        }
       }
       DB.gastos_menores.splice(idx, 1);
-      audit('gasto_menor.eliminar', `${g.concepto} · ${fmt(g.monto)}`);
+      audit('gasto_menor.eliminar', `${g.concepto} (${fmt(g.monto)})`);
       saveDB();
-      renderAll();
+      renderSupervisorArea();
+      renderCierreTurno();
       toast('Gasto menor eliminado.');
     }
 
-    function renderGastosMenoresTurno() {
-      const body = document.getElementById('gastosMenoresTurnoBody');
-      const pill = document.getElementById('gastosTurnoTotalPill');
-      if (!body || !pill) return;
-      const trn = getTurnoAbiertoGlobal();
-      const gastos = (DB.gastos_menores || []).filter(g => !trn || g.turno_id === trn.id);
-      const totalGastos = gastos.reduce((acc, g) => acc + Number(g.monto || 0), 0);
-      pill.textContent = `Gastos: ${fmt(totalGastos)}`;
-
-      if (!gastos.length) {
-        body.innerHTML = `<tr><td colspan="6" class="muted">No hay gastos menores registrados en este turno.</td></tr>`;
-        return;
-      }
-      body.innerHTML = gastos.map(g => {
-        const hora = new Date(g.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const origenTxt = g.origen === 'caja' ? 'Sale de Caja' : 'Caja Chica';
-        return `
-          <tr>
-            <td class="mono">${hora}</td>
-            <td><b>${escapeHtml(g.concepto)}</b></td>
-            <td>${escapeHtml(g.categoria)}</td>
-            <td><span class="pill ${g.origen === 'caja' ? 'warn' : 'ok'}">${origenTxt}</span></td>
-            <td class="right mono">${fmt(g.monto)}</td>
-            <td class="right"><button type="button" class="small danger" onclick="eliminarGastoMenor('${g.id}')">✕</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
     function exportarReporteRapido(tipo) {
-      const emp = DB.empresas[0] || { rnc: '131998877', nombre_comercial: 'Empresa Cliente' };
-      const now = new Date();
-      const periodo = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const emp = DB.empresas[0] || {};
+      const rncEmp = emp.rnc || '';
+      const nomEmp = emp.nombre_comercial || emp.razon_social || 'Empresa';
       let csv = '';
-      let filename = '';
+      let filename = `reporte_${tipo}.csv`;
 
-      if (tipo === '607') {
-       const ventasValidas = DB.ventas.filter(v => v.estado === 'completada' && v.tipo_ecf !== 'E34');
-        const rows = [['RNC_Cedula', 'Tipo_Id', 'NCF', 'NCF_Modificado', 'Fecha_Comprobante', 'Monto_Facturado', 'ITBIS_Facturado', 'Forma_Pago']];
-        ventasValidas.forEach(v => {
-          const rnc = (v.cliente_rnc || '').replace(/\D/g, '');
-          const tipoId = rnc.length === 9 ? '1' : (rnc.length === 11 ? '2' : '3');
-          const d = new Date(v.created_at);
-          const fecha = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-          const forma = v.es_efectivo ? '01' : (v.es_tarjeta ? '02' : '03');
-          rows.push([rnc || '000000000', tipoId, v.ncf, '', fecha, Number(v.subtotal || 0).toFixed(2), Number(v.itbis || 0).toFixed(2), forma]);
+      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+      if (tipo === '606') {
+        filename = `DGII_606_Gastos_${new Date().toISOString().slice(0, 10)}.csv`;
+        const rows = [['RNC_Empresa', 'Fecha', 'Concepto', 'Categoria', 'Origen', 'Monto_RD$']];
+        (DB.gastos_menores || []).forEach(g => {
+          rows.push([rncEmp, formatThermalDate(g.created_at), g.concepto, g.categoria, g.origen, Number(g.monto || 0).toFixed(2)]);
         });
-        csv = rows.map(r => r.join(',')).join('\n');
-        filename = `DGII_607_${emp.rnc || 'RNC'}_${periodo}.csv`;
-      } else if (tipo === '606') {
-        const gastos = DB.gastos_menores || [];
-        const rows = [['RNC_Proveedor', 'Concepto', 'Categoria', 'Fecha', 'Monto_Total', 'Origen_Fondos']];
-        gastos.forEach(g => {
-          const d = new Date(g.created_at);
-          const fecha = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-          rows.push([emp.rnc || '000000000', `"${(g.concepto || '').replace(/"/g, '""')}"`, `"${g.categoria}"`, fecha, Number(g.monto || 0).toFixed(2), g.origen]);
+        csv = rows.map(r => r.map(escCsv).join(',')).join('\n');
+      } else if (tipo === '607') {
+        filename = `DGII_607_Ventas_${new Date().toISOString().slice(0, 10)}.csv`;
+        const rows = [['RNC_Empresa', 'Fecha', 'Tipo_eCF', 'NCF', 'Cliente', 'RNC_Cliente', 'Metodo_Pago', 'Subtotal_RD$', 'ITBIS_RD$', 'Total_RD$', 'Estado']];
+        DB.ventas.forEach(v => {
+          rows.push([
+            rncEmp,
+            formatThermalDate(v.created_at),
+            v.tipo_ecf,
+            v.ncf,
+            v.cliente_nombre || 'CONSUMIDOR FINAL',
+            v.cliente_rnc || '',
+            v.metodo_pago_nombre || '',
+            Number(v.subtotal || 0).toFixed(2),
+            Number(v.itbis || 0).toFixed(2),
+            Number(v.total || 0).toFixed(2),
+            v.estado
+          ]);
         });
-       csv = rows.map(r => r.join(',')).join('\n');
-        filename = `DGII_606_${emp.rnc || 'RNC'}_${periodo}.csv`;
+        csv = rows.map(r => r.map(escCsv).join(',')).join('\n');
       } else if (tipo === '608') {
-        const anuladas = DB.ventas.filter(v => v.estado !== 'completada' || v.tipo_ecf === 'E34');
-        const rows = [['NCF', 'Tipo_eCF', 'Fecha_Comprobante', 'Motivo_Anulacion_NC', 'Monto']];
-        anuladas.forEach(v => {
-          const d = new Date(v.created_at);
-          const fecha = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-          rows.push([v.ncf, v.tipo_ecf, fecha, v.tipo_ecf === 'E34' ? '04_Nota_Credito' : '02_Errores_Impresion', Number(v.total || 0).toFixed(2)]);
+        filename = `DGII_608_Anulados_NC_${new Date().toISOString().slice(0, 10)}.csv`;
+        const rows = [['RNC_Empresa', 'Fecha', 'Tipo_eCF', 'NCF', 'NCF_Modificado', 'Monto_RD$', 'Motivo']];
+        DB.ventas.filter(v => v.estado === 'anulada' || v.tipo_ecf === 'E34').forEach(v => {
+          rows.push([
+            rncEmp,
+            formatThermalDate(v.created_at),
+            v.tipo_ecf,
+            v.ncf,
+            v.ncf_modificado || '',
+            Number(v.total || 0).toFixed(2),
+            v.estado === 'anulada' ? 'Factura anulada' : 'Nota de crédito E34'
+          ]);
         });
-        csv = rows.map(r => r.join(',')).join('\n');
-');
-        filename = `DGII_608_${emp.rnc || 'RNC'}_${periodo}.csv`;
+        csv = rows.map(r => r.map(escCsv).join(',')).join('\n');
       } else {
-        const trn = getTurnoAbiertoGlobal() || DB.turnos_caja[0];
-        if (!trn) return toast('No hay datos de turno para exportar.');
+        filename = `Cierre_Turno_${new Date().toISOString().slice(0, 10)}.csv`;
+        const trn = getTurnoAbiertoGlobal() || DB.turnos_caja[0] || {};
         const rows = [
-          ['Turno_ID', 'Empleado_ID', 'Caja_ID', 'Fondo_Inicial', 'Efectivo_Esperado', 'Efectivo_Contado', 'Ventas_Cant', 'Monto_Ventas', 'Tarjeta_Monto'],
-          [trn.id, trn.usuario_id, trn.caja_id, Number(trn.fondo_inicial || 0).toFixed(2), Number(trn.efectivo_esperado || 0).toFixed(2), Number(trn.efectivo_contado || 0).toFixed(2), trn.conteo_ventas || 0, Number(trn.monto_ventas_turno || 0).toFixed(2), Number(trn.monto_tarjeta_turno || 0).toFixed(2)]
+          ['Empresa', 'RNC', 'Turno_ID', 'Fondo_Inicial_RD$', 'Efectivo_Esperado_RD$', 'Ventas_Turno', 'Monto_Ventas_RD$', 'Tarjeta_Monto_RD$'],
+          [
+            nomEmp,
+            rncEmp,
+            trn.id || '',
+            Number(trn.fondo_inicial || 0).toFixed(2),
+            Number(trn.efectivo_esperado || 0).toFixed(2),
+            Number(trn.conteo_ventas || 0),
+            Number(trn.monto_ventas_turno || 0).toFixed(2),
+            Number(trn.monto_tarjeta_turno || 0).toFixed(2)
+          ]
         ];
-        csv = rows.map(r => r.join(',')).join('
-');
-        filename = `Cierre_Turno_${trn.id}.csv`;
+        csv = rows.map(r => r.map(escCsv).join(',')).join('\n');
       }
 
-      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -5094,301 +5096,785 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      audit('reporte.exportar', filename);
-      saveDB();
-      toast(`Reporte descargado: ${filename}`);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`Reporte ${tipo} descargado.`);
     }
 
     function applyQuickDiscountPct(pct) {
-      const rawSubtotal = DB.cart.reduce((sum, it) => sum + (Number(it.cantidad) * Number(it.precio_unitario)), 0);
-      if (rawSubtotal <= 0) return toast('Agrega productos antes de aplicar descuento.');
-      const desc = Number(((rawSubtotal * pct) / 100).toFixed(2));
+      let bruto = 0;
+      for (const it of DB.cart) {
+        bruto += Number(it.cantidad || 0) * Number(it.precio_unitario || 0);
+      }
+      if (bruto <= 0) return toast('Agrega productos primero para aplicar descuento.');
+      const desc = Number(((bruto * pct) / 100).toFixed(2));
       document.getElementById('posDescuento').value = desc;
       renderCart();
-      toast(`Descuento de ${pct}% (${fmt(desc)}) aplicado.`);
+      toast(`Descuento del ${pct}% aplicado (${fmt(desc)}).`);
     }
 
     function reimprimirUltimaFactura() {
-      const ultima = DB.ventas.find(v => v.estado === 'completada') || DB.ventas[0];
-      if (!ultima) return toast('Aún no hay facturas emitidas.');
-      abrirTicketModal(ultima);
+      const last = DB.ventas.find(v => v.estado === 'completada') || DB.ventas[0];
+      if (!last) return toast('Aún no hay facturas emitidas.');
+      abrirTicketModal(last);
     }
 
-    function descargarRespaldoJSON() {
-      const payload = JSON.stringify(DB, null, 2);
-      const blob = new Blob([payload], { type: 'application/json;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `BreakPOS_Respaldo_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      audit('sistema.exportar_respaldo', a.download);
-      saveDB();
-      toast('Respaldo JSON descargado.');
+    function getMonthKeyFromTs(ts) {
+      const d = new Date(ts || Date.now());
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
     }
 
-    function importarRespaldoJSON(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          if (!parsed || !Array.isArray(parsed.productos) || !Array.isArray(parsed.usuarios)) {
-            return toast('El archivo JSON no corresponde a un respaldo válido de BreakPOS.');
-          }
-          if (!confirm('¿Restaurar este respaldo? Se reemplazarán los datos locales actuales por los del archivo.')) return;
-          DB = parsed;
-          saveDB();
-          renderAll();
-          toast('Respaldo restaurado correctamente.');
-        } catch (err) {
-          toast('Error al leer el archivo de respaldo JSON.');
+    function formatMonthLabel(monthKey) {
+      if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || '-';
+      const [y, m] = monthKey.split('-');
+      const d = new Date(Number(y), Number(m) - 1, 1);
+      const raw = d.toLocaleDateString('es-DO', { month: 'long', year: 'numeric' });
+      return raw.charAt(0).toUpperCase() + raw.slice(1);
+    }
+
+    function getCurrentMonthKey() {
+      return getMonthKeyFromTs(Date.now());
+    }
+
+    function getPreviousMonthKey(monthKey) {
+      const [y, m] = monthKey.split('-').map(Number);
+      const d = new Date(y, m - 2, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function computeEmployeeSalesForMonth(monthKey) {
+      const map = new Map();
+      DB.usuarios.forEach(u => {
+        map.set(u.id, {
+          usuario_id: u.id,
+          nombre: u.nombre,
+          rol: u.rol,
+          ventasCount: 0,
+          montoTotal: 0
+        });
+      });
+
+      DB.ventas.forEach(v => {
+        if (v.estado !== 'completada') return;
+        if (getMonthKeyFromTs(v.created_at) !== monthKey) return;
+        const empId = v.vendedor_id || v.cajero_id || 'usr-2';
+        if (!map.has(empId)) {
+          const uObj = DB.usuarios.find(u => u.id === empId);
+          map.set(empId, {
+            usuario_id: empId,
+            nombre: uObj ? uObj.nombre : (v.cajero_nombre || 'Empleado'),
+            rol: uObj ? uObj.rol : 'cajero',
+            ventasCount: 0,
+            montoTotal: 0
+          });
         }
+        const entry = map.get(empId);
+        const signo = v.tipo_ecf === 'E34' ? -1 : 1;
+        entry.ventasCount += signo;
+        entry.montoTotal = Number((entry.montoTotal + signo * Number(v.total || 0)).toFixed(2));
+      });
+
+      return Array.from(map.values()).sort((a, b) => {
+        if (b.montoTotal !== a.montoTotal) return b.montoTotal - a.montoTotal;
+        return b.ventasCount - a.ventasCount;
+      });
+    }
+
+    function checkAndArchiveMonthlyCorte30(forceCloseCurrentMonth = false) {
+      const now = new Date();
+      const dayOfMonth = now.getDate();
+      const curMonthKey = getCurrentMonthKey();
+
+      if (!Array.isArray(DB.monthly_winners)) DB.monthly_winners = [];
+
+      if (forceCloseCurrentMonth) {
+        const ranking = computeEmployeeSalesForMonth(curMonthKey);
+        const winner = ranking[0];
+        if (!winner || winner.montoTotal <= 0) {
+          toast('No hay ventas registradas en el mes actual para asignar ganador.');
+          return;
+        }
+        const corteFecha = now.toLocaleDateString('es-DO');
+        const existingIdx = DB.monthly_winners.findIndex(w => w.monthKey === curMonthKey && w.manual);
+        const record = {
+          id: 'mw-' + curMonthKey + '-' + Date.now(),
+          monthKey: curMonthKey,
+          monthLabel: formatMonthLabel(curMonthKey),
+          corteFecha,
+          usuario_id: winner.usuario_id,
+          empleadoNombre: winner.nombre,
+          ventasCount: winner.ventasCount,
+          montoTotal: winner.montoTotal,
+          manual: true
+        };
+        if (existingIdx >= 0) DB.monthly_winners[existingIdx] = record;
+        else DB.monthly_winners.unshift(record);
+        audit('mensual.corte_dia30', `Ganador ${formatMonthLabel(curMonthKey)}: ${winner.nombre} (${fmt(winner.montoTotal)})`);
+        saveDB();
+        renderSupervisorArea();
+        toast(`Corte registrado: ${winner.nombre} como Mejor Empleado de ${formatMonthLabel(curMonthKey)}.`);
+        return;
+      }
+
+      if (dayOfMonth >= 30) {
+        const ranking = computeEmployeeSalesForMonth(curMonthKey);
+        const winner = ranking[0];
+        if (winner && winner.montoTotal > 0) {
+          const alreadySaved = DB.monthly_winners.some(w => w.monthKey === curMonthKey);
+          if (!alreadySaved) {
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            DB.monthly_winners.unshift({
+              id: 'mw-' + curMonthKey + '-30',
+              monthKey: curMonthKey,
+              monthLabel: formatMonthLabel(curMonthKey),
+              corteFecha: `30/${mm}/${yyyy}`,
+              usuario_id: winner.usuario_id,
+              empleadoNombre: winner.nombre,
+              ventasCount: winner.ventasCount,
+              montoTotal: winner.montoTotal,
+              manual: false
+            });
+          }
+        }
+      }
+
+      const prevMonthKey = getPreviousMonthKey(curMonthKey);
+      const prevRanking = computeEmployeeSalesForMonth(prevMonthKey);
+      const prevWinner = prevRanking[0];
+      if (prevWinner && prevWinner.montoTotal > 0) {
+        const alreadyPrev = DB.monthly_winners.some(w => w.monthKey === prevMonthKey);
+        if (!alreadyPrev) {
+          const [py, pm] = prevMonthKey.split('-');
+          DB.monthly_winners.unshift({
+            id: 'mw-' + prevMonthKey + '-30',
+            monthKey: prevMonthKey,
+            monthLabel: formatMonthLabel(prevMonthKey),
+            corteFecha: `30/${pm}/${py}`,
+            usuario_id: prevWinner.usuario_id,
+            empleadoNombre: prevWinner.nombre,
+            ventasCount: prevWinner.ventasCount,
+            montoTotal: prevWinner.montoTotal,
+            manual: false
+          });
+        }
+      }
+    }
+
+    function computeProductSalesForMonth(monthKey = null) {
+      const map = new Map();
+      DB.productos.forEach(p => {
+        map.set(p.id, {
+          producto_id: p.id,
+          sku: p.sku || '-',
+          nombre: p.nombre,
+          categoria: p.categoria || 'General',
+          unidades: 0,
+          monto: 0
+        });
+      });
+
+      DB.ventas.forEach(v => {
+        if (v.estado !== 'completada') return;
+        if (monthKey && getMonthKeyFromTs(v.created_at) !== monthKey) return;
+        const signo = v.tipo_ecf === 'E34' ? -1 : 1;
+        (v.detalles || []).forEach(d => {
+          const pid = d.producto_id || d.descripcion;
+          if (!map.has(pid)) {
+            const prodObj = DB.productos.find(p => p.id === d.producto_id || p.nombre === d.descripcion);
+            map.set(pid, {
+              producto_id: pid,
+              sku: prodObj?.sku || '-',
+              nombre: d.descripcion || prodObj?.nombre || 'Producto',
+              categoria: prodObj?.categoria || 'General',
+              unidades: 0,
+              monto: 0
+            });
+          }
+          const entry = map.get(pid);
+          entry.unidades = Number((entry.unidades + signo * Number(d.cantidad || 0)).toFixed(2));
+          entry.monto = Number((entry.monto + signo * Number(d.total_linea || 0)).toFixed(2));
+        });
+      });
+
+      return Array.from(map.values());
+    }
+
+    function syncCurrentMonthProductSnapshot() {
+      const curKey = getCurrentMonthKey();
+      if (!Array.isArray(DB.monthly_product_snapshots)) DB.monthly_product_snapshots = [];
+      const items = computeProductSalesForMonth(curKey);
+      const totalMonto = items.reduce((s, x) => s + x.monto, 0);
+      const totalUnidades = items.reduce((s, x) => s + x.unidades, 0);
+      const facturasMes = DB.ventas.filter(v => v.estado === 'completada' && getMonthKeyFromTs(v.created_at) === curKey).length;
+
+      const idx = DB.monthly_product_snapshots.findIndex(s => s.monthKey === curKey);
+      const snap = {
+        monthKey: curKey,
+        monthLabel: formatMonthLabel(curKey),
+        updatedAt: Date.now(),
+        facturasCount: facturasMes,
+        totalUnidades,
+        totalMonto: Number(totalMonto.toFixed(2)),
+        productos: items
       };
-      reader.readAsText(file);
+      if (idx >= 0) DB.monthly_product_snapshots[idx] = snap;
+      else DB.monthly_product_snapshots.unshift(snap);
+    }
+
+    function getAllAvailableMonthsForAnalytics() {
+      const set = new Set([getCurrentMonthKey()]);
+      DB.ventas.forEach(v => {
+        if (v.estado === 'completada' && v.created_at) set.add(getMonthKeyFromTs(v.created_at));
+      });
+      (DB.monthly_product_snapshots || []).forEach(s => {
+        if (s.monthKey) set.add(s.monthKey);
+      });
+      return Array.from(set).sort().reverse();
+    }
+
+    function renderProductAndMonthlyAnalytics() {
+      syncCurrentMonthProductSnapshot();
+
+      const allItems = computeProductSalesForMonth(null);
+      const mostSold = allItems.slice().sort((a, b) => {
+        if (b.unidades !== a.unidades) return b.unidades - a.unidades;
+        return b.monto - a.monto;
+      });
+      const leastSold = allItems.slice().sort((a, b) => {
+        if (a.unidades !== b.unidades) return a.unidades - b.unidades;
+        return a.monto - b.monto;
+      });
+
+      const topBody = document.getElementById('supTopProductsBody');
+      if (topBody) {
+        topBody.innerHTML = mostSold.slice(0, 6).map((p, idx) => `
+          <tr>
+            <td><span class="rank-badge ${idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : 'rank-other'}">#${idx + 1}</span></td>
+            <td><b>${escapeHtml(p.nombre)}</b><div class="muted">${escapeHtml(p.categoria)}</div></td>
+            <td class="right mono"><b>${p.unidades}</b></td>
+            <td class="right mono">${fmt(p.monto)}</td>
+          </tr>
+        `).join('');
+      }
+
+      const leastBody = document.getElementById('supLeastProductsBody');
+      if (leastBody) {
+        leastBody.innerHTML = leastSold.slice(0, 6).map((p, idx) => `
+          <tr>
+            <td><span class="rank-badge rank-other">#${idx + 1}</span></td>
+            <td><b>${escapeHtml(p.nombre)}</b><div class="muted">${escapeHtml(p.categoria)}</div></td>
+            <td class="right mono">${p.unidades}</td>
+            <td class="right mono">${fmt(p.monto)}</td>
+          </tr>
+        `).join('');
+      }
+
+      const months = getAllAvailableMonthsForAnalytics();
+      const monthSummaries = months.map(mKey => {
+        const snap = (DB.monthly_product_snapshots || []).find(s => s.monthKey === mKey);
+        const prods = snap?.productos || computeProductSalesForMonth(mKey);
+        const totalMonto = prods.reduce((s, x) => s + x.monto, 0);
+        const totalUnidades = prods.reduce((s, x) => s + x.unidades, 0);
+        const facturasCount = DB.ventas.filter(v => v.estado === 'completada' && getMonthKeyFromTs(v.created_at) === mKey).length;
+        const sortedDesc = prods.slice().sort((a, b) => b.unidades - a.unidades);
+        const sortedAsc = prods.slice().sort((a, b) => a.unidades - b.unidades);
+        const estrella = sortedDesc[0] && sortedDesc[0].unidades > 0 ? `${sortedDesc[0].nombre} (${sortedDesc[0].unidades})` : '-';
+        const menos = sortedAsc[0] ? `${sortedAsc[0].nombre} (${sortedAsc[0].unidades})` : '-';
+        return {
+          monthKey: mKey,
+          monthLabel: formatMonthLabel(mKey),
+          facturasCount,
+          totalUnidades,
+          totalMonto: Number(totalMonto.toFixed(2)),
+          estrella,
+          menos
+        };
+      });
+
+      const activeMonths = monthSummaries.filter(m => m.totalMonto > 0 || m.facturasCount > 0);
+      const bestEl = document.getElementById('kpiBestSalesMonth');
+      const bestSubEl = document.getElementById('kpiBestSalesMonthSub');
+      const worstEl = document.getElementById('kpiWorstSalesMonth');
+      const worstSubEl = document.getElementById('kpiWorstSalesMonthSub');
+
+      if (activeMonths.length > 0) {
+        const bySalesDesc = activeMonths.slice().sort((a, b) => b.totalMonto - a.totalMonto);
+        const bySalesAsc = activeMonths.slice().sort((a, b) => a.totalMonto - b.totalMonto);
+        bestEl.textContent = bySalesDesc[0].monthLabel;
+        bestSubEl.textContent = `${fmt(bySalesDesc[0].totalMonto)} · ${bySalesDesc[0].facturasCount} facturas`;
+        worstEl.textContent = bySalesAsc[0].monthLabel;
+        worstSubEl.textContent = `${fmt(bySalesAsc[0].totalMonto)} · ${bySalesAsc[0].facturasCount} facturas`;
+      } else {
+        bestEl.textContent = '-';
+        bestSubEl.textContent = 'Sin ventas registradas aún';
+        worstEl.textContent = '-';
+        worstSubEl.textContent = 'Sin ventas registradas aún';
+      }
+
+      const monthSel = document.getElementById('supProductHistoryMonthSelect');
+      if (monthSel) {
+        const prevVal = monthSel.value;
+        monthSel.innerHTML = months.map(m => `<option value="${m}">${formatMonthLabel(m)} (${m})</option>`).join('');
+        if (prevVal && months.includes(prevVal)) monthSel.value = prevVal;
+        else monthSel.value = months[0] || getCurrentMonthKey();
+      }
+
+      const selectedM = monthSel ? monthSel.value : getCurrentMonthKey();
+      const monthProds = computeProductSalesForMonth(selectedM).sort((a, b) => {
+        if (b.unidades !== a.unidades) return b.unidades - a.unidades;
+        return b.monto - a.monto;
+      });
+      const monthTotalMonto = monthProds.reduce((s, x) => s + x.monto, 0);
+
+      const breakdownBody = document.getElementById('supMonthlyProductBreakdownBody');
+      if (breakdownBody) {
+        breakdownBody.innerHTML = monthProds.map((p, i) => {
+          const pct = monthTotalMonto > 0 ? ((p.monto / monthTotalMonto) * 100).toFixed(1) : '0.0';
+          return `
+            <tr>
+              <td><span class="rank-badge ${i === 0 && p.unidades > 0 ? 'rank-1' : 'rank-other'}">#${i + 1}</span></td>
+              <td class="mono">${escapeHtml(p.sku)}</td>
+              <td><b>${escapeHtml(p.nombre)}</b></td>
+              <td>${escapeHtml(p.categoria)}</td>
+              <td class="right mono"><b>${p.unidades}</b></td>
+              <td class="right mono">${fmt(p.monto)}</td>
+              <td class="right mono">${pct}%</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const summaryBody = document.getElementById('supMonthByMonthSummaryBody');
+      const countPill = document.getElementById('supMonthsTrackedCountPill');
+      if (countPill) countPill.textContent = `${monthSummaries.length} mes(es)`;
+      if (summaryBody) {
+        summaryBody.innerHTML = monthSummaries.map(m => `
+          <tr>
+            <td><b>${escapeHtml(m.monthLabel)}</b> <span class="muted mono">(${m.monthKey})</span></td>
+            <td class="right mono">${m.facturasCount}</td>
+            <td class="right mono">${m.totalUnidades}</td>
+            <td class="right mono"><b>${fmt(m.totalMonto)}</b></td>
+            <td>${escapeHtml(m.estrella)}</td>
+            <td>${escapeHtml(m.menos)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderMonthlyEmployeeRanking() {
+      checkAndArchiveMonthlyCorte30(false);
+      const curMonthKey = getCurrentMonthKey();
+      const periodPill = document.getElementById('monthlyRankingPeriodPill');
+      if (periodPill) periodPill.textContent = `${formatMonthLabel(curMonthKey)} · Corte día 30`;
+
+      const ranking = computeEmployeeSalesForMonth(curMonthKey);
+      const body = document.getElementById('supMonthlyRankingBody');
+      if (body) {
+        body.innerHTML = ranking.map((r, idx) => {
+          const badgeCls = idx === 0 ? 'rank-1' : idx === 1 ? 'rank-2' : idx === 2 ? 'rank-3' : 'rank-other';
+          const badgeTxt = idx === 0 && r.montoTotal > 0 ? '🏆 Líder del Mes' : (idx === 1 ? '2do Lugar' : idx === 2 ? '3er Lugar' : 'En carrera');
+          return `
+            <tr>
+              <td><span class="rank-badge ${badgeCls}">#${idx + 1}</span></td>
+              <td><b>${escapeHtml(r.nombre)}</b> <span class="muted">(${escapeHtml(r.rol)})</span></td>
+              <td class="right mono">${r.ventasCount}</td>
+              <td class="right mono"><b>${fmt(r.montoTotal)}</b></td>
+              <td><span class="pill ${idx === 0 && r.montoTotal > 0 ? 'ok' : 'warn'}">${badgeTxt}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const histBody = document.getElementById('supMonthlyWinnersHistoryBody');
+      const winners = Array.isArray(DB.monthly_winners) ? DB.monthly_winners : [];
+      const countPill = document.getElementById('monthlyWinnersCountPill');
+      if (countPill) countPill.textContent = `${winners.length} corte(s)`;
+      if (histBody) {
+        if (!winners.length) {
+          histBody.innerHTML = `<tr><td colspan="5" class="muted">Aún no se ha completado un corte de día 30.</td></tr>`;
+        } else {
+          histBody.innerHTML = winners.map(w => `
+            <tr>
+              <td class="mono">${escapeHtml(w.corteFecha)}</td>
+              <td><b>${escapeHtml(w.monthLabel)}</b></td>
+              <td>🏆 <b>${escapeHtml(w.empleadoNombre)}</b></td>
+              <td class="right mono">${w.ventasCount}</td>
+              <td class="right mono"><b>${fmt(w.montoTotal)}</b></td>
+            </tr>
+          `).join('');
+        }
+      }
+    }
+
+    function submitFeedbackMessage(sourceRole) {
+      const isEmp = sourceRole === 'empleado';
+      const typeEl = document.getElementById(isEmp ? 'empFeedbackType' : 'supFeedbackType');
+      const areaEl = document.getElementById(isEmp ? 'empFeedbackArea' : 'supFeedbackArea');
+      const msgEl = document.getElementById(isEmp ? 'empFeedbackMsg' : 'supFeedbackMsg');
+
+      const tipo = typeEl?.value || 'sugerencia';
+      const area = (areaEl?.value || '').trim() || 'General';
+      const mensaje = (msgEl?.value || '').trim();
+
+      if (!mensaje) {
+        return toast('Escribe una descripción antes de enviar.');
+      }
+
+      const usr = DB.usuarios.find(u => u.id === DB.ctx.usuario_id);
+      const item = {
+        id: 'fb-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        ts: Date.now(),
+        usuario: usr ? `${usr.nombre} (${isEmp ? 'Empleado' : 'Supervisor'})` : (isEmp ? 'Empleado' : 'Supervisor'),
+        rolOrigen: isEmp ? 'empleado' : 'supervisor',
+        tipo,
+        area,
+        mensaje,
+        estado: 'pendiente'
+      };
+
+      if (!Array.isArray(DB.system_feedback)) DB.system_feedback = [];
+      DB.system_feedback.unshift(item);
+      audit(tipo === 'error_sistema' ? 'soporte.error_reportado' : 'soporte.sugerencia_enviada', `${area}: ${mensaje}`);
+
+      msgEl.value = '';
+      if (areaEl) areaEl.value = '';
+      saveDB();
+      renderEmployeeRecentFeedback();
+      renderSupervisorFeedbackInbox();
+      toast(tipo === 'error_sistema' ? 'Error reportado al supervisor.' : 'Sugerencia enviada al supervisor.');
+    }
+
+    function toggleFeedbackResolved(fbId) {
+      const item = (DB.system_feedback || []).find(x => x.id === fbId);
+      if (!item) return;
+      item.estado = item.estado === 'resuelto' ? 'pendiente' : 'resuelto';
+      saveDB();
+      renderSupervisorFeedbackInbox();
+      renderEmployeeRecentFeedback();
+    }
+
+    function clearResolvedFeedback() {
+      DB.system_feedback = (DB.system_feedback || []).filter(x => x.estado !== 'resuelto');
+      saveDB();
+      renderSupervisorFeedbackInbox();
+      renderEmployeeRecentFeedback();
+      toast('Reportes resueltos limpiados.');
+    }
+
+    function renderEmployeeRecentFeedback() {
+      const box = document.getElementById('empFeedbackRecentList');
+      if (!box) return;
+      const list = (DB.system_feedback || []).filter(x => x.rolOrigen === 'empleado').slice(0, 5);
+      if (!list.length) {
+        box.innerHTML = 'Sin reportes enviados aún.';
+        return;
+      }
+      box.innerHTML = list.map(x => {
+        const badge = x.tipo === 'error_sistema'
+          ? `<span class="pill danger" style="font-size:10px;">Error</span>`
+          : `<span class="pill ok" style="font-size:10px;">Sugerencia</span>`;
+        const stBadge = x.estado === 'resuelto'
+          ? `<span class="pill ok" style="font-size:10px;">Resuelto</span>`
+          : `<span class="pill warn" style="font-size:10px;">Pendiente</span>`;
+        return `
+          <div class="error-item" style="flex-direction:column; gap:3px;">
+            <div class="row-flex" style="justify-content:space-between; width:100%;">
+              <div class="row-flex">${badge} <b>${escapeHtml(x.area)}</b></div>
+              ${stBadge}
+            </div>
+            <div style="color:var(--text);">${escapeHtml(x.mensaje)}</div>
+            <div class="muted mono" style="font-size:10.5px;">${formatThermalDate(x.ts)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSupervisorFeedbackInbox() {
+      const list = Array.isArray(DB.system_feedback) ? DB.system_feedback : [];
+      const pendingCount = list.filter(x => x.estado !== 'resuelto').length;
+      const suggCount = list.filter(x => x.tipo === 'sugerencia').length;
+      const errCount = list.filter(x => x.tipo === 'error_sistema').length;
+
+      const badge = document.getElementById('supFeedbackBadge');
+      if (badge) badge.textContent = String(pendingCount);
+      const kpiSugg = document.getElementById('kpiSuggestionsCount');
+      const kpiErr = document.getElementById('kpiSystemErrorsCount');
+      if (kpiSugg) kpiSugg.textContent = String(suggCount);
+      if (kpiErr) kpiErr.textContent = String(errCount);
+
+      const body = document.getElementById('supFeedbackListBody');
+      if (!body) return;
+      if (!list.length) {
+        body.innerHTML = `<tr><td colspan="7" class="muted">No hay sugerencias ni errores reportados.</td></tr>`;
+        return;
+      }
+      body.innerHTML = list.map(x => {
+        const typePill = x.tipo === 'error_sistema'
+          ? `<span class="pill danger">Error del Sistema</span>`
+          : `<span class="pill ok">Sugerencia</span>`;
+        const stPill = x.estado === 'resuelto'
+          ? `<span class="pill ok">Resuelto</span>`
+          : `<span class="pill warn">Pendiente</span>`;
+        return `
+          <tr>
+            <td class="mono">${formatThermalDate(x.ts)}</td>
+            <td><b>${escapeHtml(x.usuario)}</b></td>
+            <td>${typePill}</td>
+            <td>${escapeHtml(x.area)}</td>
+            <td>${escapeHtml(x.mensaje)}</td>
+            <td>${stPill}</td>
+            <td class="right">
+              <button type="button" class="small secondary" onclick="toggleFeedbackResolved('${x.id}')">${x.estado === 'resuelto' ? 'Reabrir' : 'Marcar Resuelto'}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function cobrarVenta() {
       if (isChargingSale) return;
       isChargingSale = true;
-      setTimeout(() => { isChargingSale = false; }, 350);
-
-      const trn = getTurnoAbierto(DB.ctx.caja_id);
-      if (!trn) {
-        lockForNextUser(
-          'Turno Requerido para Cobrar',
-          'Debes iniciar sesión con tu usuario, contraseña y monto en caja antes de cobrar.'
-        );
-        return;
-      }
-      if (!DB.cart.length) return toast('Agrega al menos un producto.');
-
-      const tipoEcf = document.getElementById('posTipoEcf').value;
-      const ncfMod = document.getElementById('posNcfMod').value.trim();
-      const cliRnc = document.getElementById('posClienteRnc').value.trim();
-      const cliEmpresa = document.getElementById('posClienteEmpresa').value.trim();
-
-      if (tipoEcf === 'E34' && !ncfMod) return toast('E34 Nota de Crédito requiere NCF modificado.');
-      if (tipoEcf === 'E31' && (!cliRnc || !cliEmpresa)) {
-        document.getElementById('orderAdvDrawer').classList.add('open');
-        return toast('E31 Crédito Fiscal requiere RNC y nombre de la empresa.');
-      }
-
-      if (tipoEcf !== 'E34') {
-        const stockCheck = validarStockCarrito();
-        if (!stockCheck.ok) {
-          registrarErrorTurno('Stock insuficiente', `Falta stock de ${stockCheck.nombre} (disp: ${stockCheck.disponible}, req: ${stockCheck.requerido}).`, true);
-          return toast(`Stock insuficiente de ${stockCheck.nombre} (disponible: ${stockCheck.disponible}).`);
+      try {
+        if (!DB.cart.length) return toast('Agrega productos primero.');
+        const trn = getTurnoAbierto(DB.ctx.caja_id);
+        if (!trn) {
+          lockForNextUser(
+            'Apertura de Turno Requerida',
+            'No hay un turno abierto en esta caja. Ingresa tu usuario, contraseña y monto en caja.'
+          );
+          return toast('Debes abrir un turno antes de cobrar.');
         }
-      }
 
-      const canal = currentOrderChannel;
-      const isDelivery = canal === 'PedidosYa' || canal === 'Uber Eats';
+        const stockCheck = validarStockCarrito(getAlmacenActual().id);
+        if (!stockCheck.ok) {
+          registrarErrorTurno(
+            'Stock insuficiente',
+            `Sin existencia suficiente de ${stockCheck.nombre} (disp: ${stockCheck.disponible}, req: ${stockCheck.requerido}).`,
+            true
+          );
+          return toast(`Sin stock suficiente de ${stockCheck.nombre} (${stockCheck.disponible} disp).`);
+        }
 
-      if (isDelivery) {
-        const orderNum = document.getElementById('deliveryOrderNumInput').value.trim();
-        const appAmount = Number(document.getElementById('deliveryAppAmountInput').value);
-        const driver = document.getElementById('deliveryDriverInput').value.trim();
-        const appStatus = document.getElementById('deliveryStatusSelect').value;
-        const appReason = document.getElementById('deliveryAmountReasonInput').value.trim();
-        if (!orderNum) return toast(`Ingresa el N° de orden de ${canal}.`);
-        if (isNaN(appAmount) || appAmount <= 0) return toast(`Ingresa el monto en app de ${canal}.`);
+        const canal = currentOrderChannel;
+        const isDelivery = canal === 'PedidosYa' || canal === 'Uber Eats';
+        const orderNum = (document.getElementById('deliveryOrderNumInput')?.value || '').trim();
+        const appAmount = Number(document.getElementById('deliveryAppAmountInput')?.value || 0);
+        const driver = (document.getElementById('deliveryDriverInput')?.value || '').trim();
+        const appStatus = document.getElementById('deliveryStatusSelect')?.value || 'Preparando';
+        const appReason = (document.getElementById('deliveryAmountReasonInput')?.value || '').trim();
+
+        if (isDelivery) {
+          if (!orderNum) return toast(`Ingresa el número de orden de ${canal}.`);
+          if (isNaN(appAmount) || appAmount <= 0) return toast(`Ingresa el monto cobrado en ${canal}.`);
+        }
+
+        const tipoEcf = document.getElementById('posTipoEcf').value;
+        const ncfMod = document.getElementById('posNcfMod').value.trim();
+        if (tipoEcf === 'E34' && !ncfMod) return toast('Indica el NCF a modificar para la Nota de Crédito (E34).');
+
+        const cliRnc = document.getElementById('posClienteRnc').value.trim();
+        const cliEmpresa = document.getElementById('posClienteEmpresa').value.trim();
+        if (tipoEcf === 'E31' && !cliRnc) {
+          return toast('Para Crédito Fiscal (E31) ingresa el RNC o cédula del cliente.');
+        }
+
+        const { recibido, devolver, metodo } = updateDevolver();
+        const esTarjeta = esMetodoTarjeta(metodo);
         const t = calcTotales();
-        const ctx = {
-          trn, tipoEcf, ncfMod, cliRnc, cliEmpresa,
-          recibido: appAmount, devolver: 0,
-          metodo: { id: 'pm-delivery', nombre: canal, es_efectivo: false, es_tarjeta: false },
-          esTarjeta: false, t, mesa: `${canal} ${orderNum}`,
+        const mesa = getNextFreeMesaName() || 'M1';
+
+        if (!isDelivery) {
+          if (metodo.es_efectivo && recibido < t.total) {
+            return toast('El efectivo recibido es menor al total a cobrar.');
+          }
+          if (esTarjeta) {
+            openVerifonPopup({
+              trn, tipoEcf, ncfMod, cliRnc, cliEmpresa, recibido, devolver, metodo, esTarjeta, t, mesa,
+              canal, orderNum, driver, appStatus, appAmount, appReason
+            });
+            return;
+          }
+        }
+
+        ejecutarCobroFinal({
+          trn, tipoEcf, ncfMod, cliRnc, cliEmpresa, recibido, devolver, metodo, esTarjeta, t, mesa,
           canal, orderNum, driver, appStatus, appAmount, appReason
-        };
-        ejecutarCobroFinal(ctx, '', false);
-        return;
+        }, '', false);
+      } finally {
+        isChargingSale = false;
       }
-
-      const { recibido, devolver, metodo } = updateDevolver();
-      const t = calcTotales();
-      const esTarjeta = esMetodoTarjeta(metodo);
-
-      if (metodo.es_efectivo && recibido < t.total) {
-        registrarErrorTurno('Efectivo recibido insuficiente', `Intentó cobrar ${fmt(t.total)} habiendo recibido ${fmt(recibido)}.`, true);
-        return toast('El monto recibido en efectivo es menor que el total a cobrar.');
-      }
-
-      const ctx = {
-        trn, tipoEcf, ncfMod, cliRnc, cliEmpresa,
-        recibido: esTarjeta ? t.total : recibido,
-        devolver,
-        metodo,
-        esTarjeta,
-        t,
-        mesa: DB.ctx.mesa,
-        canal: 'Local'
-      };
-
-      if (esTarjeta) {
-        openVerifonPopup(ctx);
-        return;
-      }
-
-      ejecutarCobroFinal(ctx, '', false);
     }
 
     function openFixPaymentModal() {
       const trn = getTurnoAbiertoGlobal();
-      if (!trn) return toast('No hay turno activo para corregir.');
-      const ventasEfectivo = DB.ventas.filter(v =>
-        v.turno_id === trn.id &&
+      if (!trn) return toast('No hay un turno abierto.');
+      const cashSales = DB.ventas.filter(v =>
         v.estado === 'completada' &&
-        v.es_efectivo === true
+        v.turno_id === trn.id &&
+        (v.es_efectivo || (v.metodo_pago_nombre || '').toLowerCase().includes('efectivo'))
       );
-      if (!ventasEfectivo.length) {
-        return toast('No hay ventas en Efectivo en este turno para cambiar a Tarjeta.');
-      }
-
       const sel = document.getElementById('fixPayVentaSelect');
-      sel.innerHTML = ventasEfectivo.map(v => {
-        const hora = new Date(v.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        return `<option value="${v.id}">${hora} · ${v.ncf} · ${v.mesa || 'M1'} · ${fmt(v.total)}</option>`;
-      }).join('');
-
-      const updateFixPreview = () => {
-        const v = ventasEfectivo.find(x => x.id === sel.value) || ventasEfectivo[0];
-        document.getElementById('fixPayMontoTxt').textContent = v ? fmt(v.total) : 'RD$ 0.00';
-      };
-      sel.onchange = updateFixPreview;
-      updateFixPreview();
-
+      if (!cashSales.length) {
+        sel.innerHTML = `<option value="">No hay ventas en efectivo en este turno</option>`;
+        document.getElementById('fixPayMontoTxt').textContent = fmt(0);
+      } else {
+        sel.innerHTML = cashSales.map(v => `<option value="${v.id}">${v.ncf} · ${v.cliente_nombre || 'Consumidor Final'} · ${fmt(v.total)}</option>`).join('');
+        syncFixPayMonto();
+      }
       document.getElementById('fixPayVerifonInput').value = '';
       document.getElementById('fixPaymentModal').style.display = 'flex';
-      setTimeout(() => document.getElementById('fixPayVerifonInput').focus(), 50);
+    }
+
+    function syncFixPayMonto() {
+      const vid = document.getElementById('fixPayVentaSelect').value;
+      const v = DB.ventas.find(x => x.id === vid);
+      document.getElementById('fixPayMontoTxt').textContent = fmt(v ? v.total : 0);
     }
 
     function closeFixPaymentModal() {
       document.getElementById('fixPaymentModal').style.display = 'none';
-      document.getElementById('fixPayVerifonInput').value = '';
     }
 
-    function confirmFixPaymentToCard() {
-      const ventaId = document.getElementById('fixPayVentaSelect').value;
-      const verifonTicket = document.getElementById('fixPayVerifonInput').value.trim();
-      if (!verifonTicket) return toast('Ingresa el ticket o código del verifón.');
+    function applyFixCashToCard() {
+      const vid = document.getElementById('fixPayVentaSelect').value;
+      const verifon = document.getElementById('fixPayVerifonInput').value.trim();
+      if (!vid) return toast('Selecciona una venta en efectivo.');
+      if (!verifon) return toast('Ingresa el código / ticket del verifón.');
 
-      const verifNorm = verifonTicket.toUpperCase();
-      const yaUsado = DB.ventas.find(x => x.id !== ventaId && (x.verifon_ticket || '').trim().toUpperCase() === verifNorm);
-      if (yaUsado) {
+      const v = DB.ventas.find(x => x.id === vid);
+      if (!v) return toast('Venta no encontrada.');
+
+      const dupVer = DB.ventas.find(x => x.id !== v.id && (x.verifon_ticket || '').trim().toUpperCase() === verifon.toUpperCase());
+      if (dupVer) {
         registrarAlertaDuplicado({
           motivo: 'Ticket de verifón repetido en corrección',
-          referencia: `Verifón ${verifNorm}`,
-          monto: Number(yaUsado.total || 0),
-          detalle: `Se intentó usar el ticket ${verifNorm} que ya pertenece a ${yaUsado.ncf}.`
+          referencia: `Verifón ${verifon}`,
+          monto: Number(v.total || 0),
+          detalle: `Se intentó asignar el ticket ${verifon} a ${v.ncf}, pero ya existe en ${dupVer.ncf}.`
         });
-        return toast('Ese ticket de verifón ya fue usado en otra venta.');
+        return toast(`El ticket ${verifon} ya fue usado en ${dupVer.ncf}.`);
       }
 
-      const v = DB.ventas.find(x => x.id === ventaId);
-      if (!v || !v.es_efectivo) return toast('Venta no válida para corrección.');
-      const trn = DB.turnos_caja.find(t => t.id === v.turno_id);
-      if (!trn) return toast('No se encontró el turno de esta venta.');
-
-      const pmTarjeta = DB.metodos_pago.find(m => esMetodoTarjeta(m)) || { id: 'pm-tarjeta', nombre: 'Tarjeta' };
+      const trn = DB.turnos_caja.find(t => t.id === v.turno_id) || getTurnoAbiertoGlobal();
       const monto = Number(v.total || 0);
-      const esNc = v.tipo_ecf === 'E34';
 
-      trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) - (esNc ? -monto : monto)).toFixed(2));
-      trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + (esNc ? -1 : 1);
-      trn.monto_tarjeta_turno = Number((Number(trn.monto_tarjeta_turno || 0) + (esNc ? -monto : monto)).toFixed(2));
-
-      v.metodo_pago_id = pmTarjeta.id;
-      v.metodo_pago_nombre = pmTarjeta.nombre;
+      v.metodo_pago_id = 'pm-tarjeta';
+      v.metodo_pago_nombre = 'Tarjeta';
       v.es_efectivo = false;
       v.es_tarjeta = true;
-      v.verifon_ticket = verifonTicket;
+      v.verifon_ticket = verifon;
       v.recibido = monto;
       v.devuelta = 0;
 
+      if (trn) {
+        trn.efectivo_esperado = Number((Number(trn.efectivo_esperado || 0) - monto).toFixed(2));
+        trn.conteo_tarjeta = Number(trn.conteo_tarjeta || 0) + 1;
+        trn.monto_tarjeta_turno = Number((Number(trn.monto_tarjeta_turno || 0) + monto).toFixed(2));
+      }
+
       enqueueSync('ventas', v);
-      audit('venta.corregir_pago', `${v.ncf} cambiada de Efectivo a ${pmTarjeta.nombre} · Verifón ${verifonTicket}`);
-      saveDB();
+      if (trn) enqueueSync('turnos_caja', trn);
+      audit('pago.corregir_efectivo_a_tarjeta', `${v.ncf} cambiado de Efectivo a Tarjeta (${fmt(monto)}) · Verifón ${verifon}`);
+
       closeFixPaymentModal();
+      saveDB();
       renderAll();
-      toast(`Venta ${v.ncf} corregida a Tarjeta. Efectivo esperado actualizado.`);
+      toast(`Factura ${v.ncf} corregida a Tarjeta. Efectivo esperado ajustado en ${fmt(-monto)}.`);
     }
 
-    function guardarMesa() {
+    function guardarEnMesa() {
       if (!DB.cart.length) return toast('El pedido está vacío.');
-      const mesaLibre = getNextFreeMesaName();
-      if (!mesaLibre) {
-        return toast('Las 6 mesas (M1–M6) están ocupadas. Cobra o libera una primero.');
-      }
+      const freeMesa = getNextFreeMesaName();
+      if (!freeMesa) return toast('Todas las mesas (M1–M6) están ocupadas. Cobra o libera una mesa primero.');
       const t = calcTotales();
+      const cliId = document.getElementById('posCliente').value;
+      const cli = DB.clientes.find(c => c.id === cliId);
       const cot = {
-        id: 'cot-' + Date.now(),
-        numero: mesaLibre,
-        mesa: mesaLibre,
-        cliente_id: document.getElementById('posCliente').value,
-        descuento: Number(document.getElementById('posDescuento').value) || 0,
+        id: 'mesa-' + Date.now(),
+        numero: freeMesa,
+        mesa: freeMesa,
+        cliente_id: cliId,
+        cliente_nombre: cli ? cli.nombre : 'Consumidor Final',
         items: JSON.parse(JSON.stringify(DB.cart)),
+        subtotal: t.subtotal,
+        itbis: t.itbis,
         total: t.total,
         estado: 'abierta',
         created_at: Date.now()
       };
       DB.cotizaciones.unshift(cot);
       DB.cart = [];
-      document.getElementById('posDescuento').value = 0;
-      document.getElementById('payRecibido').value = 0;
       saveDB();
-      renderAll();
-      toast(`Pedido puesto en espera en ${mesaLibre}.`);
+      renderCart();
+      renderMesasPendientes();
+      renderContext();
+      toast(`Pedido puesto en espera en ${freeMesa}.`);
     }
 
-    function cargarMesa(id) {
-      const cot = DB.cotizaciones.find(c => c.id === id);
-      if (!cot) return;
-      DB.ctx.mesa = cot.mesa || cot.numero || 'M1';
-      DB.cart = JSON.parse(JSON.stringify(cot.items));
-      document.getElementById('posCliente').value = cot.cliente_id || 'cli-1';
-      document.getElementById('posDescuento').value = Number(cot.descuento || 0);
+    function cobrarMesaDesdeLista(mesaName) {
+      const cot = DB.cotizaciones.find(c => c.mesa === mesaName && c.estado === 'abierta');
+      if (!cot) return toast(`No hay pedido abierto en ${mesaName}.`);
+      DB.cart = JSON.parse(JSON.stringify(cot.items || []));
+      if (cot.cliente_id && DB.clientes.some(c => c.id === cot.cliente_id)) {
+        document.getElementById('posCliente').value = cot.cliente_id;
+      }
       document.getElementById('mesasPopPanel').classList.remove('open');
       saveDB();
-      renderAll();
-      toast(`Mesa ${DB.ctx.mesa} cargada lista para editar o cobrar.`);
+      renderCart();
+      toast(`Mesa ${mesaName} cargada para cobrar.`);
     }
 
-    function liberarMesa(id) {
-      const idx = DB.cotizaciones.findIndex(c => c.id === id);
-      if (idx === -1) return;
-      const mesaName = DB.cotizaciones[idx].mesa || DB.cotizaciones[idx].numero;
-      DB.cotizaciones.splice(idx, 1);
+    function editarMesaDesdeLista(mesaName) {
+      const cot = DB.cotizaciones.find(c => c.mesa === mesaName && c.estado === 'abierta');
+      if (!cot) return toast(`No hay pedido abierto en ${mesaName}.`);
+      DB.cart = JSON.parse(JSON.stringify(cot.items || []));
+      if (cot.cliente_id && DB.clientes.some(c => c.id === cot.cliente_id)) {
+        document.getElementById('posCliente').value = cot.cliente_id;
+      }
+      DB.cotizaciones = DB.cotizaciones.filter(c => c.id !== cot.id);
+      document.getElementById('mesasPopPanel').classList.remove('open');
       saveDB();
-      renderAll();
+      renderCart();
+      renderMesasPendientes();
+      renderContext();
+      toast(`Editando ${mesaName}. Puedes agregar, quitar o guardar en espera.`);
+    }
+
+    function liberarMesaPendiente(mesaName) {
+      DB.cotizaciones.forEach(c => {
+        if (c.mesa === mesaName && c.estado === 'abierta') c.estado = 'cancelada';
+      });
+      saveDB();
+      renderMesasPendientes();
+      renderContext();
       toast(`Mesa ${mesaName} liberada.`);
     }
 
     function renderMesasPendientes() {
-      const body = document.getElementById('mesasPendientesBody');
       const abiertas = DB.cotizaciones.filter(c => c.estado === 'abierta');
-      const btnMesas = document.getElementById('btnToggleMesasPop');
-      if (btnMesas) btnMesas.textContent = `Mesas (${abiertas.length}/6)`;
+      const btnToggle = document.getElementById('btnToggleMesasPop');
+      if (btnToggle) btnToggle.textContent = `Mesas (${abiertas.length}/6)`;
 
+      const tbody = document.getElementById('mesasPendientesBody');
+      if (!tbody) return;
       if (!abiertas.length) {
-        body.innerHTML = `<tr><td colspan="4" class="muted">No hay pedidos en espera en M1–M6.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="muted">No hay pedidos en espera.</td></tr>`;
         return;
       }
-      body.innerHTML = abiertas.map(c => {
-        const resumen = (c.items || []).map(i => `${i.cantidad}x ${i.nombre}`).join(', ');
+      tbody.innerHTML = abiertas.map(c => {
+        const desc = (c.items || []).map(i => `${i.cantidad}x ${i.nombre}`).join(', ');
         return `
           <tr>
-            <td><span class="pill ok mono">${c.mesa || c.numero}</span></td>
-            <td class="muted">${resumen || '-'}</td>
-            <td class="right mono">${fmt(c.total)}</td>
+            <td><b>${c.mesa}</b></td>
+            <td>${desc}</td>
+            <td class="right mono"><b>${fmt(c.total)}</b></td>
             <td class="right">
               <div class="row-flex" style="justify-content:flex-end;">
-                <button type="button" class="small primary" onclick="cargarMesa('${c.id}')">Cargar / Cobrar</button>
-                <button type="button" class="small danger" onclick="liberarMesa('${c.id}')">Quitar</button>
+                <button type="button" class="small primary" onclick="cobrarMesaDesdeLista('${c.mesa}')">Cobrar</button>
+                <button type="button" class="small secondary" onclick="editarMesaDesdeLista('${c.mesa}')">Editar</button>
+                <button type="button" class="small danger" onclick="liberarMesaPendiente('${c.mesa}')">Liberar</button>
               </div>
             </td>
           </tr>
@@ -5397,161 +5883,144 @@
     }
 
     function renderDeliveryOrdersPanel() {
-      const body = document.getElementById('deliveryOrdersBody');
-      if (!body) return;
       const filterCh = document.getElementById('filterDeliveryChannel')?.value || '';
-      const allOrders = Array.isArray(DB.deliveryOrders) ? DB.deliveryOrders : [];
-      const orders = filterCh ? allOrders.filter(o => o.canal === filterCh) : allOrders;
-      if (!orders.length) {
-        body.innerHTML = `<tr><td colspan="8" class="muted">No hay pedidos de PedidosYa o Uber Eats registrados para este filtro.</td></tr>`;
+      const list = (DB.deliveryOrders || []).filter(o => !filterCh || o.canal === filterCh);
+      const tbody = document.getElementById('deliveryOrdersBody');
+      if (!tbody) return;
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="muted">Aún no hay pedidos de PedidosYa ni Uber Eats registrados.</td></tr>`;
         return;
       }
-      body.innerHTML = orders.map(o => {
-        const hora = new Date(o.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const badgeCls = o.canal === 'PedidosYa' ? 'py' : 'ue';
+
+      tbody.innerHTML = list.map(o => {
+        const pillCls = o.canal === 'PedidosYa' ? 'py' : 'ue';
         return `
           <tr>
-            <td class="mono">${hora}</td>
-            <td><span class="pill ${badgeCls}">${escapeHtml(o.canal)}</span></td>
-            <td>
-              <b class="mono">${escapeHtml(o.orderNum)}</b>
-              ${o.driver ? `<div class="muted">${escapeHtml(o.driver)}</div>` : ''}
-            </td>
-            <td class="muted">${escapeHtml(o.summary || '-')}</td>
-            <td>
-              <select class="small" onchange="updateDeliveryOrderStatus('${o.id}', this.value)">
-                <option value="Preparando" ${o.status === 'Preparando' ? 'selected' : ''}>Preparando</option>
-                <option value="Listo para retirar" ${o.status === 'Listo para retirar' ? 'selected' : ''}>Listo para retirar</option>
-                <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
-              </select>
-            </td>
+            <td class="mono">${new Date(o.createdAt).toLocaleTimeString()}</td>
+            <td><span class="pill ${pillCls}">${o.canal}</span></td>
+            <td class="mono"><b>#${o.orderNum}</b>${o.driver ? `<div class="muted">${o.driver}</div>` : ''}</td>
+            <td>${o.summary || '-'}</td>
+            <td><span class="pill ok">${o.status}</span></td>
             <td class="right mono"><b>${fmt(o.appAmount)}</b></td>
-            <td class="muted">${escapeHtml(o.appReason || '-')}</td>
-            <td class="right"><button type="button" class="small secondary" onclick="reimprimirFactura('${o.ncf}')">Ticket</button></td>
+            <td>${o.appReason || 'Monto exacto de la app'}</td>
+            <td class="right">
+              <button type="button" class="small secondary" onclick="cycleDeliveryStatus('${o.id}')">Cambiar Estado</button>
+            </td>
           </tr>
         `;
       }).join('');
     }
 
-    function updateDeliveryOrderStatus(orderId, newStatus) {
-      const order = (DB.deliveryOrders || []).find(o => o.id === orderId);
-      if (!order) return;
-      order.status = newStatus;
+    function cycleDeliveryStatus(orderId) {
+      const o = (DB.deliveryOrders || []).find(x => x.id === orderId);
+      if (!o) return;
+      const flow = ['Preparando', 'Listo para retirar', 'Entregado'];
+      const nextIdx = (flow.indexOf(o.status) + 1) % flow.length;
+      o.status = flow[nextIdx];
       saveDB();
-      toast(`Orden ${order.orderNum} actualizada a "${newStatus}".`);
+      renderDeliveryOrdersPanel();
+      toast(`Orden #${o.orderNum} actualizada a: ${o.status}`);
     }
 
-    function renderDenoms() {
+    function renderDenomGrid() {
       const grid = document.getElementById('denomGrid');
       grid.innerHTML = DENOMS.map(d => `
         <div class="denom-item">
-          <label class="mono">RD$ ${d.toLocaleString('es-DO')}</label>
-          <input type="number" min="0" step="1" value="0" data-denom="${d}" class="denom-inp mono" />
-          <div class="denom-sub mono" id="dsub-${d}">RD$ 0.00</div>
+          <label>RD$ ${d}</label>
+          <input type="number" min="0" step="1" data-denom="${d}" value="0" class="mono denom-input" />
+          <div class="denom-sub mono" id="denomSub-${d}">RD$ 0.00</div>
         </div>
       `).join('');
-      grid.querySelectorAll('.denom-inp').forEach(inp => inp.addEventListener('input', updateArqueoTotal));
+      grid.querySelectorAll('.denom-input').forEach(inp => {
+        inp.addEventListener('input', calcArqueo);
+      });
     }
 
-    function getArqueoContado() {
+    function calcArqueo() {
       let total = 0;
-      const desglose = {};
-      document.querySelectorAll('.denom-inp').forEach(inp => {
+      const detalle = {};
+      document.querySelectorAll('.denom-input').forEach(inp => {
         const d = Number(inp.dataset.denom);
-        const q = Math.max(0, Math.floor(Number(inp.value) || 0));
-        const sub = d * q;
-        desglose[d] = q;
+        const cant = Math.max(0, Math.floor(Number(inp.value) || 0));
+        inp.value = cant;
+        const sub = d * cant;
+        detalle[d] = cant;
         total += sub;
-        const subEl = document.getElementById('dsub-' + d);
+        const subEl = document.getElementById('denomSub-' + d);
         if (subEl) subEl.textContent = fmt(sub);
       });
-      return { total, desglose };
-    }
-
-    function updateArqueoTotal() {
-      const { total } = getArqueoContado();
-      const pill = document.getElementById('arqueoTotalPill');
-      pill.textContent = 'Contado: ' + fmt(total);
-
-      const trn = getTurnoAbiertoGlobal();
-      const liveDiffPill = document.getElementById('turnoLiveDiffPill');
-      const monitorBox = document.getElementById('turnoLiveMonitorBox');
-
-      if (!trn) {
-        liveDiffPill.className = 'pill danger mono';
-        liveDiffPill.textContent = 'Sin turno';
-        monitorBox.innerHTML = '<span class="muted">Abre un turno para ver el seguimiento en tiempo real antes de cerrar.</span>';
-        return;
-      }
-
-      const esperado = Number(trn.efectivo_esperado || 0);
-      const dif = Number((total - esperado).toFixed(2));
-      const diag = calcularDiagnosticoCierre({ ...trn, efectivo_contado: total });
-
-      if (dif === 0) {
-        liveDiffPill.className = 'pill ok mono';
-        liveDiffPill.textContent = 'Cuadrado (RD$ 0.00)';
-      } else if (dif < 0) {
-        liveDiffPill.className = 'pill danger mono';
-        liveDiffPill.textContent = `Faltante: ${fmt(Math.abs(dif))}`;
-      } else {
-        liveDiffPill.className = 'pill warn mono';
-        liveDiffPill.textContent = `Restante: ${fmt(dif)}`;
-      }
-
-      monitorBox.innerHTML = `
-        <div style="font-weight:700; margin-bottom:4px;">Estado previo al cierre: ${diag.titulo}</div>
-        <div class="muted">${diag.explicacion}</div>
-      `;
+      total = Number(total.toFixed(2));
+      document.getElementById('arqueoTotalPill').textContent = `Contado: ${fmt(total)}`;
+      updateLiveTurnMonitor(total);
+      return { total, detalle };
     }
 
     function autoFillExactCashDenoms() {
       const trn = getTurnoAbiertoGlobal();
       if (!trn) return toast('No hay un turno abierto.');
       let remaining = Math.max(0, Math.round(Number(trn.efectivo_esperado || 0)));
-      DENOMS.forEach(d => {
+      document.querySelectorAll('.denom-input').forEach(inp => {
+        const d = Number(inp.dataset.denom);
         const count = Math.floor(remaining / d);
-        remaining = remaining % d;
-        const inp = document.querySelector(`.denom-inp[data-denom="${d}"]`);
-        if (inp) inp.value = count;
+        remaining -= count * d;
+        inp.value = count;
       });
-      updateArqueoTotal();
+      calcArqueo();
       toast('Conteo autocompletado con el efectivo esperado.');
     }
 
-    function clearCashDenoms() {
-      document.querySelectorAll('.denom-inp').forEach(inp => { inp.value = 0; });
-      updateArqueoTotal();
-      toast('Conteo de billetes limpiado.');
+    function clearDenomInputs() {
+      document.querySelectorAll('.denom-input').forEach(inp => { inp.value = 0; });
+      calcArqueo();
     }
 
-    function cerrarTurno() {
+    function updateLiveTurnMonitor(contadoActual = null) {
       const trn = getTurnoAbiertoGlobal();
-      if (!trn) return toast('No hay un turno abierto.');
-      const { total, desglose } = getArqueoContado();
-      trn.efectivo_contado = total;
-      trn.diferencia = Number((total - trn.efectivo_esperado).toFixed(2));
-      trn.arqueo_json = desglose;
-      trn.observaciones = document.getElementById('cierreObs').value.trim();
-      trn.estado = 'cerrado';
-      trn.cerrado_at = Date.now();
+      const monBox = document.getElementById('turnoLiveMonitorBox');
+      const diffPill = document.getElementById('turnoLiveDiffPill');
+      if (!monBox || !diffPill) return;
 
-      const diag = calcularDiagnosticoCierre(trn);
-      trn.diagnostico_cierre = diag.titulo;
+      if (!trn) {
+        monBox.innerHTML = 'No hay un turno abierto en este momento.';
+        diffPill.className = 'pill danger mono';
+        diffPill.textContent = 'Sin turno';
+        return;
+      }
 
-      enqueueSync('turnos_caja', trn);
-      audit('turno.cerrar', `Turno ${trn.id} cerrado · Contado ${fmt(total)} · ${diag.estadoCorto}`);
-      document.getElementById('cierreObs').value = '';
-      document.querySelectorAll('.denom-inp').forEach(inp => { inp.value = 0; });
+      const esperado = Number(trn.efectivo_esperado || 0);
+      const contado = contadoActual == null
+        ? DENOMS.reduce((acc, d) => acc + d * Math.max(0, Math.floor(Number(document.querySelector(`.denom-input[data-denom="${d}"]`)?.value || 0))), 0)
+        : Number(contadoActual);
+      const dif = Number((contado - esperado).toFixed(2));
 
-      pendingNextUserAfterClose = true;
-      saveDB();
-      renderAll();
-      abrirCierreTicketModal(trn);
-      setTimeout(() => {
-        imprimirModalActivo('cierreTicketModal');
-      }, 160);
-      toast(`Turno cerrado (${diag.estadoCorto}).`);
+      if (contado === 0 && esperado === Number(trn.fondo_inicial || 0)) {
+        diffPill.className = 'pill ok mono';
+        diffPill.textContent = `Esperado: ${fmt(esperado)}`;
+      } else if (dif === 0) {
+        diffPill.className = 'pill ok mono';
+        diffPill.textContent = 'Cuadrado (RD$ 0.00)';
+      } else if (dif < 0) {
+        diffPill.className = 'pill danger mono';
+        diffPill.textContent = `Faltante: ${fmt(Math.abs(dif))}`;
+      } else {
+        diffPill.className = 'pill warn mono';
+        diffPill.textContent = `Restante: ${fmt(dif)}`;
+      }
+
+      let estadoTexto = '';
+      if (dif === 0) {
+        estadoTexto = `<span style="color:var(--ok); font-weight:800;">✓ Al cerrar ahora la caja CUADRA exactamente (sin faltante ni restante).</span>`;
+      } else if (dif < 0) {
+        estadoTexto = `<span style="color:var(--danger); font-weight:800;">⚠ Al cerrar ahora hay DINERO FALTANTE de ${fmt(Math.abs(dif))}</span> (Contado ${fmt(contado)} vs Esperado ${fmt(esperado)}).`;
+      } else {
+        estadoTexto = `<span style="color:var(--warn); font-weight:800;">⚠ Al cerrar ahora hay DINERO RESTANTE (SOBRANTE) de ${fmt(dif)}</span> (Contado ${fmt(contado)} vs Esperado ${fmt(esperado)}).`;
+      }
+
+      monBox.innerHTML = `
+        <div><b>Diagnóstico previo al cierre:</b> ${estadoTexto}</div>
+        <div class="muted" style="margin-top:4px;">Efectivo esperado en caja: <b class="mono">${fmt(esperado)}</b> · Efectivo contado: <b class="mono">${fmt(contado)}</b> · Tarjeta: <b class="mono">${fmt(trn.monto_tarjeta_turno || 0)}</b></div>
+      `;
     }
 
     function renderCierreTurno() {
@@ -5561,765 +6030,393 @@
       const errPill = document.getElementById('turnoErrorCountPill');
 
       if (!trn) {
-        box.innerHTML = 'No hay turno abierto en este momento.';
+        box.innerHTML = 'No hay un turno abierto en este momento.';
         errPill.textContent = 'Críticos: 0';
-        errList.innerHTML = '<div class="muted">Sin turno activo.</div>';
-        updateArqueoTotal();
+        errList.innerHTML = '<div class="muted">Sin eventos registrados.</div>';
+        updateLiveTurnMonitor(0);
         return;
       }
 
       const empleado = DB.usuarios.find(u => u.id === trn.usuario_id)?.nombre || trn.usuario_id;
-      const caja = DB.cajas.find(c => c.id === trn.caja_id)?.nombre || trn.caja_id;
-      const errores = Array.isArray(trn.errores) ? trn.errores : [];
-      const gastosTurno = (DB.gastos_menores || []).filter(g => g.turno_id === trn.id);
-      const totalGastosCaja = gastosTurno.filter(g => g.origen === 'caja').reduce((s, g) => s + Number(g.monto || 0), 0);
+      const gastosCajaTurno = (DB.gastos_menores || [])
+        .filter(g => g.turno_id === trn.id && g.origen === 'caja')
+        .reduce((s, g) => s + Number(g.monto || 0), 0);
 
-      errPill.textContent = `Críticos: ${errores.length}`;
       box.innerHTML = `
-        <div class="total-row"><span>Empleado en turno:</span><b>${empleado}</b></div>
-        <div class="total-row"><span>Caja:</span><b>${caja}</b></div>
-        <div class="total-row"><span>Monto inicial en caja:</span><b class="mono">${fmt(trn.fondo_inicial)}</b></div>
-        ${totalGastosCaja > 0 ? `<div class="total-row"><span>Gastos menores (de caja):</span><b class="mono" style="color:var(--warn);">-${fmt(totalGastosCaja)}</b></div>` : ''}
-        <div class="total-row"><span>Efectivo esperado en caja:</span><b class="mono">${fmt(trn.efectivo_esperado)}</b></div>
-        <div class="total-row"><span>Pagos con tarjeta en turno:</span><b class="mono">${Number(trn.conteo_tarjeta || 0)} (${fmt(trn.monto_tarjeta_turno || 0)})</b></div>
-        <div class="total-row"><span>Ventas realizadas en turno:</span><b class="mono">${Number(trn.conteo_ventas || 0)} (${fmt(trn.monto_ventas_turno || 0)})</b></div>
+        <div><b>Empleado en turno:</b> ${empleado} · <b>Apertura:</b> ${new Date(trn.abierto_at).toLocaleString()}</div>
+        <div style="margin-top:6px;">Monto inicial en caja: <b class="mono">${fmt(trn.fondo_inicial)}</b> · Efectivo esperado: <b class="mono">${fmt(trn.efectivo_esperado)}</b></div>
+        <div style="margin-top:4px;">Ventas del turno: <b class="mono">${trn.conteo_ventas || 0}</b> · Monto ventas: <b class="mono">${fmt(trn.monto_ventas_turno || 0)}</b> · Tarjeta: <b class="mono">${trn.conteo_tarjeta || 0} (${fmt(trn.monto_tarjeta_turno || 0)})</b></div>
+        ${gastosCajaTurno > 0 ? `<div class="muted" style="margin-top:4px;">Gastos menores descontados de caja en este turno: <b class="mono">-${fmt(gastosCajaTurno)}</b></div>` : ''}
       `;
 
+      const errores = Array.isArray(trn.errores) ? trn.errores : [];
+      errPill.textContent = `Críticos: ${errores.length}`;
       if (!errores.length) {
-        errList.innerHTML = `<div class="muted">Sin incidentes críticos registrados en este turno.</div>`;
+        errList.innerHTML = '<div class="muted">Sin eventos críticos ni descuadres registrados en este turno.</div>';
       } else {
-        errList.innerHTML = errores.map(e => {
-          const hora = new Date(e.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          return `
-            <div class="error-item">
-              <div><b style="color:var(--danger);">${e.motivo}:</b> <span class="muted">${e.detalle}</span></div>
-              <span class="mono muted">${hora}</span>
-            </div>
-          `;
-        }).join('');
+        errList.innerHTML = errores.map(e => `
+          <div class="error-item">
+            <div><b>${e.motivo}:</b> ${e.detalle}</div>
+            <span class="muted mono">${new Date(e.ts).toLocaleTimeString()}</span>
+          </div>
+        `).join('');
       }
-      updateArqueoTotal();
+      updateLiveTurnMonitor();
+    }
+
+    function cerrarTurnoActual() {
+      const trn = getTurnoAbiertoGlobal();
+      if (!trn) return toast('No hay un turno abierto para cerrar.');
+      const arq = calcArqueo();
+      const obs = document.getElementById('cierreObs').value.trim();
+
+      trn.efectivo_contado = arq.total;
+      trn.diferencia = Number((arq.total - Number(trn.efectivo_esperado || 0)).toFixed(2));
+      trn.arqueo_json = JSON.stringify(arq.detalle);
+      trn.observaciones = obs;
+      trn.estado = 'cerrado';
+      trn.cerrado_at = Date.now();
+
+      const diag = calcularDiagnosticoCierre(trn);
+      if (trn.diferencia !== 0) {
+        if (!Array.isArray(trn.errores)) trn.errores = [];
+        trn.errores.unshift({
+          ts: Date.now(),
+          motivo: trn.diferencia < 0 ? 'Faltante al cerrar caja' : 'Restante al cerrar caja',
+          detalle: `${diag.titulo} (Contado ${fmt(arq.total)} vs Esperado ${fmt(trn.efectivo_esperado)})`
+        });
+      }
+
+      enqueueSync('turnos_caja', trn);
+      audit('turno.cerrar', `Turno ${trn.id} cerrado · ${diag.estadoCorto} · Contado ${fmt(arq.total)}`);
+      document.getElementById('cierreObs').value = '';
+      clearDenomInputs();
+      pendingNextUserAfterClose = true;
+
+      saveDB();
+      renderAll();
+      abrirCierreTicketModal(trn);
+      toast(`Turno cerrado (${diag.estadoCorto}).`);
     }
 
     function renderHistorialVentas() {
       const q = (document.getElementById('histSearch')?.value || '').trim().toLowerCase();
-      const body = document.getElementById('historialVentasBody');
-      const prodWrap = document.getElementById('histProductoResumen');
+      const ventasTurno = DB.ventas.filter(v => {
+        if (!q) return true;
+        return (v.ncf || '').toLowerCase().includes(q)
+          || (v.cliente_nombre || '').toLowerCase().includes(q)
+          || (v.cliente_rnc || '').toLowerCase().includes(q)
+          || (v.verifon_ticket || '').toLowerCase().includes(q)
+          || (v.mesa || '').toLowerCase().includes(q);
+      });
 
-      const ventasCompletadas = DB.ventas.filter(v => v.estado === 'completada');
-      let unidadesTotales = 0;
-      let montoTotalVendido = 0;
-      const porProducto = new Map();
+      const prodTotals = new Map();
+      let unidadesTotal = 0;
+      let montoTotal = 0;
+      let cantVentas = 0;
 
-      for (const v of ventasCompletadas) {
+      DB.ventas.forEach(v => {
+        if (v.estado !== 'completada') return;
         const signo = v.tipo_ecf === 'E34' ? -1 : 1;
-        montoTotalVendido += signo * Number(v.total || 0);
-        for (const d of (v.detalles || [])) {
-          const cant = signo * Number(d.cantidad || 0);
-          const montoLinea = signo * Number(d.total_linea || 0);
-          unidadesTotales += cant;
-          const prev = porProducto.get(d.descripcion) || { cantidad: 0, monto: 0 };
-          prev.cantidad += cant;
-          prev.monto += montoLinea;
-          porProducto.set(d.descripcion, prev);
-        }
-      }
+        cantVentas += signo;
+        montoTotal = Number((montoTotal + signo * Number(v.total || 0)).toFixed(2));
+        (v.detalles || []).forEach(d => {
+          const key = d.descripcion || d.producto_id;
+          const prev = prodTotals.get(key) || { nombre: key, unidades: 0, monto: 0 };
+          prev.unidades = Number((prev.unidades + signo * Number(d.cantidad || 0)).toFixed(2));
+          prev.monto = Number((prev.monto + signo * Number(d.total_linea || 0)).toFixed(2));
+          prodTotals.set(key, prev);
+          unidadesTotal = Number((unidadesTotal + signo * Number(d.cantidad || 0)).toFixed(2));
+        });
+      });
 
-      document.getElementById('histMontoTotalPill').textContent = `Monto Total: ${fmt(montoTotalVendido)}`;
-      document.getElementById('histUnidadesTotal').textContent = String(unidadesTotales);
-      document.getElementById('histCantVentas').textContent = String(ventasCompletadas.length);
-      document.getElementById('histMontoTotalBox').textContent = fmt(montoTotalVendido);
+      document.getElementById('histMontoTotalPill').textContent = `Monto Total: ${fmt(montoTotal)}`;
+      document.getElementById('histUnidadesTotal').textContent = String(unidadesTotal);
+      document.getElementById('histCantVentas').textContent = String(cantVentas);
+      document.getElementById('histMontoTotalBox').textContent = fmt(montoTotal);
 
-      if (!porProducto.size) {
-        prodWrap.innerHTML = `<span class="muted">Aún no hay productos vendidos.</span>`;
+      const chipsEl = document.getElementById('histProductoResumen');
+      if (!prodTotals.size) {
+        chipsEl.innerHTML = `<span class="muted">Aún no hay ventas registradas por producto.</span>`;
       } else {
-        prodWrap.innerHTML = Array.from(porProducto.entries()).map(([nombre, info]) => `
+        chipsEl.innerHTML = Array.from(prodTotals.values()).map(p => `
           <div class="prod-summary-chip">
-            <span>${nombre}:</span>
-            <b class="mono">${info.cantidad} unid.</b>
-            <span class="muted mono">(${fmt(info.monto)})</span>
+            <span>${p.nombre}: <b>${p.unidades} und</b></span>
+            <span class="mono">${fmt(p.monto)}</span>
           </div>
         `).join('');
       }
 
-      const ventasFiltradas = DB.ventas.filter(v =>
-        !q ||
-        (v.ncf || '').toLowerCase().includes(q) ||
-        (v.verifon_ticket || '').toLowerCase().includes(q) ||
-        (v.cliente_nombre || '').toLowerCase().includes(q) ||
-        (v.cliente_rnc || '').toLowerCase().includes(q)
-      );
+      const pendingIds = new Set(DB.syncQueue.map(x => x.id));
+      const tbody = document.getElementById('historialVentasBody');
+      tbody.innerHTML = ventasTurno.slice(0, 50).map(v => {
+        const empName = DB.usuarios.find(u => u.id === (v.cajero_id || v.vendedor_id))?.nombre || 'Empleado';
+        const isSyncPending = pendingIds.has(v.id);
+        const stPill = v.estado === 'anulada'
+          ? `<span class="pill danger">Anulada</span>`
+          : (isSyncPending ? `<span class="pill warn">Pendiente sync</span>` : `<span class="pill ok">Sincronizada</span>`);
+        const payInfo = v.verifon_ticket
+          ? `${v.metodo_pago_nombre} <span class="muted mono">(${v.verifon_ticket})</span>`
+          : (v.metodo_pago_nombre || 'Efectivo');
+        const cliInfo = v.tipo_ecf === 'E31' && v.cliente_rnc
+          ? `${v.cliente_nombre || 'Cliente'} <div class="muted mono">RNC: ${v.cliente_rnc}</div>`
+          : (v.cliente_nombre || 'Consumidor Final');
+        return `
+          <tr>
+            <td class="mono">${new Date(v.created_at).toLocaleTimeString()}</td>
+            <td class="mono"><b>${v.ncf}</b></td>
+            <td>${v.mesa || '-'}</td>
+            <td>${empName}</td>
+            <td>${payInfo}</td>
+            <td>${cliInfo}</td>
+            <td class="right mono"><b>${fmt(v.total)}</b></td>
+            <td>${stPill}</td>
+            <td class="right"><button type="button" class="small secondary" onclick="verTicketById('${v.id}')">Ver</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-      if (!ventasFiltradas.length) {
-        body.innerHTML = `<tr><td colspan="9" class="muted">No hay ventas registradas.</td></tr>`;
+    function verTicketById(id) {
+      const v = DB.ventas.find(x => x.id === id);
+      if (v) abrirTicketModal(v);
+    }
+
+    function anularVenta(id) {
+      const v = DB.ventas.find(x => x.id === id);
+      if (!v || v.estado === 'anulada') return;
+      v.estado = 'anulada';
+      for (const d of (v.detalles || [])) {
+        moverKardex({
+          productoId: d.producto_id,
+          almacenId: v.almacen_id || getAlmacenActual().id,
+          tipoMov: 'devolucion_venta',
+          cantidad: d.cantidad,
+          ref: 'ANUL-' + v.ncf
+        });
+      }
+      const trn = DB.turnos_caja.find(t => t.id === v.turno_id && t.estado === 'abierto');
+      if (trn) {
+        if (v.es_efectivo) {
+          trn.efectivo_esperado = Number((trn.efectivo_esperado - Number(v.total)).toFixed(2));
+        }
+        if (v.es_tarjeta) {
+          trn.conteo_tarjeta = Math.max(0, Number(trn.conteo_tarjeta || 0) - 1);
+          trn.monto_tarjeta_turno = Math.max(0, Number(((trn.monto_tarjeta_turno || 0) - Number(v.total)).toFixed(2)));
+        }
+        trn.conteo_ventas = Math.max(0, Number(trn.conteo_ventas || 0) - 1);
+        trn.monto_ventas_turno = Math.max(0, Number(((trn.monto_ventas_turno || 0) - Number(v.total)).toFixed(2)));
+      }
+      enqueueSync('ventas', v);
+      audit('venta.anular', `Anulada ${v.ncf} por ${fmt(v.total)}`);
+      saveDB();
+      renderAll();
+      toast(`Factura ${v.ncf} anulada.`);
+    }
+
+    function renderSupervisorArea() {
+      const lockCard = document.getElementById('supervisorLockCard');
+      const workspace = document.getElementById('supervisorWorkspace');
+
+      const supSel = document.getElementById('supUserSelect');
+      const sups = DB.usuarios.filter(u => isSupervisorRole(u.rol));
+      supSel.innerHTML = sups.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
+      if (DB.ctx.supervisor_id && sups.some(u => u.id === DB.ctx.supervisor_id)) {
+        supSel.value = DB.ctx.supervisor_id;
+      }
+
+      if (!supervisorUnlocked) {
+        lockCard.style.display = 'block';
+        workspace.style.display = 'none';
         return;
       }
 
-      body.innerHTML = ventasFiltradas.map(v => {
-        const hora = new Date(v.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const emp = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
-        const cliTxt = v.cliente_rnc ? `${v.cliente_empresa || v.cliente_nombre} (${v.cliente_rnc})` : (v.cliente_nombre || 'Consumidor Final');
-        const pagoInfo = v.verifon_ticket ? `${v.metodo_pago_nombre} · ${v.verifon_ticket}` : (v.metodo_pago_nombre || '-');
-        const canalBadge = v.canal_pedido && v.canal_pedido !== 'Local'
-          ? `<span class="pill ${v.canal_pedido === 'PedidosYa' ? 'py' : 'ue'}">${v.mesa}</span>`
-          : `<span class="mono">${v.mesa || 'M1'}</span>`;
+      lockCard.style.display = 'none';
+      workspace.style.display = 'block';
+      selectSupervisorSection(activeSupSection);
+
+      const trnAbierto = getTurnoAbiertoGlobal();
+      const supBanner = document.getElementById('supActiveTurnBanner');
+      if (trnAbierto) {
+        const empTurno = DB.usuarios.find(u => u.id === trnAbierto.usuario_id)?.nombre || 'Empleado';
+        supBanner.textContent = `Turno activo de ${empTurno} abierto (no interrumpido) · Usa ☰ para cambiar de sección`;
+      } else {
+        supBanner.textContent = `No hay turno de empleado abierto en este momento · Usa ☰ para cambiar de sección`;
+      }
+
+      const dupCount = (DB.duplicateAlerts || []).length;
+      const dupBanner = document.getElementById('supDupAlertBanner');
+      const dupBadge = document.getElementById('supDupBadge');
+      if (dupBadge) dupBadge.textContent = String(dupCount);
+      if (dupBanner) {
+        dupBanner.style.display = dupCount > 0 ? 'flex' : 'none';
+        document.getElementById('supDupAlertText').textContent =
+          `Se han registrado ${dupCount} alerta(s) de facturas duplicadas, NCF repetidos o tickets de verifón duplicados.`;
+      }
+
+      const dupBody = document.getElementById('supDupAlertsBody');
+      if (dupBody) {
+        if (!dupCount) {
+          dupBody.innerHTML = `<tr><td colspan="6" class="muted">No hay alertas de facturas duplicadas registradas.</td></tr>`;
+        } else {
+          dupBody.innerHTML = DB.duplicateAlerts.map(a => `
+            <tr>
+              <td class="mono">${new Date(a.ts).toLocaleTimeString()}</td>
+              <td>${a.cajero || 'Cajero'}</td>
+              <td><span class="pill danger">${a.motivo}</span></td>
+              <td class="mono"><b>${a.referencia}</b></td>
+              <td class="right mono">${fmt(a.monto)}</td>
+              <td>${a.detalle}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      const ventasEmpBody = document.getElementById('supVentasPorEmpleadoBody');
+      ventasEmpBody.innerHTML = DB.usuarios.map(u => {
+        const turnoEmp = DB.turnos_caja.find(t => t.usuario_id === u.id && t.estado === 'abierto');
+        const histVentas = DB.ventas.filter(v => v.estado === 'completada' && (v.cajero_id || v.vendedor_id) === u.id);
+        const histMonto = histVentas.reduce((s, v) => s + (v.tipo_ecf === 'E34' ? -Number(v.total) : Number(v.total)), 0);
+        const histCant = histVentas.reduce((s, v) => s + (v.tipo_ecf === 'E34' ? -1 : 1), 0);
         return `
           <tr>
-            <td class="mono">${hora}</td>
-            <td class="mono">${v.ncf}</td>
-            <td>${canalBadge}</td>
-            <td>${emp}</td>
-            <td>${pagoInfo}</td>
+            <td><b>${u.nombre}</b></td>
+            <td>${u.rol}</td>
+            <td class="right mono">${turnoEmp ? (turnoEmp.conteo_ventas || 0) : 0}</td>
+            <td class="right mono">${turnoEmp ? fmt(turnoEmp.monto_ventas_turno || 0) : fmt(0)}</td>
+            <td class="right mono">${turnoEmp ? fmt(turnoEmp.monto_tarjeta_turno || 0) : fmt(0)}</td>
+            <td class="right mono">${histCant}</td>
+            <td class="right mono"><b>${fmt(histMonto)}</b></td>
+          </tr>
+        `;
+      }).join('');
+
+      renderMonthlyEmployeeRanking();
+      renderProductAndMonthlyAnalytics();
+      renderSupervisorFeedbackInbox();
+
+      const fq = (document.getElementById('supFacturaSearch')?.value || '').trim().toLowerCase();
+      const facturasFiltradas = DB.ventas.filter(v => {
+        if (!fq) return true;
+        return (v.ncf || '').toLowerCase().includes(fq)
+          || (v.cliente_nombre || '').toLowerCase().includes(fq)
+          || (v.cliente_rnc || '').toLowerCase().includes(fq)
+          || (v.verifon_ticket || '').toLowerCase().includes(fq);
+      });
+      document.getElementById('supRegistroFacturasBody').innerHTML = facturasFiltradas.slice(0, 60).map(v => {
+        const empName = DB.usuarios.find(u => u.id === (v.cajero_id || v.vendedor_id))?.nombre || 'Empleado';
+        const cliTxt = v.tipo_ecf === 'E31' && v.cliente_rnc
+          ? `${v.cliente_nombre || 'Cliente'} (${v.cliente_rnc})`
+          : (v.cliente_nombre || 'Consumidor Final');
+        return `
+          <tr>
+            <td class="mono">${new Date(v.created_at).toLocaleString()}</td>
+            <td class="mono">${v.tipo_ecf}</td>
+            <td class="mono"><b>${v.ncf}</b></td>
+            <td>${empName}</td>
             <td>${cliTxt}</td>
-            <td class="right mono">${fmt(v.total)}</td>
-            <td><span class="pill ${v.estado === 'completada' ? 'ok' : 'danger'}">${v.estado}</span></td>
+            <td class="mono">${v.verifon_ticket || '-'}</td>
+            <td class="right mono"><b>${fmt(v.total)}</b></td>
             <td class="right">
               <div class="row-flex" style="justify-content:flex-end;">
-                <button type="button" class="small secondary" onclick="reimprimirFactura('${v.ncf}')">Factura</button>
-                ${v.estado === 'completada' && v.es_efectivo ? `<button type="button" class="small warn" onclick="openFixPaymentModalForVenta('${v.id}')" title="Cambiar de Efectivo a Tarjeta">→ Tarjeta</button>` : ''}
+                <button type="button" class="small secondary" onclick="verTicketById('${v.id}')">Ver</button>
+                ${v.estado !== 'anulada' ? `<button type="button" class="small danger" onclick="anularVenta('${v.id}')">Anular</button>` : ''}
               </div>
             </td>
           </tr>
         `;
       }).join('');
-    }
 
-    function openFixPaymentModalForVenta(ventaId) {
-      openFixPaymentModal();
-      const sel = document.getElementById('fixPayVentaSelect');
-      if (sel && Array.from(sel.options).some(o => o.value === ventaId)) {
-        sel.value = ventaId;
-        sel.dispatchEvent(new Event('change'));
+      const completadas = DB.ventas.filter(v => v.estado === 'completada');
+      const netas = completadas.reduce((s, v) => s + (v.tipo_ecf === 'E34' ? -Number(v.total) : Number(v.total)), 0);
+      const itbisTot = completadas.reduce((s, v) => s + (v.tipo_ecf === 'E34' ? -Number(v.itbis) : Number(v.itbis)), 0);
+      const tarjetaVentas = completadas.filter(v => v.es_tarjeta || (v.metodo_pago_nombre || '').toLowerCase().includes('tarjeta'));
+      const tarjetaMonto = tarjetaVentas.reduce((s, v) => s + (v.tipo_ecf === 'E34' ? -Number(v.total) : Number(v.total)), 0);
+
+      document.getElementById('supTotalVentas').textContent = fmt(netas);
+      document.getElementById('supTotalItbis').textContent = fmt(itbisTot);
+      document.getElementById('supTotalTarjeta').textContent = `${tarjetaVentas.length} · ${fmt(tarjetaMonto)}`;
+
+      document.getElementById('ncfBody').innerHTML = DB.secuencias_ncf.map(s => `
+        <tr><td class="mono"><b>${s.tipo_ecf}</b></td><td class="mono">${s.secuencia_actual}</td><td class="mono">${s.secuencia_limite}</td></tr>
+      `).join('');
+
+      const cerrados = DB.turnos_caja.filter(t => t.estado === 'cerrado');
+      document.getElementById('turnosHistorialBody').innerHTML = cerrados.length
+        ? cerrados.map(t => {
+            const empNombre = DB.usuarios.find(u => u.id === t.usuario_id)?.nombre || t.usuario_id;
+            const cajaNombre = DB.cajas.find(c => c.id === t.caja_id)?.nombre || t.caja_id;
+            const errs = Array.isArray(t.errores) ? t.errores.length : 0;
+            const diag = calcularDiagnosticoCierre(t);
+            const pillCls = t.diferencia === 0 ? 'ok' : (t.diferencia < 0 ? 'danger' : 'warn');
+            return `
+              <tr>
+                <td class="mono">${new Date(t.cerrado_at || t.abierto_at).toLocaleString()}</td>
+                <td>${empNombre}</td>
+                <td>${cajaNombre}</td>
+                <td class="right mono">${t.conteo_ventas || 0} (${fmt(t.monto_ventas_turno || 0)}) · Tarjeta ${fmt(t.monto_tarjeta_turno || 0)}</td>
+                <td class="right"><span class="pill ${pillCls} mono">${diag.estadoCorto}</span></td>
+                <td class="right mono">${errs}</td>
+                <td class="right"><button type="button" class="small secondary" onclick="abrirCierreTicketPorId('${t.id}')">Ver Cierre</button></td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="7" class="muted">Aún no hay cierres de turno registrados.</td></tr>`;
+
+      const gastosList = Array.isArray(DB.gastos_menores) ? DB.gastos_menores : [];
+      const gastosTurnoActual = trnAbierto ? gastosList.filter(g => g.turno_id === trnAbierto.id) : gastosList;
+      const sumaGastosTurno = gastosTurnoActual.reduce((s, g) => s + Number(g.monto || 0), 0);
+      const gastosPill = document.getElementById('gastosTurnoTotalPill');
+      if (gastosPill) gastosPill.textContent = `Gastos: ${fmt(sumaGastosTurno)}`;
+      const gastosBody = document.getElementById('gastosMenoresTurnoBody');
+      if (gastosBody) {
+        gastosBody.innerHTML = gastosTurnoActual.length
+          ? gastosTurnoActual.map(g => `
+              <tr>
+                <td class="mono">${new Date(g.created_at).toLocaleTimeString()}</td>
+                <td><b>${escapeHtml(g.concepto)}</b></td>
+                <td>${escapeHtml(g.categoria)}</td>
+                <td>${g.origen === 'caja' ? '<span class="pill warn">Sale de Caja</span>' : '<span class="pill ok">Caja Chica</span>'}</td>
+                <td class="right mono"><b>${fmt(g.monto)}</b></td>
+                <td class="right"><button type="button" class="small danger" onclick="eliminarGastoMenor('${g.id}')">✕</button></td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="6" class="muted">Sin gastos menores registrados en este turno.</td></tr>`;
       }
-    }
 
-    function reimprimirFactura(ncf) {
-      const v = DB.ventas.find(x => x.ncf === ncf);
-      if (!v) return toast('Factura no encontrada.');
-      abrirTicketModal(v);
-    }
+      const sucSel = document.getElementById('supSucursal');
+      sucSel.innerHTML = DB.sucursales.map(s => `<option value="${s.id}">${s.nombre}</option>`).join('');
+      sucSel.value = DB.ctx.sucursal_id;
 
-    function renderTurnosHistorial() {
-      const body = document.getElementById('turnosHistorialBody');
-      if (!DB.turnos_caja.length) {
-        body.innerHTML = `<tr><td colspan="7" class="muted">No hay turnos registrados.</td></tr>`;
-        return;
-      }
-      body.innerHTML = DB.turnos_caja.map(t => {
-        const emp = DB.usuarios.find(u => u.id === t.usuario_id)?.nombre || t.usuario_id;
-        const caja = DB.cajas.find(c => c.id === t.caja_id)?.nombre || t.caja_id;
-        const fecha = new Date(t.cerrado_at || t.abierto_at).toLocaleString();
-        const errCount = Array.isArray(t.errores) ? t.errores.length : 0;
-        const diag = t.estado === 'cerrado' ? calcularDiagnosticoCierre(t) : { estadoCorto: 'Abierto' };
-        const difCls = t.estado === 'cerrado'
-          ? (t.diferencia === 0 ? 'ok' : (t.diferencia < 0 ? 'danger' : 'warn'))
-          : 'ok';
+      const cajaSel = document.getElementById('supCaja');
+      const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
+      cajaSel.innerHTML = cajasSuc.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+      cajaSel.value = DB.ctx.caja_id;
+
+      document.getElementById('supPayMethodsBody').innerHTML = DB.metodos_pago.map(m => {
+        const esT = esMetodoTarjeta(m);
+        const tipoTxt = m.es_efectivo ? 'Efectivo' : (esT ? 'Tarjeta (pide ticket verifón)' : 'Otro / Digital');
         return `
           <tr>
-            <td class="mono">${fecha}</td>
-            <td>${emp}</td>
-            <td>${caja}</td>
-            <td class="right mono">${fmt(t.monto_ventas_turno || 0)} · Tarj: ${fmt(t.monto_tarjeta_turno || 0)}</td>
-            <td class="right"><span class="pill ${difCls} mono">${diag.estadoCorto}</span></td>
-            <td class="right"><span class="pill ${errCount > 0 ? 'danger' : 'ok'} mono">${errCount}</span></td>
-            <td class="right"><button type="button" class="small secondary" onclick="verCopiaCierre('${t.id}')">Ver Copia</button></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function verCopiaCierre(turnoId) {
-      const t = DB.turnos_caja.find(x => x.id === turnoId);
-      if (!t) return;
-      abrirCierreTicketModal(t);
-    }
-
-    /* Clasificación y Corte Mensual Día 30 para Empleado del Mes */
-    function getMonthPeriodMeta(ts = Date.now()) {
-      const d = new Date(ts);
-      const year = d.getFullYear();
-      const monthIdx = d.getMonth();
-      const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-      const key = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
-      const label = `${monthNames[monthIdx]} ${year}`;
-      return { key, label, year, monthIdx, day: d.getDate() };
-    }
-
-    function computeMonthlyRankingForKey(periodKey) {
-      const ventasMes = DB.ventas.filter(v => {
-        if (v.estado !== 'completada') return false;
-        return getMonthPeriodMeta(v.created_at).key === periodKey;
-      });
-
-      const statsByEmp = new Map();
-      DB.usuarios.forEach(u => {
-        statsByEmp.set(u.id, {
-          usuario_id: u.id,
-          nombre: u.nombre,
-          rol: u.rol,
-          ventasCount: 0,
-          montoTotal: 0
-        });
-      });
-
-      ventasMes.forEach(v => {
-        const empId = v.cajero_id || v.vendedor_id;
-        if (!empId) return;
-        const signo = v.tipo_ecf === 'E34' ? -1 : 1;
-        const curr = statsByEmp.get(empId) || {
-          usuario_id: empId,
-          nombre: DB.usuarios.find(u => u.id === empId)?.nombre || empId,
-          rol: DB.usuarios.find(u => u.id === empId)?.rol || 'cajero',
-          ventasCount: 0,
-          montoTotal: 0
-        };
-        curr.ventasCount += signo;
-        curr.montoTotal = Number((curr.montoTotal + (signo * Number(v.total || 0))).toFixed(2));
-        statsByEmp.set(empId, curr);
-      });
-
-      return Array.from(statsByEmp.values())
-        .sort((a, b) => (b.montoTotal - a.montoTotal) || (b.ventasCount - a.ventasCount));
-    }
-
-    function checkAndArchiveMonthlyCorte30(forceManual = false) {
-      if (!Array.isArray(DB.monthly_winners)) DB.monthly_winners = [];
-      const meta = getMonthPeriodMeta(Date.now());
-      const alreadySaved = DB.monthly_winners.some(w => w.period_key === meta.key);
-
-      if (!forceManual && (meta.day < 30 || alreadySaved)) return false;
-
-      const ranking = computeMonthlyRankingForKey(meta.key);
-      const leader = ranking.find(r => r.montoTotal > 0) || ranking[0];
-      if (!leader || leader.montoTotal <= 0) {
-        if (forceManual) toast('Aún no hay ventas registradas en este mes para premiar.');
-        return false;
-      }
-
-      const record = {
-        id: 'win-' + meta.key,
-        period_key: meta.key,
-        period_label: meta.label,
-        cutoff_date: new Date().toLocaleDateString('es-DO'),
-        usuario_id: leader.usuario_id,
-        empleado_nombre: leader.nombre,
-        ventas_count: leader.ventasCount,
-        monto_total: leader.montoTotal,
-        recorded_at: Date.now()
-      };
-
-      const existingIdx = DB.monthly_winners.findIndex(w => w.period_key === meta.key);
-      if (existingIdx !== -1) DB.monthly_winners[existingIdx] = record;
-      else DB.monthly_winners.unshift(record);
-
-      enqueueSync('monthly_winners', record);
-      audit('empleado_mes.corte_30', `${meta.label} · Ganador: ${leader.nombre} (${fmt(leader.montoTotal)})`);
-      return true;
-    }
-
-    function renderMonthlyEmployeeRanking() {
-      const rankBody = document.getElementById('supMonthlyRankingBody');
-      const histBody = document.getElementById('supMonthlyWinnersHistoryBody');
-      const periodPill = document.getElementById('monthlyRankingPeriodPill');
-      const countPill = document.getElementById('monthlyWinnersCountPill');
-      if (!rankBody || !histBody) return;
-
-      const meta = getMonthPeriodMeta(Date.now());
-      if (periodPill) periodPill.textContent = `${meta.label} · Corte Día 30`;
-
-      const ranking = computeMonthlyRankingForKey(meta.key);
-      rankBody.innerHTML = ranking.map((r, idx) => {
-        const pos = idx + 1;
-        const badgeCls = pos === 1 ? 'rank-1' : (pos === 2 ? 'rank-2' : (pos === 3 ? 'rank-3' : 'rank-other'));
-        const statusTxt = r.montoTotal <= 0
-          ? '<span class="muted">Sin ventas en el mes</span>'
-          : (pos === 1 ? '<span class="pill ok">Líder · Empleado del Mes</span>' : `<span class="muted">Puesto #${pos}</span>`);
-        return `
-          <tr>
-            <td><span class="rank-badge ${badgeCls}">#${pos}</span></td>
-            <td><b>${escapeHtml(r.nombre)}</b> <span class="muted">(${escapeHtml(r.rol)})</span></td>
-            <td class="right mono">${r.ventasCount}</td>
-            <td class="right mono"><b>${fmt(r.montoTotal)}</b></td>
-            <td>${statusTxt}</td>
-          </tr>
-        `;
-      }).join('');
-
-      const winners = Array.isArray(DB.monthly_winners) ? DB.monthly_winners : [];
-      if (countPill) countPill.textContent = `${winners.length} mes(es)`;
-      if (!winners.length) {
-        histBody.innerHTML = `<tr><td colspan="5" class="muted">Aún no se ha cerrado ningún corte día 30. El sistema lo guarda automáticamente cada día 30 o al pulsar "Cerrar Corte Día 30 Ahora".</td></tr>`;
-      } else {
-        histBody.innerHTML = winners.map(w => `
-          <tr>
-            <td class="mono">${escapeHtml(w.cutoff_date)}</td>
-            <td><b>${escapeHtml(w.period_label)}</b></td>
-            <td><span class="pill ok">${escapeHtml(w.empleado_nombre)}</span></td>
-            <td class="right mono">${w.ventas_count}</td>
-            <td class="right mono"><b>${fmt(w.monto_total)}</b></td>
-          </tr>
-        `).join('');
-      }
-    }
-
-    /* =========================================================================
-       CONTABILIDAD DE PRODUCTOS (MÁS Y MENOS VENDIDOS) E HISTORIAL MES POR MES
-       ========================================================================= */
-    function computeProductAnalyticsData() {
-      const ventasValidas = DB.ventas.filter(v => v.estado === 'completada');
-      const currentMeta = getMonthPeriodMeta(Date.now());
-
-      // Mapa global por producto (incluye productos con 0 ventas para identificar los menos vendidos)
-      const globalMap = new Map();
-      DB.productos.forEach(p => {
-        globalMap.set(p.id, {
-          producto_id: p.id,
-          sku: p.sku,
-          nombre: p.nombre,
-          categoria: p.categoria || '-',
-          unidades: 0,
-          monto: 0
-        });
-      });
-
-      // Mapa mes por mes: periodKey -> { period_key, period_label, facturas, unidadesTotales, montoTotal, products: Map }
-      const monthsMap = new Map();
-      const ensureMonthBucket = (key, label) => {
-        if (!monthsMap.has(key)) {
-          const prodBucket = new Map();
-          DB.productos.forEach(p => {
-            prodBucket.set(p.id, {
-              producto_id: p.id,
-              sku: p.sku,
-              nombre: p.nombre,
-              categoria: p.categoria || '-',
-              unidades: 0,
-              monto: 0
-            });
-          });
-          monthsMap.set(key, {
-            period_key: key,
-            period_label: label,
-            facturas: 0,
-            unidadesTotales: 0,
-            montoTotal: 0,
-            products: prodBucket
-          });
-        }
-        return monthsMap.get(key);
-      };
-
-      // Garantizar al menos el mes actual en el selector
-      ensureMonthBucket(currentMeta.key, currentMeta.label);
-
-      // Restaurar snapshots guardados previamente si existieran meses históricos archivados
-      (DB.monthly_product_snapshots || []).forEach(snap => {
-        if (!monthsMap.has(snap.period_key)) {
-          const bucket = ensureMonthBucket(snap.period_key, snap.period_label);
-          bucket.facturas = Number(snap.facturas || 0);
-          bucket.unidadesTotales = Number(snap.unidades_totales || 0);
-          bucket.montoTotal = Number(snap.monto_total || 0);
-          (snap.items || []).forEach(it => {
-            bucket.products.set(it.producto_id, {
-              producto_id: it.producto_id,
-              sku: it.sku || '-',
-              nombre: it.nombre,
-              categoria: it.categoria || '-',
-              unidades: Number(it.unidades || 0),
-              monto: Number(it.monto || 0)
-            });
-          });
-        }
-      });
-
-      ventasValidas.forEach(v => {
-        const meta = getMonthPeriodMeta(v.created_at);
-        const bucket = ensureMonthBucket(meta.key, meta.label);
-        const signo = v.tipo_ecf === 'E34' ? -1 : 1;
-
-        bucket.facturas += signo;
-        bucket.montoTotal = Number((bucket.montoTotal + (signo * Number(v.total || 0))).toFixed(2));
-
-        (v.detalles || []).forEach(d => {
-          const cant = signo * Number(d.cantidad || 0);
-          const montoLinea = signo * Number(d.total_linea || 0);
-          bucket.unidadesTotales += cant;
-
-          const gItem = globalMap.get(d.producto_id) || {
-            producto_id: d.producto_id,
-            sku: '-',
-            nombre: d.descripcion,
-            categoria: '-',
-            unidades: 0,
-            monto: 0
-          };
-          gItem.unidades += cant;
-          gItem.monto = Number((gItem.monto + montoLinea).toFixed(2));
-          globalMap.set(d.producto_id, gItem);
-
-          const mItem = bucket.products.get(d.producto_id) || {
-            producto_id: d.producto_id,
-            sku: '-',
-            nombre: d.descripcion,
-            categoria: '-',
-            unidades: 0,
-            monto: 0
-          };
-          mItem.unidades += cant;
-          mItem.monto = Number((mItem.monto + montoLinea).toFixed(2));
-          bucket.products.set(d.producto_id, mItem);
-        });
-      });
-
-      const globalList = Array.from(globalMap.values());
-      const mostSold = [...globalList].sort((a, b) => (b.unidades - a.unidades) || (b.monto - a.monto));
-      const leastSold = [...globalList].sort((a, b) => (a.unidades - b.unidades) || (a.monto - b.monto));
-
-      const monthsList = Array.from(monthsMap.values()).sort((a, b) => b.period_key.localeCompare(a.period_key));
-      const activeMonthsWithSales = monthsList.filter(m => m.montoTotal > 0 || m.unidadesTotales > 0);
-      const bestMonth = activeMonthsWithSales.length
-        ? [...activeMonthsWithSales].sort((a, b) => b.montoTotal - a.montoTotal)[0]
-        : null;
-      const worstMonth = activeMonthsWithSales.length
-        ? [...activeMonthsWithSales].sort((a, b) => a.montoTotal - b.montoTotal)[0]
-        : null;
-
-      return { mostSold, leastSold, monthsList, bestMonth, worstMonth };
-    }
-
-    function syncCurrentMonthProductSnapshot(showToast = false) {
-      if (!Array.isArray(DB.monthly_product_snapshots)) DB.monthly_product_snapshots = [];
-      const currentMeta = getMonthPeriodMeta(Date.now());
-      const { monthsList } = computeProductAnalyticsData();
-      const currBucket = monthsList.find(m => m.period_key === currentMeta.key);
-      if (!currBucket) return;
-
-      const itemsSorted = Array.from(currBucket.products.values())
-        .sort((a, b) => (b.unidades - a.unidades) || (b.monto - a.monto));
-
-      const snapshot = {
-        id: 'mps-' + currentMeta.key,
-        period_key: currentMeta.key,
-        period_label: currentMeta.label,
-        facturas: currBucket.facturas,
-        unidades_totales: currBucket.unidadesTotales,
-        monto_total: currBucket.montoTotal,
-        items: itemsSorted,
-        updated_at: Date.now()
-      };
-
-      const idx = DB.monthly_product_snapshots.findIndex(s => s.period_key === currentMeta.key);
-      if (idx !== -1) DB.monthly_product_snapshots[idx] = snapshot;
-      else DB.monthly_product_snapshots.unshift(snapshot);
-
-      if (showToast) {
-        enqueueSync('monthly_product_snapshots', snapshot);
-        audit('productos.cierre_mensual', `Guardado historial de productos de ${currentMeta.label}`);
-        saveDB();
-        renderProductAnalyticsPanel();
-        toast(`Historial mensual de productos (${currentMeta.label}) guardado.`);
-      }
-    }
-
-    function renderProductAnalyticsPanel() {
-      const topBody = document.getElementById('supTopProductsBody');
-      const leastBody = document.getElementById('supLeastProductsBody');
-      const monthSel = document.getElementById('supProductHistoryMonthSelect');
-      const breakdownBody = document.getElementById('supMonthlyProductBreakdownBody');
-      const summaryBody = document.getElementById('supMonthByMonthSummaryBody');
-      if (!topBody || !leastBody || !monthSel || !breakdownBody || !summaryBody) return;
-
-      const { mostSold, leastSold, monthsList, bestMonth, worstMonth } = computeProductAnalyticsData();
-
-      // KPIs de mes con mayor venta y mes con menor venta
-      const bestEl = document.getElementById('kpiBestSalesMonth');
-      const bestSub = document.getElementById('kpiBestSalesMonthSub');
-      const worstEl = document.getElementById('kpiWorstSalesMonth');
-      const worstSub = document.getElementById('kpiWorstSalesMonthSub');
-
-      if (bestMonth) {
-        bestEl.textContent = bestMonth.period_label;
-        bestSub.textContent = `${fmt(bestMonth.montoTotal)} · ${bestMonth.unidadesTotales} unidades (${bestMonth.facturas} facturas)`;
-      } else {
-        bestEl.textContent = 'Sin datos';
-        bestSub.textContent = 'Registra ventas para ver el mes líder';
-      }
-
-      if (worstMonth) {
-        worstEl.textContent = worstMonth.period_label;
-        worstSub.textContent = `${fmt(worstMonth.montoTotal)} · ${worstMonth.unidadesTotales} unidades (${worstMonth.facturas} facturas)`;
-      } else {
-        worstEl.textContent = 'Sin datos';
-        worstSub.textContent = 'Registra ventas para ver el mes de menor venta';
-      }
-
-      // Tabla Top Más Vendidos
-      topBody.innerHTML = mostSold.slice(0, 8).map((p, idx) => `
-        <tr>
-          <td><span class="rank-badge ${idx === 0 ? 'rank-1' : 'rank-other'}">#${idx + 1}</span></td>
-          <td><b>${escapeHtml(p.nombre)}</b> <span class="muted mono">(${escapeHtml(p.sku)})</span></td>
-          <td class="right mono"><b>${p.unidades}</b></td>
-          <td class="right mono">${fmt(p.monto)}</td>
-        </tr>
-      `).join('') || `<tr><td colspan="4" class="muted">Sin productos registrados.</td></tr>`;
-
-      // Tabla Menos Vendidos
-      leastBody.innerHTML = leastSold.slice(0, 8).map((p, idx) => `
-        <tr>
-          <td><span class="rank-badge rank-other">#${idx + 1}</span></td>
-          <td><b>${escapeHtml(p.nombre)}</b> <span class="muted mono">(${escapeHtml(p.sku)})</span></td>
-          <td class="right mono"><b>${p.unidades}</b></td>
-          <td class="right mono">${fmt(p.monto)}</td>
-        </tr>
-      `).join('') || `<tr><td colspan="4" class="muted">Sin productos registrados.</td></tr>`;
-
-      // Selector de mes para detalle producto por producto
-      const prevMonth = monthSel.value;
-      monthSel.innerHTML = monthsList.map(m => `<option value="${m.period_key}">${m.period_label} (${fmt(m.montoTotal)})</option>`).join('');
-      if (prevMonth && monthsList.some(m => m.period_key === prevMonth)) {
-        monthSel.value = prevMonth;
-      }
-
-      const selectedMonthKey = monthSel.value || monthsList[0]?.period_key;
-      const selectedBucket = monthsList.find(m => m.period_key === selectedMonthKey) || monthsList[0];
-
-      if (selectedBucket) {
-        const items = Array.from(selectedBucket.products.values())
-          .sort((a, b) => (b.unidades - a.unidades) || (b.monto - a.monto));
-        const totalMontoMes = Math.max(0, Number(selectedBucket.montoTotal || 0));
-
-        breakdownBody.innerHTML = items.map((it, idx) => {
-          const sharePct = totalMontoMes > 0 ? ((it.monto / totalMontoMes) * 100).toFixed(1) : '0.0';
-          return `
-            <tr>
-              <td><span class="rank-badge ${idx === 0 && it.unidades > 0 ? 'rank-1' : 'rank-other'}">#${idx + 1}</span></td>
-              <td class="mono">${escapeHtml(it.sku)}</td>
-              <td><b>${escapeHtml(it.nombre)}</b></td>
-              <td>${escapeHtml(it.categoria)}</td>
-              <td class="right mono"><b>${it.unidades}</b></td>
-              <td class="right mono">${fmt(it.monto)}</td>
-              <td class="right mono">${sharePct}%</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      // Tabla comparativa histórica mes por mes
-      const countPill = document.getElementById('supMonthsTrackedCountPill');
-      if (countPill) countPill.textContent = `${monthsList.length} mes(es)`;
-
-      summaryBody.innerHTML = monthsList.map(m => {
-        const items = Array.from(m.products.values());
-        const sortedDesc = [...items].sort((a, b) => (b.unidades - a.unidades) || (b.monto - a.monto));
-        const sortedAsc = [...items].sort((a, b) => (a.unidades - b.unidades) || (a.monto - b.monto));
-        const topProd = sortedDesc[0] && sortedDesc[0].unidades > 0
-          ? `${sortedDesc[0].nombre} (${sortedDesc[0].unidades} unid.)`
-          : 'Sin ventas';
-        const leastProd = sortedAsc[0]
-          ? `${sortedAsc[0].nombre} (${sortedAsc[0].unidades} unid.)`
-          : '-';
-        return `
-          <tr>
-            <td><b>${escapeHtml(m.period_label)}</b></td>
-            <td class="right mono">${m.facturas}</td>
-            <td class="right mono">${m.unidadesTotales}</td>
-            <td class="right mono"><b>${fmt(m.montoTotal)}</b></td>
-            <td><span class="pill ok">${escapeHtml(topProd)}</span></td>
-            <td><span class="pill warn">${escapeHtml(leastProd)}</span></td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    /* =========================================================================
-       SUGERENCIAS Y REPORTE DE ERRORES DEL SISTEMA (EMPLEADOS Y SUPERVISOR)
-       ========================================================================= */
-    function submitSystemFeedback(sourceRole = 'empleado') {
-      const isSup = sourceRole === 'supervisor';
-      const typeEl = document.getElementById(isSup ? 'supFeedbackType' : 'empFeedbackType');
-      const areaEl = document.getElementById(isSup ? 'supFeedbackArea' : 'empFeedbackArea');
-      const msgEl = document.getElementById(isSup ? 'supFeedbackMsg' : 'empFeedbackMsg');
-
-      const tipo = typeEl?.value || 'sugerencia';
-      const area = (areaEl?.value || '').trim() || 'General';
-      const mensaje = (msgEl?.value || '').trim();
-
-      if (!mensaje) {
-        return toast('Escribe la descripción de tu sugerencia o del error del sistema.');
-      }
-
-      const activeUsrId = isSup ? (DB.ctx.supervisor_id || DB.ctx.usuario_id) : DB.ctx.usuario_id;
-      const usr = DB.usuarios.find(u => u.id === activeUsrId);
-      const item = {
-        id: 'fbk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-        created_at: Date.now(),
-        usuario_id: activeUsrId,
-        usuario_nombre: usr ? `${usr.nombre} (${usr.rol})` : (isSup ? 'Supervisor' : 'Empleado'),
-        tipo,
-        area,
-        mensaje,
-        estado: 'pendiente'
-      };
-
-      if (!Array.isArray(DB.system_feedback)) DB.system_feedback = [];
-      DB.system_feedback.unshift(item);
-      enqueueSync('system_feedback', item);
-      audit('sistema.feedback', `${tipo === 'error_sistema' ? 'Error reportado' : 'Sugerencia'} por ${item.usuario_nombre}: ${mensaje.slice(0, 60)}`);
-
-      if (areaEl) areaEl.value = '';
-      if (msgEl) msgEl.value = '';
-      saveDB();
-
-      if (isSup) {
-        renderSupervisorFeedbackPanel();
-      } else {
-        renderEmployeeRecentFeedback();
-      }
-      toast(tipo === 'error_sistema' ? 'Reporte de error enviado al supervisor.' : 'Sugerencia enviada correctamente.');
-    }
-
-    function toggleFeedbackStatus(fbkId) {
-      const item = (DB.system_feedback || []).find(f => f.id === fbkId);
-      if (!item) return;
-      item.estado = item.estado === 'resuelto' ? 'pendiente' : 'resuelto';
-      saveDB();
-      renderSupervisorFeedbackPanel();
-      toast(`Estado actualizado a: ${item.estado}.`);
-    }
-
-    function renderEmployeeRecentFeedback() {
-      const wrap = document.getElementById('empFeedbackRecentList');
-      if (!wrap) return;
-      const items = (DB.system_feedback || []).filter(f => f.usuario_id === DB.ctx.usuario_id).slice(0, 5);
-      if (!items.length) {
-        wrap.innerHTML = 'Sin reportes o sugerencias enviados aún.';
-        return;
-      }
-      wrap.innerHTML = items.map(f => {
-        const fecha = new Date(f.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
-        const tipoLbl = f.tipo === 'error_sistema' ? 'Error del sistema' : 'Sugerencia';
-        return `
-          <div style="padding:7px 9px; border:1px solid var(--border); border-radius:8px; margin-bottom:6px; background:var(--surface-2);">
-            <div style="display:flex; justify-content:space-between; gap:6px;">
-              <span class="pill ${f.tipo === 'error_sistema' ? 'danger' : 'ok'}">${tipoLbl} · ${escapeHtml(f.area)}</span>
-              <span class="mono muted">${fecha} · ${f.estado}</span>
-            </div>
-            <div style="margin-top:4px; color:var(--text);">${escapeHtml(f.mensaje)}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderSupervisorFeedbackPanel() {
-      const list = Array.isArray(DB.system_feedback) ? DB.system_feedback : [];
-      const badge = document.getElementById('supFeedbackBadge');
-      const sugCountEl = document.getElementById('kpiSuggestionsCount');
-      const errCountEl = document.getElementById('kpiSystemErrorsCount');
-      const body = document.getElementById('supFeedbackListBody');
-
-      const pendingCount = list.filter(f => f.estado !== 'resuelto').length;
-      const sugCount = list.filter(f => f.tipo === 'sugerencia').length;
-      const errCount = list.filter(f => f.tipo === 'error_sistema').length;
-
-      if (badge) badge.textContent = String(pendingCount);
-      if (sugCountEl) sugCountEl.textContent = String(sugCount);
-      if (errCountEl) errCountEl.textContent = String(errCount);
-
-      if (!body) return;
-      if (!list.length) {
-        body.innerHTML = `<tr><td colspan="7" class="muted">No hay sugerencias ni reportes de errores registrados.</td></tr>`;
-        return;
-      }
-
-      body.innerHTML = list.map(f => {
-        const fecha = new Date(f.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
-        const tipoBadge = f.tipo === 'error_sistema'
-          ? '<span class="pill danger">Error del Sistema</span>'
-          : '<span class="pill ok">Sugerencia</span>';
-        const estadoBadge = f.estado === 'resuelto'
-          ? '<span class="pill ok">Revisado / Resuelto</span>'
-          : '<span class="pill warn">Pendiente</span>';
-        return `
-          <tr>
-            <td class="mono">${fecha}</td>
-            <td>${escapeHtml(f.usuario_nombre)}</td>
-            <td>${tipoBadge}</td>
-            <td>${escapeHtml(f.area || 'General')}</td>
-            <td>${escapeHtml(f.mensaje)}</td>
-            <td>${estadoBadge}</td>
+            <td><b>${m.nombre}</b></td>
+            <td>${tipoTxt}</td>
             <td class="right">
-              <button type="button" class="small secondary" onclick="toggleFeedbackStatus('${f.id}')">
-                ${f.estado === 'resuelto' ? 'Reabrir' : 'Marcar Resuelto'}
-              </button>
+              ${DB.metodos_pago.length > 1 ? `<button type="button" class="small danger" onclick="deletePayMethod('${m.id}')">Quitar</button>` : `<span class="muted">Principal</span>`}
             </td>
           </tr>
         `;
       }).join('');
-    }
-
-    function renderSupervisorArea() {
-      const supSelect = document.getElementById('supUserSelect');
-      const sups = DB.usuarios.filter(u => isSupervisorRole(u.rol));
-      supSelect.innerHTML = sups.map(u => `<option value="${u.id}">${u.nombre} (${u.rol})</option>`).join('');
-
-      document.getElementById('supervisorLockCard').style.display = supervisorUnlocked ? 'none' : 'block';
-      document.getElementById('supervisorWorkspace').style.display = supervisorUnlocked ? 'block' : 'none';
-      if (!supervisorUnlocked) return;
-
-      // Mostrar aviso de turno abierto en segundo plano si un empleado está trabajando
-      const turnoActivo = getTurnoAbiertoGlobal();
-      const supBanner = document.getElementById('supActiveTurnBanner');
-      if (supBanner) {
-        if (turnoActivo) {
-          const empName = DB.usuarios.find(u => u.id === turnoActivo.usuario_id)?.nombre || 'Empleado';
-          const cajaName = DB.cajas.find(c => c.id === turnoActivo.caja_id)?.nombre || 'Caja';
-          supBanner.innerHTML = `Turno activo en segundo plano: <b style="color:var(--ok);">${escapeHtml(empName)} (${escapeHtml(cajaName)})</b> · Puedes administrar sin afectar su caja`;
-        } else {
-          supBanner.textContent = 'Usa el botón ☰ para cambiar de sección · Tu posición se mantiene al refrescar';
-        }
-      }
-
-      selectSupervisorSection(activeSupSection);
-
-      const supSuc = document.getElementById('supSucursal');
-      supSuc.innerHTML = DB.sucursales.map(s => `<option value="${s.id}">${s.nombre}</option>`).join('');
-      supSuc.value = DB.ctx.sucursal_id;
-
-      const supCaja = document.getElementById('supCaja');
-      const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
-      supCaja.innerHTML = cajasSuc.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
-      supCaja.value = DB.ctx.caja_id;
-
-      document.getElementById('supPayMethodsBody').innerHTML = DB.metodos_pago.map(m => `
-        <tr>
-          <td><b>${m.nombre}</b></td>
-          <td>${m.es_efectivo ? '<span class="pill ok">Efectivo</span>' : (esMetodoTarjeta(m) ? '<span class="pill warn">Tarjeta (Verifón)</span>' : '<span class="muted">Digital / Transferencia</span>')}</td>
-          <td class="right">
-            ${DB.metodos_pago.length > 1 ? `<button type="button" class="small danger" onclick="eliminarMetodoPago('${m.id}')">Quitar</button>` : '<span class="muted">Principal</span>'}
-          </td>
-        </tr>
-      `).join('');
 
       const empLabelsEditor = document.getElementById('supEmpLabelsEditor');
       if (empLabelsEditor) {
         empLabelsEditor.innerHTML = `
-          <div style="margin-bottom:12px;">
-            <div class="muted" style="font-weight:700; margin-bottom:6px;">Nombres de Sucursales</div>
-            ${DB.sucursales.map(s => `
-              <div class="row-flex" style="margin-bottom:6px;">
-                <span class="mono muted" style="width:60px;">${escapeHtml(s.codigo)}</span>
-                <input type="text" class="sup-suc-name-inp" data-sucid="${s.id}" value="${escapeHtml(s.nombre)}" style="flex:1; min-width:200px;" />
-              </div>
-            `).join('')}
-          </div>
-          <div>
-            <div class="muted" style="font-weight:700; margin-bottom:6px;">Nombres de Cajas (Puestos del Empleado)</div>
+          <div class="grid cols-2">
             ${DB.cajas.map(c => {
-              const sucName = DB.sucursales.find(s => s.id === c.sucursal_id)?.nombre || '';
+              const sucObj = DB.sucursales.find(s => s.id === c.sucursal_id);
               return `
-                <div class="row-flex" style="margin-bottom:6px;">
-                  <span class="muted" style="width:150px;">${escapeHtml(sucName)} (${escapeHtml(c.codigo)})</span>
-                  <input type="text" class="sup-caja-name-inp" data-cajaid="${c.id}" value="${escapeHtml(c.nombre)}" style="flex:1; min-width:200px;" />
+                <div>
+                  <label class="muted">${sucObj ? sucObj.nombre : ''} · ${c.codigo}</label>
+                  <input data-caja-label-id="${c.id}" value="${c.nombre}" style="width:100%; margin-top:4px;" />
                 </div>
               `;
             }).join('')}
@@ -6327,125 +6424,34 @@
         `;
       }
 
-      const ventasCompletadas = DB.ventas.filter(v => v.estado === 'completada');
-      let totalVentas = 0, totalItbis = 0, totalTarjeta = 0, cantTarjeta = 0;
-      for (const v of ventasCompletadas) {
-        const signo = v.tipo_ecf === 'E34' ? -1 : 1;
-        totalVentas += signo * Number(v.total || 0);
-        totalItbis += signo * Number(v.itbis || 0);
-        if (v.es_tarjeta || v.verifon_ticket) {
-          cantTarjeta += signo;
-          totalTarjeta += signo * Number(v.total || 0);
-        }
-      }
-      document.getElementById('supTotalVentas').textContent = fmt(totalVentas);
-      document.getElementById('supTotalItbis').textContent = fmt(totalItbis);
-      document.getElementById('supTotalTarjeta').textContent = `${cantTarjeta} · ${fmt(totalTarjeta)}`;
-
-      const trnActivo = getTurnoAbiertoGlobal();
-      document.getElementById('supVentasPorEmpleadoBody').innerHTML = DB.usuarios.map(u => {
-        const ventasEmpHist = ventasCompletadas.filter(v => v.cajero_id === u.id);
-        const montoHist = ventasEmpHist.reduce((acc, v) => acc + ((v.tipo_ecf === 'E34' ? -1 : 1) * Number(v.total || 0)), 0);
-
-        const ventasEmpTurno = trnActivo
-          ? ventasEmpHist.filter(v => v.turno_id === trnActivo.id)
-          : [];
-        const montoTurno = ventasEmpTurno.reduce((acc, v) => acc + ((v.tipo_ecf === 'E34' ? -1 : 1) * Number(v.total || 0)), 0);
-        const montoTarjTurno = ventasEmpTurno
-          .filter(v => v.es_tarjeta || v.verifon_ticket)
-          .reduce((acc, v) => acc + ((v.tipo_ecf === 'E34' ? -1 : 1) * Number(v.total || 0)), 0);
-
-        return `
-          <tr>
-            <td><b>${u.nombre}</b></td>
-            <td>${u.rol}</td>
-            <td class="right mono">${ventasEmpTurno.length}</td>
-            <td class="right mono">${fmt(montoTurno)}</td>
-            <td class="right mono">${fmt(montoTarjTurno)}</td>
-            <td class="right mono">${ventasEmpHist.length}</td>
-            <td class="right mono"><b>${fmt(montoHist)}</b></td>
-          </tr>
-        `;
-      }).join('');
-
-      renderMonthlyEmployeeRanking();
-      renderProductAnalyticsPanel();
-
-      const qFac = (document.getElementById('supFacturaSearch')?.value || '').trim().toLowerCase();
-      const facturasFiltradas = DB.ventas.filter(v =>
-        !qFac ||
-        (v.ncf || '').toLowerCase().includes(qFac) ||
-        (v.verifon_ticket || '').toLowerCase().includes(qFac) ||
-        (v.cliente_nombre || '').toLowerCase().includes(qFac) ||
-        (v.cliente_rnc || '').toLowerCase().includes(qFac)
-      );
-      document.getElementById('supRegistroFacturasBody').innerHTML = facturasFiltradas.map(v => {
-        const fecha = new Date(v.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
-        const emp = DB.usuarios.find(u => u.id === v.cajero_id)?.nombre || '-';
-        const cli = v.cliente_rnc ? `${v.cliente_empresa || v.cliente_nombre} (${v.cliente_rnc})` : (v.cliente_nombre || 'Consumidor Final');
-        return `
-          <tr>
-            <td class="mono">${fecha}</td>
-            <td class="mono">${v.tipo_ecf}</td>
-            <td class="mono">${v.ncf}</td>
-            <td>${emp}</td>
-            <td>${cli}</td>
-            <td class="mono">${v.verifon_ticket || '-'}</td>
-            <td class="right mono">${fmt(v.total)}</td>
-            <td class="right"><button type="button" class="small secondary" onclick="reimprimirFactura('${v.ncf}')">Ver / Imprimir</button></td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="8" class="muted">Sin facturas emitidas.</td></tr>`;
-
-      const dupCount = DB.duplicateAlerts.length;
-      document.getElementById('supDupBadge').textContent = String(dupCount);
-      const dupBanner = document.getElementById('supDupAlertBanner');
-      if (dupCount > 0) {
-        dupBanner.style.display = 'flex';
-        document.getElementById('supDupAlertText').textContent = `Se han detectado ${dupCount} alerta(s) de facturas duplicadas o repetidas.`;
-      } else {
-        dupBanner.style.display = 'none';
-      }
-      document.getElementById('supDupAlertsBody').innerHTML = dupCount
-        ? DB.duplicateAlerts.map(a => {
-            const hora = new Date(a.ts).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
-            return `
-              <tr>
-                <td class="mono">${hora}</td>
-                <td>${a.cajero}</td>
-                <td><span class="pill danger">${a.motivo}</span></td>
-                <td class="mono">${a.referencia}</td>
-                <td class="right mono">${fmt(a.monto)}</td>
-                <td class="muted">${a.detalle}</td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="6" class="muted">Sin alertas de facturas duplicadas.</td></tr>`;
-
       document.getElementById('empleadosPinBody').innerHTML = DB.usuarios.map(u => `
         <tr>
-          <td>
-            <input type="text" class="inline-edit-inp" style="width:155px;" id="emp-name-inp-${u.id}" value="${escapeHtml(u.nombre)}" />
-          </td>
-          <td>
-            <select class="small" id="emp-role-sel-${u.id}">
-              <option value="cajero" ${u.rol === 'cajero' ? 'selected' : ''}>cajero</option>
-              <option value="contador" ${u.rol === 'contador' ? 'selected' : ''}>contador</option>
-              <option value="owner" ${u.rol === 'owner' ? 'selected' : ''}>owner</option>
-            </select>
-          </td>
-          <td>
-            <div class="row-flex">
-              <span class="pill ok mono" style="font-size:10px;">PIN cifrado</span>
-              <input type="password" class="inline-edit-inp mono" style="width:92px;" id="emp-pin-inp-${u.id}" placeholder="Nuevo PIN" />
-            </div>
-          </td>
+          <td><b>${u.nombre}</b></td>
+          <td>${u.rol}</td>
+          <td><input type="password" id="pin-inp-${u.id}" placeholder="Nueva clave" class="mono" style="width:120px; padding:5px 7px;" /></td>
           <td class="right">
             <div class="row-flex" style="justify-content:flex-end;">
-              <button type="button" class="small primary" onclick="guardarCambiosEmpleado('${u.id}')">Guardar</button>
-              ${DB.usuarios.length > 1 ? `<button type="button" class="small danger" onclick="eliminarEmpleado('${u.id}')">Quitar</button>` : ''}
+              <button type="button" class="small primary" onclick="updateEmpleadoPin('${u.id}')">Guardar Clave</button>
+              ${DB.usuarios.length > 1 ? `<button type="button" class="small danger" onclick="deleteEmpleado('${u.id}')">Eliminar</button>` : ''}
             </div>
           </td>
+        </tr>
+      `).join('');
+
+      const alm = getAlmacenActual();
+      const kSel = document.getElementById('kardexProdSelect');
+      kSel.innerHTML = DB.productos.map(p => `<option value="${p.id}">${p.nombre} (Stock: ${getStock(p.id, alm.id)})</option>`).join('');
+
+      document.getElementById('invBody').innerHTML = DB.productos.map(p => `
+        <tr>
+          <td class="mono">${p.sku}</td>
+          <td><b>${p.nombre}</b></td>
+          <td>${p.categoria}</td>
+          <td class="right"><input type="number" step="0.01" class="mono inline-edit-inp" id="edit-price-${p.id}" value="${Number(p.precio_venta)}" /></td>
+          <td class="right"><input type="number" step="1" min="0" max="20" class="mono inline-edit-inp" style="width:58px;" id="edit-maxtop-${p.id}" value="${Number(p.max_toppings ?? 2)}" /></td>
+          <td class="right"><input type="number" step="1" min="0" max="20" class="mono inline-edit-inp" style="width:58px;" id="edit-maxsyr-${p.id}" value="${Number(p.max_syrops ?? 1)}" /></td>
+          <td class="right"><input type="number" step="1" class="mono inline-edit-inp" id="edit-stock-${p.id}" value="${getStock(p.id, alm.id)}" /></td>
+          <td class="right"><button type="button" class="small primary" onclick="saveInlineProduct('${p.id}')">Guardar</button></td>
         </tr>
       `).join('');
 
@@ -6458,137 +6464,192 @@
       draftLogoDataUrl = emp.logo_data_url || '';
       renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), draftLogoDataUrl, 'Sin logo', true);
 
-      renderInventario();
-      renderGastosMenoresTurno();
-      renderTurnosHistorial();
-      renderSupervisorFeedbackPanel();
+      document.getElementById('clientesBody').innerHTML = DB.clientes.map(c => `
+        <tr><td><b>${c.nombre}</b>${c.empresa_cliente ? `<div class="muted">${c.empresa_cliente}</div>` : ''}</td><td class="mono">${c.rnc_cedula || '-'}</td></tr>
+      `).join('');
+
+      document.getElementById('auditBody').innerHTML = DB.auditoria.slice(0, 20).map(a => `
+        <tr><td class="mono">${new Date(a.ts).toLocaleTimeString()}</td><td>${a.usuario}</td><td><b>${a.accion}</b></td><td>${a.detalle}</td></tr>
+      `).join('');
     }
 
-    function eliminarMetodoPago(methodId) {
-      if (DB.metodos_pago.length <= 1) return toast('Debe quedar al menos un método de pago.');
-      DB.metodos_pago = DB.metodos_pago.filter(m => m.id !== methodId);
-      if (selectedPayMethodId === methodId) selectedPayMethodId = DB.metodos_pago[0].id;
-      audit('pago.eliminar_metodo', methodId);
-      saveDB();
-      renderAll();
-      toast('Método de pago eliminado.');
+    function abrirCierreTicketPorId(trnId) {
+      const t = DB.turnos_caja.find(x => x.id === trnId);
+      if (t) abrirCierreTicketModal(t);
     }
 
-    function guardarCambiosEmpleado(uid) {
-      const usr = DB.usuarios.find(u => u.id === uid);
-      if (!usr) return;
-      const newName = (document.getElementById('emp-name-inp-' + uid)?.value || '').trim();
-      const newRole = document.getElementById('emp-role-sel-' + uid)?.value || usr.rol;
-      const newPin = (document.getElementById('emp-pin-inp-' + uid)?.value || '').trim();
-
-      if (!newName) return toast('El nombre del empleado no puede quedar vacío.');
-      if (newPin && newPin.length < 4) return toast('La clave debe tener mínimo 4 caracteres.');
-
-      const prevSups = DB.usuarios.filter(u => isSupervisorRole(u.rol));
-      if (isSupervisorRole(usr.rol) && !isSupervisorRole(newRole) && prevSups.length <= 1) {
-        return toast('Debe quedar al menos un supervisor (owner o contador).');
-      }
-
-      usr.nombre = newName;
-      usr.rol = newRole;
-      if (newPin) {
-        usr.pin_hash = hashPinSync(newPin, usr.id);
-        delete usr.pin;
-      }
-      audit('empleado.editar', `${usr.nombre} (${usr.rol})${newPin ? ' · clave actualizada' : ''}`);
-      saveDB();
-      renderAll();
-      toast(`Datos de ${usr.nombre} actualizados.`);
-    }
-
-    function eliminarEmpleado(uid) {
-      if (DB.usuarios.length <= 1) return toast('Debe quedar al menos un empleado.');
-      const target = DB.usuarios.find(u => u.id === uid);
-      if (!target) return;
-      const sups = DB.usuarios.filter(u => isSupervisorRole(u.rol));
-      if (isSupervisorRole(target.rol) && sups.length <= 1) {
-        return toast('Debe quedar al menos un supervisor.');
-      }
-      DB.usuarios = DB.usuarios.filter(u => u.id !== uid);
-      if (DB.ctx.usuario_id === uid) DB.ctx.usuario_id = DB.usuarios[0].id;
-      audit('empleado.eliminar', target.nombre);
-      saveDB();
-      renderAll();
-      toast(`Empleado ${target.nombre} eliminado.`);
-    }
-
-    function editarPrecioProducto(prodId) {
+    function saveInlineProduct(prodId) {
       const prod = DB.productos.find(p => p.id === prodId);
       if (!prod) return;
-      const inpPrice = document.getElementById('price-inp-' + prodId);
-      const inpTop = document.getElementById('top-inp-' + prodId);
-      const inpSyr = document.getElementById('syr-inp-' + prodId);
-      const val = Number(inpPrice?.value);
-      if (isNaN(val) || val < 0) return toast('Precio inválido.');
-      prod.precio_venta = Number(val.toFixed(2));
-      if (inpTop) prod.max_toppings = Math.max(0, Math.floor(Number(inpTop.value) || 0));
-      if (inpSyr) prod.max_syrops = Math.max(0, Math.floor(Number(inpSyr.value) || 0));
+      const newPrice = Number(document.getElementById('edit-price-' + prodId).value);
+      const newMaxTop = Math.max(0, Math.floor(Number(document.getElementById('edit-maxtop-' + prodId)?.value ?? 2)));
+      const newMaxSyr = Math.max(0, Math.floor(Number(document.getElementById('edit-maxsyr-' + prodId)?.value ?? 1)));
+      const newStock = Number(document.getElementById('edit-stock-' + prodId).value);
+      if (isNaN(newPrice) || newPrice < 0) return toast('Precio inválido.');
+      if (isNaN(newStock)) return toast('Stock inválido.');
+
+      prod.precio_venta = newPrice;
+      prod.max_toppings = newMaxTop;
+      prod.max_syrops = newMaxSyr;
+      const alm = getAlmacenActual();
+      const stockActual = getStock(prodId, alm.id);
+      const diff = Number((newStock - stockActual).toFixed(4));
+      if (diff !== 0) {
+        moverKardex({
+          productoId: prodId,
+          almacenId: alm.id,
+          tipoMov: diff > 0 ? 'ajuste_positivo' : 'ajuste_negativo',
+          cantidad: Math.abs(diff),
+          ref: 'EDICION-CAT'
+        });
+      }
       enqueueSync('productos', prod);
-      audit('producto.editar', `${prod.sku} · Precio ${fmt(prod.precio_venta)} · Top ${prod.max_toppings} · Syr ${prod.max_syrops}`);
+      audit('producto.editar_rapido', `${prod.nombre}: precio ${fmt(newPrice)}, top ${newMaxTop}, syr ${newMaxSyr}, stock ${newStock}`);
       saveDB();
       renderAll();
-      toast(`Producto ${prod.nombre} actualizado.`);
+      toast(`${prod.nombre} actualizado.`);
     }
 
-    function renderInventario() {
-      const body = document.getElementById('invBody');
-      const sel = document.getElementById('kardexProdSelect');
-      sel.innerHTML = DB.productos.map(p => `<option value="${p.id}">${p.sku} · ${p.nombre}</option>`).join('');
+    function addPayMethod() {
+      const nombre = document.getElementById('newPayNombre').value.trim();
+      const esEfectivo = document.getElementById('newPayEsEfectivo').checked;
+      const esTarjeta = document.getElementById('newPayEsTarjeta').checked;
+      if (!nombre) return toast('Escribe el nombre del método de pago.');
+      DB.metodos_pago.push({
+        id: 'pm-' + Date.now(),
+        nombre,
+        es_efectivo: esEfectivo && !esTarjeta,
+        es_tarjeta: esTarjeta
+      });
+      document.getElementById('newPayNombre').value = '';
+      document.getElementById('newPayEsEfectivo').checked = false;
+      document.getElementById('newPayEsTarjeta').checked = false;
+      audit('pago.agregar_metodo', `${nombre} (${esTarjeta ? 'tarjeta' : esEfectivo ? 'efectivo' : 'otro'})`);
+      saveDB();
+      renderAll();
+      toast(`Método "${nombre}" agregado.`);
+    }
 
-      body.innerHTML = DB.productos.map(p => {
-        const stock = getStock(p.id);
-        const low = stock <= p.punto_reorden;
-        const isIce = isIceCreamCategoria(p.categoria);
-        return `
-          <tr>
-            <td class="mono">${p.sku}</td>
-            <td>${p.nombre}</td>
-            <td>${p.categoria}</td>
-            <td class="right">
-              <input type="number" step="0.01" min="0" value="${Number(p.precio_venta).toFixed(2)}" id="price-inp-${p.id}" class="inline-edit-inp mono right" />
-            </td>
-            <td class="right">
-              ${isIce ? `<input type="number" step="1" min="0" max="20" value="${Number(p.max_toppings ?? 2)}" id="top-inp-${p.id}" class="inline-edit-inp mono right" style="width:52px;" />` : '<span class="muted">-</span>'}
-            </td>
-            <td class="right">
-              ${isIce ? `<input type="number" step="1" min="0" max="20" value="${Number(p.max_syrops ?? 1)}" id="syr-inp-${p.id}" class="inline-edit-inp mono right" style="width:52px;" />` : '<span class="muted">-</span>'}
-            </td>
-            <td class="right mono"><span class="pill ${low ? 'warn' : 'ok'}">${stock} ${p.unidad}</span></td>
-            <td class="right">
-              <button type="button" class="small primary" onclick="editarPrecioProducto('${p.id}')">Guardar</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+    function deletePayMethod(id) {
+      if (DB.metodos_pago.length <= 1) return toast('Debe quedar al menos un método de pago.');
+      DB.metodos_pago = DB.metodos_pago.filter(m => m.id !== id);
+      if (selectedPayMethodId === id) selectedPayMethodId = DB.metodos_pago[0].id;
+      saveDB();
+      renderAll();
+      toast('Método eliminado.');
+    }
 
-      document.getElementById('ncfBody').innerHTML = DB.secuencias_ncf.map(s => `
-        <tr>
-          <td class="mono">${s.tipo_ecf}</td>
-          <td class="mono">${s.tipo_ecf}${String(s.secuencia_actual).padStart(10, '0')}</td>
-          <td class="mono">${s.secuencia_limite}</td>
-        </tr>
-      `).join('');
+    function addEmpleado() {
+      const nombre = document.getElementById('newEmpNombre').value.trim();
+      const rol = document.getElementById('newEmpRol').value;
+      const pin = document.getElementById('newEmpPin').value.trim();
+      if (!nombre) return toast('Escribe el nombre del empleado.');
+      if (pin.length < 4) return toast('La clave debe tener al menos 4 caracteres.');
+      const newId = 'usr-' + Date.now();
+      DB.usuarios.push({ id: newId, nombre, rol, pin_hash: hashPinSync(pin, newId), comision_pct: 0 });
+      document.getElementById('newEmpNombre').value = '';
+      document.getElementById('newEmpPin').value = '';
+      audit('empleado.crear', `${nombre} (${rol})`);
+      saveDB();
+      renderAuthGate();
+      renderSupervisorArea();
+      toast(`Empleado ${nombre} agregado.`);
+    }
 
-      document.getElementById('clientesBody').innerHTML = DB.clientes.map(c => `
-        <tr>
-          <td>${c.empresa_cliente || c.nombre}</td>
-          <td class="mono">${c.rnc_cedula || '-'}</td>
-        </tr>
-      `).join('');
+    function updateEmpleadoPin(userId) {
+      const inp = document.getElementById('pin-inp-' + userId);
+      const newPin = inp.value.trim();
+      if (newPin.length < 4) return toast('La clave debe tener al menos 4 caracteres.');
+      const u = DB.usuarios.find(x => x.id === userId);
+      if (!u) return;
+      u.pin_hash = hashPinSync(newPin, u.id);
+      delete u.pin;
+      inp.value = '';
+      audit('empleado.cambiar_clave', `Clave actualizada para ${u.nombre}`);
+      saveDB();
+      toast(`Clave actualizada para ${u.nombre}.`);
+    }
 
-      document.getElementById('auditBody').innerHTML = DB.auditoria.slice(0, 25).map(a => `
-        <tr>
-          <td class="mono">${new Date(a.ts).toLocaleTimeString()}</td>
-          <td>${a.usuario}</td>
-          <td class="mono">${a.accion}</td>
-          <td>${a.detalle}</td>
-        </tr>
-      `).join('');
+    function deleteEmpleado(userId) {
+      if (DB.usuarios.length <= 1) return toast('Debe quedar al menos un empleado.');
+      const u = DB.usuarios.find(x => x.id === userId);
+      DB.usuarios = DB.usuarios.filter(x => x.id !== userId);
+      if (DB.ctx.usuario_id === userId) DB.ctx.usuario_id = DB.usuarios[0].id;
+      audit('empleado.eliminar', u ? u.nombre : userId);
+      saveDB();
+      renderAuthGate();
+      renderSupervisorArea();
+      toast('Empleado eliminado.');
+    }
+
+    function saveEmployeeVisibleLabels() {
+      document.querySelectorAll('[data-caja-label-id]').forEach(inp => {
+        const cid = inp.dataset.cajaLabelId;
+        const val = inp.value.trim();
+        const cajaObj = DB.cajas.find(c => c.id === cid);
+        if (cajaObj && val) cajaObj.nombre = val;
+      });
+      audit('config.etiquetas_empleado', 'Actualizó nombres visibles de cajas/puestos');
+      saveDB();
+      renderContext();
+      renderSupervisorArea();
+      toast('Nombres visibles guardados.');
+    }
+
+    function exportBackupJson() {
+      saveDB();
+      const payload = {
+        exported_at: new Date().toISOString(),
+        schema_version: 'v18',
+        data: DB
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `breakpos_respaldo_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Respaldo JSON descargado.');
+    }
+
+    function importBackupJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const candidate = parsed?.data && Array.isArray(parsed.data.productos) ? parsed.data : parsed;
+          if (!candidate || !Array.isArray(candidate.productos) || !Array.isArray(candidate.ventas)) {
+            return toast('Archivo de respaldo no válido.');
+          }
+          DB = candidate;
+          saveDB();
+          renderAll();
+          toast('Respaldo restaurado correctamente.');
+        } catch (err) {
+          toast('No se pudo leer el archivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoDataToProductionClean() {
+      if (!confirm('¿Reiniciar todos los datos de prueba y dejar el sistema listo para producción?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('breakpos.fase1.v17');
+      localStorage.removeItem('breakpos.fase1.v16');
+      DB = seedData();
+      sessionAuthenticated = false;
+      supervisorUnlocked = false;
+      currentActiveTab = 'cobros';
+      activeSupSection = 'ventas_emp';
+      saveDB();
+      renderAll();
+      renderAuthGate('Inicio de Sesión y Apertura de Turno', 'Sistema listo para producción. Ingresa tu usuario, contraseña y monto en caja.');
+      toast('Sistema reiniciado para producción.');
     }
 
     function renderAll() {
@@ -6603,522 +6664,434 @@
       renderSupervisorArea();
     }
 
-    document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
-    document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
-    document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer(false));
+    function bindEvents() {
+      document.getElementById('btnOpenDrawer').addEventListener('click', () => setDrawer(true));
+      document.getElementById('btnCloseDrawer').addEventListener('click', () => setDrawer(false));
+      document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawer(false));
 
-    document.querySelectorAll('.nav-item-btn, .qnav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    document.getElementById('btnLogoutSession').addEventListener('click', () => {
-      const trn = getTurnoAbiertoGlobal();
-      const subtitle = trn
-        ? 'Tu turno queda guardado y abierto. El supervisor puede entrar aquí sin cerrarlo, o puedes volver a iniciar sesión.'
-        : 'Ingresa tu usuario, contraseña y monto en caja para iniciar operación.';
-      lockForNextUser('Inicio de Sesión', subtitle);
-    });
-
-    document.getElementById('btnSupSubmenu').addEventListener('click', (e) => {
-      e.stopPropagation();
-      document.getElementById('supSubdrawer').classList.toggle('open');
-    });
-    document.querySelectorAll('.sup-sub-btn').forEach(btn => {
-      btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.supsec));
-    });
-    document.addEventListener('click', (e) => {
-      const wrap = document.querySelector('.sup-menu-wrap');
-      if (wrap && !wrap.contains(e.target)) {
-        document.getElementById('supSubdrawer')?.classList.remove('open');
-      }
-    });
-
-    document.getElementById('btnJumpDupAlerts').addEventListener('click', () => {
-      selectSupervisorSection('alertas_duplicados');
-    });
-    document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
-    document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
-      DB.duplicateAlerts = [];
-      saveDB();
-      renderSupervisorArea();
-      toast('Alertas de duplicados limpiadas.');
-    });
-
-    document.getElementById('gateUserSelect').addEventListener('change', updateGateMontoCajaFieldVisibility);
-    document.getElementById('btnGateOpenShift').addEventListener('click', submitGateOpenShift);
-    document.getElementById('gatePinInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submitGateOpenShift();
-    });
-    document.getElementById('gateMontoCajaInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submitGateOpenShift();
-    });
-
-    document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
-    document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
-    document.getElementById('btnSaveModModal').addEventListener('click', saveItemOptionsModal);
-    document.getElementById('modCustomInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') saveItemOptionsModal();
-    });
-
-    document.getElementById('btnCloseVerifonModal').addEventListener('click', closeVerifonPopup);
-    document.getElementById('btnCancelVerifonModal').addEventListener('click', closeVerifonPopup);
-    document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
-    document.getElementById('verifonPopupInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') confirmVerifonAndFinalizeSale();
-    });
-
-    document.getElementById('btnOpenFixPayModal').addEventListener('click', openFixPaymentModal);
-    document.getElementById('btnCloseFixPayModal').addEventListener('click', closeFixPaymentModal);
-    document.getElementById('btnCancelFixPayModal').addEventListener('click', closeFixPaymentModal);
-    document.getElementById('btnConfirmFixPay').addEventListener('click', confirmFixPaymentToCard);
-
-    document.getElementById('btnAutoFillExactCash').addEventListener('click', autoFillExactCashDenoms);
-    document.getElementById('btnClearDenoms').addEventListener('click', clearCashDenoms);
-
-    document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
-      document.getElementById('mesasPopPanel').classList.toggle('open');
-    });
-    document.getElementById('btnCloseMesasPop').addEventListener('click', () => {
-      document.getElementById('mesasPopPanel').classList.remove('open');
-    });
-
-    document.getElementById('btnToggleOrderAdv').addEventListener('click', () => {
-      const adv = document.getElementById('orderAdvDrawer');
-      adv.classList.toggle('open');
-    });
-
-    document.getElementById('btnClearDeliveryOrders').addEventListener('click', () => {
-      if (!DB.deliveryOrders.length) return toast('No hay pedidos en el historial.');
-      if (!confirm('¿Limpiar el historial visual de PedidosYa y Uber Eats?')) return;
-      DB.deliveryOrders = [];
-      saveDB();
-      renderDeliveryOrdersPanel();
-      toast('Historial de delivery limpiado.');
-    });
-
-    document.getElementById('posSearch').addEventListener('input', renderCatalogo);
-    document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
-    document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
-    document.getElementById('posDescuento').addEventListener('input', renderCart);
-    document.getElementById('payRecibido').addEventListener('input', () => {
-      updateDevolver();
-      renderQuickReferenceAmounts();
-    });
-    document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
-    document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
-    document.getElementById('posCliente').addEventListener('change', syncClienteFieldsFromSelect);
-
-    // Búsqueda automática de empresa al escribir RNC en Cobros y en Clientes
-    let rncLookupTimer = null;
-    document.getElementById('posClienteRnc').addEventListener('input', (e) => {
-      clearTimeout(rncLookupTimer);
-      const val = e.target.value;
-      rncLookupTimer = setTimeout(() => {
-        lookupRncCompanyName(val, 'posRncLookupStatus', 'posClienteEmpresa');
-      }, 280);
-    });
-    document.getElementById('posClienteRnc').addEventListener('blur', (e) => {
-      lookupRncCompanyName(e.target.value, 'posRncLookupStatus', 'posClienteEmpresa');
-    });
-
-    document.getElementById('cliRnc').addEventListener('input', (e) => {
-      clearTimeout(rncLookupTimer);
-      const val = e.target.value;
-      rncLookupTimer = setTimeout(() => {
-        lookupRncCompanyName(val, 'posRncLookupStatus', 'cliEmpresa');
-      }, 280);
-    });
-
-    document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
-      DB.cart = [];
-      document.getElementById('posDescuento').value = 0;
-      document.getElementById('payRecibido').value = 0;
-      saveDB();
-      renderCart();
-      toast('Pedido vaciado.');
-    });
-    document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
-    document.getElementById('btnGuardarMesa').addEventListener('click', guardarMesa);
-    document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurno);
-
-    document.getElementById('btnUnlockSupervisor').addEventListener('click', () => {
-      if (checkAuthLockout()) return;
-      const uid = document.getElementById('supUserSelect').value;
-      const pin = document.getElementById('supPinInput').value.trim();
-      const usr = DB.usuarios.find(u => u.id === uid && isSupervisorRole(u.rol));
-      if (!usr || !verifyUserPin(usr, pin)) {
-        return registerFailedAuthAttempt('Supervisor');
-      }
-      resetAuthAttempts();
-      DB.ctx.supervisor_id = usr.id;
-      supervisorUnlocked = true;
-      document.getElementById('supPinInput').value = '';
-      audit('supervisor.desbloquear', `Área supervisor desbloqueada por ${usr.nombre}`);
-      saveDB();
-      renderAll();
-      toast(`Área de supervisor activa (${usr.nombre}).`);
-    });
-
-    document.getElementById('btnLockSupervisor').addEventListener('click', () => {
-      supervisorUnlocked = false;
-      delete DB.ctx.supervisor_id;
-      saveDB();
-      const trn = getTurnoAbiertoGlobal();
-      if (trn) {
-        DB.ctx.usuario_id = trn.usuario_id;
-        renderAll();
-        switchTab('cobros');
-        toast('Saliste del Área de Supervisor. Volviste al turno activo.');
-      } else {
-        lockForNextUser('Inicio de Sesión', 'Ingresa tus datos para iniciar operación.');
-      }
-    });
-
-    document.getElementById('supSucursal').addEventListener('change', (e) => {
-      DB.ctx.sucursal_id = e.target.value;
-      const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
-      DB.ctx.caja_id = cajasSuc[0]?.id || '';
-      audit('ctx.sucursal', DB.ctx.sucursal_id);
-      saveDB();
-      renderAll();
-    });
-    document.getElementById('supCaja').addEventListener('change', (e) => {
-      DB.ctx.caja_id = e.target.value;
-      audit('ctx.caja', DB.ctx.caja_id);
-      saveDB();
-      renderAll();
-    });
-
-    document.getElementById('btnAddPayMethod').addEventListener('click', () => {
-      const nombre = document.getElementById('newPayNombre').value.trim();
-      const esEfectivo = document.getElementById('newPayEsEfectivo').checked;
-      const esTarjeta = document.getElementById('newPayEsTarjeta').checked;
-      if (!nombre) return toast('Escribe el nombre del método de pago.');
-      const nuevo = {
-        id: 'pm-' + Date.now(),
-        nombre,
-        es_efectivo: esEfectivo,
-        es_tarjeta: esTarjeta
-      };
-      DB.metodos_pago.push(nuevo);
-      document.getElementById('newPayNombre').value = '';
-      document.getElementById('newPayEsEfectivo').checked = false;
-      document.getElementById('newPayEsTarjeta').checked = false;
-      audit('pago.agregar_metodo', `${nombre}${esTarjeta ? ' (Tarjeta)' : ''}`);
-      saveDB();
-      renderAll();
-      toast(`Método "${nombre}" agregado.`);
-    });
-
-    document.getElementById('btnSaveEmpLabels').addEventListener('click', () => {
-      document.querySelectorAll('.sup-suc-name-inp').forEach(inp => {
-        const s = DB.sucursales.find(x => x.id === inp.dataset.sucid);
-        const val = inp.value.trim();
-        if (s && val) s.nombre = val;
+      document.querySelectorAll('.nav-item-btn, .qnav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
-      document.querySelectorAll('.sup-caja-name-inp').forEach(inp => {
-        const c = DB.cajas.find(x => x.id === inp.dataset.cajaid);
-        const val = inp.value.trim();
-        if (c && val) c.nombre = val;
+
+      document.getElementById('btnLogoutSession').addEventListener('click', () => {
+        lockForNextUser(
+          'Inicio de Sesión',
+          'Selecciona tu usuario e ingresa tu contraseña. Si el turno del empleado está abierto, permanece activo.'
+        );
       });
-      audit('ctx.renombrar_puestos', 'Nombres de sucursales/cajas actualizados por supervisor');
-      saveDB();
-      renderAll();
-      toast('Nombres actualizados en toda la pantalla.');
-    });
 
-    document.getElementById('btnAddEmpleado').addEventListener('click', () => {
-      const nombre = document.getElementById('newEmpNombre').value.trim();
-      const rol = document.getElementById('newEmpRol').value;
-      const pin = document.getElementById('newEmpPin').value.trim();
-      if (!nombre || pin.length < 4) return toast('Ingresa nombre y contraseña/PIN (mínimo 4 caracteres).');
-      const empId = 'usr-' + Date.now();
-      const nuevo = {
-        id: empId,
-        nombre,
-        rol,
-        pin_hash: hashPinSync(pin, empId),
-        comision_pct: 0
-      };
-      DB.usuarios.push(nuevo);
-      document.getElementById('newEmpNombre').value = '';
-      document.getElementById('newEmpPin').value = '';
-      audit('empleado.crear', `${nombre} (${rol})`);
-      saveDB();
-      renderAll();
-      toast(`Empleado ${nombre} agregado.`);
-    });
+      document.getElementById('btnGateOpenShift').addEventListener('click', submitGateOpenShift);
+      document.getElementById('gateUserSelect').addEventListener('change', updateGateMontoCajaFieldVisibility);
+      document.getElementById('gatePinInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') submitGateOpenShift();
+      });
 
-    document.getElementById('cfgLogoFileInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (file.size > 700 * 1024) {
-        e.target.value = '';
-        return toast('El logo supera 700 KB. Usa una imagen más ligera.');
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        draftLogoDataUrl = String(reader.result || '');
-        renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), draftLogoDataUrl, 'Sin logo', true);
-        toast('Logo cargado. Pulsa "Guardar Configuración" para aplicarlo en sistema y facturas.');
-      };
-      reader.readAsDataURL(file);
-    });
+      document.getElementById('btnToggleOrderAdv').addEventListener('click', () => {
+        document.getElementById('orderAdvDrawer').classList.toggle('open');
+      });
 
-    document.getElementById('btnRemoveLogo').addEventListener('click', () => {
-      draftLogoDataUrl = '';
-      document.getElementById('cfgLogoFileInput').value = '';
-      renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), '', 'Sin logo', true);
-      toast('Logo quitado de la vista previa. Pulsa "Guardar Configuración".');
-    });
+      document.getElementById('btnCloseVerifonModal').addEventListener('click', closeVerifonPopup);
+      document.getElementById('btnCancelVerifonModal').addEventListener('click', closeVerifonPopup);
+      document.getElementById('btnConfirmVerifonAndPrint').addEventListener('click', confirmVerifonAndFinalizeSale);
+      document.getElementById('verifonPopupInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') confirmVerifonAndFinalizeSale();
+      });
 
-    document.getElementById('btnGuardarEmpresa').addEventListener('click', () => {
-      const nombre = document.getElementById('cfgEmpresaNombre').value.trim();
-      const rnc = document.getElementById('cfgEmpresaRnc').value.trim();
-      const ubicacion = document.getElementById('cfgEmpresaUbicacion').value.trim();
-      const telefono = document.getElementById('cfgEmpresaTelefono').value.trim();
-      const welcome = document.getElementById('cfgWelcomeMsg').value.trim();
-      if (!nombre) return toast('Ingresa el nombre de la empresa.');
-      const emp = DB.empresas[0] || { id: 'emp-1', moneda_base: 'DOP', itbis_porcentaje: 18 };
-      emp.nombre_comercial = nombre;
-      emp.razon_social = nombre;
-      emp.rnc = rnc;
-      emp.ubicacion = ubicacion;
-      emp.telefono = telefono;
-      emp.logo_data_url = draftLogoDataUrl || '';
-      DB.empresas[0] = emp;
-      if (welcome) DB.welcome_message = welcome;
-      enqueueSync('empresas', emp);
-      audit('empresa.configurar', `${nombre}${rnc ? ' · RNC ' + rnc : ''}${emp.logo_data_url ? ' · Con logo' : ''}`);
-      saveDB();
-      renderAll();
-      toast('Configuración y logo de empresa guardados.');
-    });
+      document.getElementById('btnOpenFixPayModal').addEventListener('click', openFixPaymentModal);
+      document.getElementById('btnCloseFixPayModal').addEventListener('click', closeFixPaymentModal);
+      document.getElementById('btnCancelFixPayModal').addEventListener('click', closeFixPaymentModal);
+      document.getElementById('fixPayVentaSelect').addEventListener('change', syncFixPayMonto);
+      document.getElementById('btnConfirmFixPay').addEventListener('click', applyFixCashToCard);
 
-    document.getElementById('btnResetDemoData').addEventListener('click', () => {
-      if (!confirm('¿Reiniciar ventas, turnos, alertas y reportes de prueba para dejar el sistema en cero?')) return;
-      DB.ventas = [];
-      DB.turnos_caja = [];
-      DB.cotizaciones = [];
-      DB.cart = [];
-      DB.syncQueue = [];
-      DB.duplicateAlerts = [];
-      DB.deliveryOrders = [];
-      DB.gastos_menores = [];
-      DB.monthly_winners = [];
-      DB.monthly_product_snapshots = [];
-      DB.system_feedback = [];
-      DB.kardex_movimientos = [];
-      DB.secuencias_ncf.forEach(s => { s.secuencia_actual = 1; });
-      DB.auditoria = [{
-        ts: Date.now(),
-        usuario: 'Supervisor',
-        accion: 'sistema.reiniciar_produccion',
-        detalle: 'Datos de prueba limpiados para salida a producción'
-      }];
-      saveDB();
-      renderAll();
-      lockForNextUser('Sistema Listo para Producción', 'Datos reiniciados. Inicia sesión para abrir el primer turno real.');
-      toast('Datos de prueba reiniciados correctamente.');
-    });
+      document.getElementById('btnCloseModModal').addEventListener('click', closeItemOptionsModal);
+      document.getElementById('btnCancelModModal').addEventListener('click', closeItemOptionsModal);
+      document.getElementById('btnSaveModModal').addEventListener('click', saveItemOptionsModal);
+      document.getElementById('modCustomInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') saveItemOptionsModal();
+      });
 
-    document.getElementById('btnRegistrarGastoMenor').addEventListener('click', registrarGastoMenor);
-    document.getElementById('btnExportBackupJson').addEventListener('click', descargarRespaldoJSON);
-    document.getElementById('inputImportBackupJson').addEventListener('change', (e) => {
-      const f = e.target.files?.[0];
-      if (f) importarRespaldoJSON(f);
-      e.target.value = '';
-    });
+      document.getElementById('btnSupSubmenu').addEventListener('click', e => {
+        e.stopPropagation();
+        document.getElementById('supSubdrawer').classList.toggle('open');
+      });
+      document.querySelectorAll('.sup-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.supsec));
+      });
+      document.addEventListener('click', e => {
+        const sub = document.getElementById('supSubdrawer');
+        const btn = document.getElementById('btnSupSubmenu');
+        if (sub && sub.classList.contains('open') && !sub.contains(e.target) && !btn.contains(e.target)) {
+          sub.classList.remove('open');
+        }
+      });
 
-    document.getElementById('btnCerrarMesManual').addEventListener('click', () => {
-      const ok = checkAndArchiveMonthlyCorte30(true);
-      if (ok) {
+      document.getElementById('btnJumpDupAlerts').addEventListener('click', () => {
+        selectSupervisorSection('alertas_duplicados');
+      });
+      document.getElementById('btnScanDuplicates').addEventListener('click', escanearHistorialDuplicados);
+      document.getElementById('btnClearDupAlerts').addEventListener('click', () => {
+        DB.duplicateAlerts = [];
         saveDB();
-        renderMonthlyEmployeeRanking();
-        toast('Corte día 30 registrado y guardado en el historial.');
-      }
-    });
-
-    // Eventos de Analítica de Productos y Meses
-    document.getElementById('supProductHistoryMonthSelect').addEventListener('change', renderProductAnalyticsPanel);
-    document.getElementById('btnSnapshotMonthProducts').addEventListener('click', () => syncCurrentMonthProductSnapshot(true));
-
-    // Eventos de Sugerencias y Reporte de Errores
-    document.getElementById('btnSendEmpFeedback').addEventListener('click', () => submitSystemFeedback('empleado'));
-    document.getElementById('btnSendSupFeedback').addEventListener('click', () => submitSystemFeedback('supervisor'));
-    document.getElementById('btnClearResolvedFeedback').addEventListener('click', () => {
-      DB.system_feedback = (DB.system_feedback || []).filter(f => f.estado !== 'resuelto');
-      saveDB();
-      renderSupervisorFeedbackPanel();
-      toast('Reportes resueltos eliminados.');
-    });
-
-    document.getElementById('btnRegistrarKardex').addEventListener('click', () => {
-      const prodId = document.getElementById('kardexProdSelect').value;
-      const tipoMov = document.getElementById('kardexTipoMov').value;
-      const cant = Number(document.getElementById('kardexCant').value);
-      const costoRaw = document.getElementById('kardexCosto').value;
-      const nota = document.getElementById('kardexNota').value.trim();
-      if (!cant || cant <= 0) return toast('Ingresa una cantidad válida.');
-      moverKardex({
-        productoId: prodId,
-        almacenId: getAlmacenActual().id,
-        tipoMov,
-        cantidad: cant,
-        costoUnitario: costoRaw !== '' ? Number(costoRaw) : null,
-        ref: nota || tipoMov
+        renderSupervisorArea();
+        toast('Alertas de duplicados limpiadas.');
       });
-      audit('kardex.ajuste', `${tipoMov} · prod ${prodId} · cant ${cant}`);
-      document.getElementById('kardexCant').value = '';
-      document.getElementById('kardexNota').value = '';
-      saveDB();
-      renderAll();
-      toast('Movimiento de inventario aplicado.');
-    });
 
-    document.getElementById('btnCrearProducto').addEventListener('click', () => {
-      const sku = document.getElementById('newProdSku').value.trim().toUpperCase();
-      const nombre = document.getElementById('newProdNombre').value.trim();
-      const cat = document.getElementById('newProdCat').value;
-      const unidad = document.getElementById('newProdUnidad').value.trim().toUpperCase() || 'UND';
-      const precio = Number(document.getElementById('newProdPrecio').value);
-      const costo = Number(document.getElementById('newProdCosto').value) || 0;
-      const stockIni = Number(document.getElementById('newProdStock').value) || 0;
-      const reorden = Number(document.getElementById('newProdReorden').value) || 5;
-      const maxTop = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxTop').value) || 0));
-      const maxSyr = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxSyr').value) || 0));
+      document.getElementById('btnCerrarMesManual').addEventListener('click', () => {
+        checkAndArchiveMonthlyCorte30(true);
+      });
 
-      if (!sku || !nombre || !precio) return toast('SKU, nombre y precio son obligatorios.');
-      if (DB.productos.some(p => p.sku === sku)) return toast('Ese SKU ya existe.');
-
-      const prod = {
-        id: 'p-' + Date.now(),
-        sku,
-        nombre,
-        categoria: cat,
-        unidad,
-        precio_venta: precio,
-        costo_promedio: costo,
-        itbis_aplicable: 1,
-        punto_reorden: reorden,
-        max_toppings: maxTop,
-        max_syrops: maxSyr,
-        activo: 1
-      };
-      DB.productos.push(prod);
-      enqueueSync('productos', prod);
-
-      if (stockIni > 0) {
-        moverKardex({
-          productoId: prod.id,
-          almacenId: getAlmacenActual().id,
-          tipoMov: 'entrada_compra',
-          cantidad: stockIni,
-          costoUnitario: costo,
-          ref: 'Stock inicial'
+      const monthHistSel = document.getElementById('supProductHistoryMonthSelect');
+      if (monthHistSel) {
+        monthHistSel.addEventListener('change', () => renderProductAndMonthlyAnalytics());
+      }
+      const btnSnapMonth = document.getElementById('btnSnapshotMonthProducts');
+      if (btnSnapMonth) {
+        btnSnapMonth.addEventListener('click', () => {
+          syncCurrentMonthProductSnapshot();
+          saveDB();
+          renderProductAndMonthlyAnalytics();
+          toast('Cierre mensual de productos guardado.');
         });
       }
-      audit('producto.crear', `${sku} · ${nombre} · Top ${maxTop} · Syr ${maxSyr}`);
-      ['newProdSku', 'newProdNombre', 'newProdPrecio', 'newProdCosto'].forEach(id => { document.getElementById(id).value = ''; });
-      saveDB();
-      renderAll();
-      toast('Producto creado.');
-    });
 
-    document.getElementById('btnCrearCliente').addEventListener('click', () => {
-      const nombre = document.getElementById('cliNombre').value.trim();
-      const empresa = document.getElementById('cliEmpresa').value.trim();
-      const rnc = document.getElementById('cliRnc').value.trim();
-      if (!nombre && !empresa) return toast('Ingresa el nombre o empresa del cliente.');
-      if (rnc) {
-        const digits = normalizeRncDigits(rnc);
-        if (digits && (empresa || nombre)) {
-          if (!DB.rnc_cache) DB.rnc_cache = {};
-          DB.rnc_cache[digits] = empresa || nombre;
+      document.getElementById('btnSendEmpFeedback').addEventListener('click', () => submitFeedbackMessage('empleado'));
+      document.getElementById('btnSendSupFeedback').addEventListener('click', () => submitFeedbackMessage('supervisor'));
+      document.getElementById('btnClearResolvedFeedback').addEventListener('click', clearResolvedFeedback);
+
+      document.getElementById('btnUnlockSupervisor').addEventListener('click', () => {
+        if (checkAuthLockout()) return;
+        const uid = document.getElementById('supUserSelect').value;
+        const pin = document.getElementById('supPinInput').value.trim();
+        const usr = DB.usuarios.find(u => u.id === uid);
+        if (!usr || !verifyUserPin(usr, pin)) {
+          return registerFailedAuthAttempt('Supervisor');
         }
-        guardarClienteConRncSiAplica(null, empresa || nombre, rnc);
-      } else {
-        const cli = { id: 'cli-' + Date.now(), nombre: nombre || empresa, empresa_cliente: empresa, rnc_cedula: '' };
+        resetAuthAttempts();
+        supervisorUnlocked = true;
+        DB.ctx.supervisor_id = usr.id;
+        document.getElementById('supPinInput').value = '';
+        audit('supervisor.desbloquear', `Desbloqueado por ${usr.nombre}`);
+        saveDB();
+        renderContext();
+        renderSupervisorArea();
+        toast(`Área de Supervisor desbloqueada (${usr.nombre}).`);
+      });
+
+      document.getElementById('btnLockSupervisor').addEventListener('click', () => {
+        supervisorUnlocked = false;
+        saveDB();
+        if (DB.ctx.usuario_id && getTurnoAbiertoGlobal()) {
+          switchTab('cobros');
+          toast('Saliste del Área de Supervisor.');
+        } else {
+          lockForNextUser(
+            'Inicio de Sesión',
+            'Ingresa un usuario y contraseña para continuar.'
+          );
+        }
+      });
+
+      document.getElementById('btnToggleOffline').addEventListener('click', () => {
+        DB.online = !DB.online;
+        saveDB();
+        toast(DB.online ? 'Conexión restaurada.' : 'Modo Offline activado.');
+        if (DB.online) flushSync(true);
+      });
+      document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
+
+      document.getElementById('posSearch').addEventListener('input', renderCatalogo);
+      document.getElementById('posDescuento').addEventListener('input', renderCart);
+      document.getElementById('payRecibido').addEventListener('input', () => {
+        updateDevolver();
+        renderQuickReferenceAmounts();
+      });
+      document.getElementById('btnMontoExacto').addEventListener('click', setMontoExacto);
+      document.getElementById('posTipoEcf').addEventListener('change', updateEcfVisibility);
+      document.getElementById('posCliente').addEventListener('change', syncClienteFieldsFromSelect);
+
+      document.getElementById('posClienteRnc').addEventListener('input', e => {
+        const val = e.target.value;
+        const digits = normalizeRncDigits(val);
+        if (digits.length >= 9) {
+          lookupRncCompanyName(val, 'posRncLookupStatus', 'posClienteEmpresa');
+        } else {
+          document.getElementById('posRncLookupStatus').textContent = '';
+        }
+      });
+      document.getElementById('posClienteRnc').addEventListener('blur', e => {
+        if (normalizeRncDigits(e.target.value).length >= 9) {
+          lookupRncCompanyName(e.target.value, 'posRncLookupStatus', 'posClienteEmpresa');
+        }
+      });
+
+      document.getElementById('cliRnc').addEventListener('input', e => {
+        if (normalizeRncDigits(e.target.value).length >= 9) {
+          lookupRncCompanyName(e.target.value, null, 'cliEmpresa');
+        }
+      });
+
+      document.getElementById('histSearch').addEventListener('input', renderHistorialVentas);
+      document.getElementById('supFacturaSearch').addEventListener('input', renderSupervisorArea);
+
+      document.getElementById('btnCobrarVenta').addEventListener('click', cobrarVenta);
+      document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
+        DB.cart = [];
+        document.getElementById('posDescuento').value = 0;
+        document.getElementById('payRecibido').value = 0;
+        saveDB();
+        renderCart();
+      });
+      document.getElementById('btnGuardarMesa').addEventListener('click', guardarEnMesa);
+      document.getElementById('btnToggleMesasPop').addEventListener('click', () => {
+        document.getElementById('mesasPopPanel').classList.toggle('open');
+      });
+      document.getElementById('btnCloseMesasPop').addEventListener('click', () => {
+        document.getElementById('mesasPopPanel').classList.remove('open');
+      });
+
+      document.getElementById('btnClearDeliveryOrders').addEventListener('click', () => {
+        DB.deliveryOrders = [];
+        saveDB();
+        renderDeliveryOrdersPanel();
+        toast('Historial de delivery limpiado.');
+      });
+
+      document.getElementById('btnCerrarTurno').addEventListener('click', cerrarTurnoActual);
+      document.getElementById('btnAutoFillExactCash').addEventListener('click', autoFillExactCashDenoms);
+      document.getElementById('btnClearDenoms').addEventListener('click', clearDenomInputs);
+
+      document.getElementById('btnRegistrarGastoMenor').addEventListener('click', registrarGastoMenor);
+
+      document.getElementById('supSucursal').addEventListener('change', e => {
+        DB.ctx.sucursal_id = e.target.value;
+        const cajasSuc = DB.cajas.filter(c => c.sucursal_id === DB.ctx.sucursal_id);
+        DB.ctx.caja_id = cajasSuc[0]?.id || '';
+        saveDB();
+        renderAll();
+      });
+      document.getElementById('supCaja').addEventListener('change', e => {
+        DB.ctx.caja_id = e.target.value;
+        saveDB();
+        renderAll();
+      });
+
+      document.getElementById('btnAddPayMethod').addEventListener('click', addPayMethod);
+      document.getElementById('btnSaveEmpLabels').addEventListener('click', saveEmployeeVisibleLabels);
+      document.getElementById('btnAddEmpleado').addEventListener('click', addEmpleado);
+
+      document.getElementById('btnCrearProducto').addEventListener('click', () => {
+        const sku = document.getElementById('newProdSku').value.trim();
+        const nombre = document.getElementById('newProdNombre').value.trim();
+        const categoria = document.getElementById('newProdCat').value;
+        const unidad = document.getElementById('newProdUnidad').value.trim() || 'VASO';
+        const precio = Number(document.getElementById('newProdPrecio').value);
+        const costo = Number(document.getElementById('newProdCosto').value) || 0;
+        const stockIni = Number(document.getElementById('newProdStock').value) || 0;
+        const reorden = Number(document.getElementById('newProdReorden').value) || 5;
+        const maxTop = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxTop')?.value ?? 2)));
+        const maxSyr = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxSyr')?.value ?? 1)));
+
+        if (!sku || !nombre || isNaN(precio) || precio <= 0) {
+          return toast('Completa SKU, nombre y precio de venta válido.');
+        }
+
+        const prod = {
+          id: 'p-' + Date.now(),
+          sku,
+          nombre,
+          categoria,
+          unidad,
+          precio_venta: precio,
+          costo_promedio: costo,
+          itbis_aplicable: 1,
+          punto_reorden: reorden,
+          max_toppings: maxTop,
+          max_syrops: maxSyr,
+          activo: 1
+        };
+        DB.productos.push(prod);
+        enqueueSync('productos', prod);
+        if (stockIni > 0) {
+          moverKardex({
+            productoId: prod.id,
+            almacenId: getAlmacenActual().id,
+            tipoMov: 'entrada_compra',
+            cantidad: stockIni,
+            costoUnitario: costo,
+            ref: 'ALTA-PROD'
+          });
+        }
+        document.getElementById('newProdSku').value = '';
+        document.getElementById('newProdNombre').value = '';
+        document.getElementById('newProdPrecio').value = '';
+        document.getElementById('newProdCosto').value = '';
+        audit('producto.crear', `${nombre} (${sku}) · ${fmt(precio)}`);
+        saveDB();
+        renderAll();
+        toast(`Producto "${nombre}" agregado.`);
+      });
+
+      document.getElementById('btnRegistrarKardex').addEventListener('click', () => {
+        const productoId = document.getElementById('kardexProdSelect').value;
+        const tipoMov = document.getElementById('kardexTipoMov').value;
+        const cantidad = Number(document.getElementById('kardexCant').value);
+        const costoUnit = Number(document.getElementById('kardexCosto').value);
+        const nota = document.getElementById('kardexNota').value.trim();
+        if (!productoId || isNaN(cantidad) || cantidad <= 0) return toast('Cantidad inválida.');
+        moverKardex({
+          productoId,
+          almacenId: getAlmacenActual().id,
+          tipoMov,
+          cantidad,
+          costoUnitario: isNaN(costoUnit) ? null : costoUnit,
+          ref: nota || 'AJUSTE-SUP'
+        });
+        document.getElementById('kardexCant').value = '';
+        document.getElementById('kardexCosto').value = '';
+        document.getElementById('kardexNota').value = '';
+        audit('inventario.kardex', `${tipoMov} ${cantidad}`);
+        saveDB();
+        renderAll();
+        toast('Movimiento de inventario registrado.');
+      });
+
+      document.getElementById('cfgLogoFileInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (file.size > 650 * 1024) {
+          e.target.value = '';
+          return toast('El logo supera los 650 KB. Elige una imagen más ligera.');
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          draftLogoDataUrl = String(reader.result || '');
+          renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), draftLogoDataUrl, 'Sin logo', true);
+          toast('Logo cargado. Pulsa "Guardar Configuración" para aplicarlo.');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('btnRemoveLogo').addEventListener('click', () => {
+        draftLogoDataUrl = '';
+        document.getElementById('cfgLogoFileInput').value = '';
+        renderBrandLogoSlot(document.getElementById('cfgLogoPreviewBox'), '', 'Sin logo', true);
+        toast('Logo quitado. Pulsa "Guardar Configuración" para confirmar.');
+      });
+
+      document.getElementById('btnGuardarEmpresa').addEventListener('click', () => {
+        const emp = DB.empresas[0] || { id: 'emp-1', moneda_base: 'DOP', itbis_porcentaje: 18 };
+        const nombre = document.getElementById('cfgEmpresaNombre').value.trim();
+        const rnc = document.getElementById('cfgEmpresaRnc').value.trim();
+        const ubicacion = document.getElementById('cfgEmpresaUbicacion').value.trim();
+        const telefono = document.getElementById('cfgEmpresaTelefono').value.trim();
+        const welcome = document.getElementById('cfgWelcomeMsg').value.trim();
+        if (nombre) {
+          emp.nombre_comercial = nombre;
+          emp.razon_social = nombre;
+        }
+        emp.rnc = rnc;
+        emp.ubicacion = ubicacion;
+        emp.telefono = telefono;
+        emp.logo_data_url = draftLogoDataUrl || '';
+        DB.empresas[0] = emp;
+        if (welcome) DB.welcome_message = welcome;
+        audit('empresa.configurar', `Empresa: ${emp.nombre_comercial || 'Cliente'} · RNC: ${rnc || '-'}`);
+        saveDB();
+        renderContext();
+        renderAuthGate();
+        toast('Configuración de empresa y bienvenida guardada.');
+      });
+
+      document.getElementById('btnExportBackupJson').addEventListener('click', exportBackupJson);
+      const importBackupInp = document.getElementById('inputImportBackupJson');
+      if (importBackupInp) {
+        importBackupInp.addEventListener('change', e => {
+          const f = e.target.files?.[0];
+          importBackupJson(f);
+          e.target.value = '';
+        });
+      }
+      const btnResetProd = document.getElementById('btnResetDemoData');
+      if (btnResetProd) {
+        btnResetProd.addEventListener('click', resetDemoDataToProductionClean);
+      }
+
+      document.getElementById('btnCrearCliente').addEventListener('click', () => {
+        const nombre = document.getElementById('cliNombre').value.trim();
+        const empresa = document.getElementById('cliEmpresa').value.trim();
+        const rnc = document.getElementById('cliRnc').value.trim();
+        if (!nombre && !empresa) return toast('Indica nombre o empresa.');
+        const cli = { id: 'cli-' + Date.now(), nombre: nombre || empresa, empresa_cliente: empresa, rnc_cedula: rnc };
         DB.clientes.unshift(cli);
+        if (normalizeRncDigits(rnc) && (empresa || nombre)) {
+          DB.rnc_cache[normalizeRncDigits(rnc)] = empresa || nombre;
+        }
         enqueueSync('clientes', cli);
-        audit('cliente.crear', `${cli.nombre}`);
+        document.getElementById('cliNombre').value = '';
+        document.getElementById('cliEmpresa').value = '';
+        document.getElementById('cliRnc').value = '';
+        audit('cliente.crear', `${cli.nombre} (${rnc || 'sin RNC'})`);
+        saveDB();
+        renderContext();
+        renderSupervisorArea();
+        toast('Cliente guardado.');
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'F2') {
+          e.preventDefault();
+          const inp = document.getElementById('posSearch');
+          if (inp) { inp.focus(); inp.select(); }
+        } else if (e.key === 'Escape') {
+          setDrawer(false);
+          closeItemOptionsModal();
+          closeVerifonPopup();
+          closeFixPaymentModal();
+          document.getElementById('supSubdrawer').classList.remove('open');
+        }
+      });
+
+      window.addEventListener('beforeunload', () => {
+        saveDB();
+      });
+    }
+
+    function restorePersistedSessionState() {
+      const s = DB.session || {};
+      sessionAuthenticated = Boolean(s.authenticated);
+      supervisorUnlocked = Boolean(s.supervisorUnlocked);
+      activeSupSection = SUP_SECTIONS[s.activeSupSection] ? s.activeSupSection : 'ventas_emp';
+      const validTabs = ['cobros', 'cierre_turno', 'historial', 'delivery_hist', 'ayuda_soporte', 'supervisor'];
+      currentActiveTab = validTabs.includes(s.activeTab) ? s.activeTab : 'cobros';
+
+      if (sessionAuthenticated) {
+        if (currentActiveTab === 'supervisor') {
+          const supObj = DB.usuarios.find(u => u.id === DB.ctx.supervisor_id && isSupervisorRole(u.rol))
+            || DB.usuarios.find(u => isSupervisorRole(u.rol));
+          if (supObj) {
+            DB.ctx.supervisor_id = supObj.id;
+            supervisorUnlocked = true;
+          }
+        } else {
+          const trnAbierto = getTurnoAbiertoGlobal();
+          if (trnAbierto && trnAbierto.usuario_id) {
+            DB.ctx.usuario_id = trnAbierto.usuario_id;
+          }
+        }
       }
-      document.getElementById('cliNombre').value = '';
-      document.getElementById('cliEmpresa').value = '';
-      document.getElementById('cliRnc').value = '';
-      saveDB();
-      renderAll();
-      toast('Cliente guardado.');
-    });
+    }
 
-    document.getElementById('btnToggleOffline').addEventListener('click', () => {
-      DB.online = !DB.online;
-      saveDB();
-      toast(DB.online ? 'Conexión restaurada.' : 'Modo Offline activado.');
-      if (DB.online) flushSync(true);
-    });
-    document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
-
-    document.addEventListener('keydown', (e) => {
-      if (!sessionAuthenticated) return;
-      if (e.key === 'F2') {
-        e.preventDefault();
-        switchTab('cobros');
-        document.getElementById('posSearch').focus();
-      } else if (e.key === 'F4') {
-        e.preventDefault();
-        switchTab('cobros');
-        document.getElementById('payRecibido').focus();
-      } else if (e.key === 'F9') {
-        e.preventDefault();
-        if (document.getElementById('tab-cobros').style.display !== 'none') cobrarVenta();
-      } else if (e.key === 'Escape') {
-        setDrawer(false);
-        document.getElementById('supSubdrawer')?.classList.remove('open');
-        document.getElementById('mesasPopPanel')?.classList.remove('open');
-        closeItemOptionsModal();
-        closeVerifonPopup();
-        closeFixPaymentModal();
-      }
-    });
-
-    window.addEventListener('online', () => { DB.online = true; saveDB(); flushSync(true); });
-    window.addEventListener('offline', () => { DB.online = false; saveDB(); });
-
-    checkAndArchiveMonthlyCorte30();
-    syncCurrentMonthProductSnapshot();
-    renderDenoms();
-
-    const savedSess = DB.session || {};
-    const turnoActual = getTurnoAbiertoGlobal();
-
-    if (savedSess.authenticated && savedSess.supervisorUnlocked) {
-      sessionAuthenticated = true;
-      supervisorUnlocked = true;
-      activeSupSection = SUP_SECTIONS[savedSess.activeSupSection] ? savedSess.activeSupSection : 'ventas_emp';
-      currentActiveTab = 'supervisor';
-      renderAuthGate();
-      renderAll();
-      switchTab('supervisor');
-    } else if (savedSess.authenticated && turnoActual) {
-      sessionAuthenticated = true;
-      DB.ctx.usuario_id = turnoActual.usuario_id;
-      supervisorUnlocked = false;
-      currentActiveTab = ['cobros', 'cierre_turno', 'historial', 'delivery_hist', 'ayuda_soporte'].includes(savedSess.activeTab)
-        ? savedSess.activeTab
-        : 'cobros';
-      renderAuthGate();
-      renderAll();
+    restorePersistedSessionState();
+    renderDenomGrid();
+    bindEvents();
+    renderAll();
+    updateEcfVisibility();
+    setOrderChannel('Local');
+    if (sessionAuthenticated) {
+      document.getElementById('authGate').style.display = 'none';
       switchTab(currentActiveTab);
     } else {
-      sessionAuthenticated = false;
-      supervisorUnlocked = false;
-      currentActiveTab = 'cobros';
-      renderAuthGate(
-        'Inicio de Sesión y Apertura de Turno',
-        'Ingresa tu usuario, contraseña e indica el monto recibido en caja para abrir el turno.'
-      );
-      renderAll();
+      renderAuthGate();
     }
   </script>
 </body>
