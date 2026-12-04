@@ -4395,9 +4395,22 @@
     function imprimirModalActivo(modalId) {
       document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('printing-modal'));
       const modal = document.getElementById(modalId);
-      if (modal) modal.classList.add('printing-modal');
-      window.print();
+      if (!modal) {
+        window.print();
+        return;
+      }
+      if (getComputedStyle(modal).display === 'none') {
+        modal.style.display = 'flex';
+      }
+      modal.classList.add('printing-modal');
+      requestAnimationFrame(() => {
+        window.print();
+      });
     }
+
+    window.addEventListener('afterprint', () => {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('printing-modal'));
+    });
 
     function formatThermalDate(ts) {
       const d = new Date(ts || Date.now());
@@ -5648,10 +5661,11 @@
       if (openTicketAfter) {
         abrirTicketModal(venta);
         setTimeout(() => {
-          if (document.getElementById('ticketModal').style.display === 'flex') {
+          const tkModal = document.getElementById('ticketModal');
+          if (tkModal && tkModal.style.display === 'flex') {
             imprimirModalActivo('ticketModal');
           }
-        }, 120);
+        }, 150);
       }
       toast(`Venta ${ncf} registrada (${fmt(totales.total)}).`);
       return venta;
@@ -7680,6 +7694,12 @@
       }
     });
 
+    window.addEventListener('beforeunload', () => {
+      try {
+        saveDB();
+      } catch (e) {}
+    });
+
     // Inicialización
     recordMonthlyWinnerIfDay30(false);
     renderDenomGrid();
@@ -7689,13 +7709,17 @@
     sessionAuthenticated = Boolean(persistedSession.authenticated);
     supervisorUnlocked = Boolean(persistedSession.supervisorUnlocked);
     activeSupSection = SUP_SECTIONS[persistedSession.activeSupSection] ? persistedSession.activeSupSection : 'ventas_emp';
-    currentActiveTab = persistedSession.activeTab || 'cobros';
+    const validInitTabs = ['cobros', 'cierre_turno', 'historial', 'delivery_hist', 'ayuda_soporte', 'supervisor'];
+    currentActiveTab = validInitTabs.includes(persistedSession.activeTab) ? persistedSession.activeTab : 'cobros';
 
     renderAll();
 
     if (sessionAuthenticated) {
       document.getElementById('authGate').style.display = 'none';
       switchTab(currentActiveTab);
+      if (currentActiveTab === 'supervisor') {
+        selectSupervisorSection(activeSupSection);
+      }
     } else {
       updateNavigationModeUI('cobros');
       renderAuthGate(
