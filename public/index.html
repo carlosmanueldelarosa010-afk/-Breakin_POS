@@ -1027,309 +1027,167 @@
       border: 1px solid var(--border); border-radius: 14px; padding: 18px;
       box-shadow: var(--shadow); max-height: 92vh; overflow-y: auto;
     }
+    .thermal-header,
+    .thermal-doc-box,
+    .thermal-meta-grid,
+    .thermal-items-wrap,
+    .thermal-total-row,
+    .thermal-pay-box,
+    .thermal-qr-block,
+    .thermal-legal,
+    .ticket-footer-brand {
+      font-family: 'Courier New', Courier, 'Lucida Console', monospace;
+      color: #111827;
+    }
     .thermal-header {
       text-align: center;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px dashed #9ca3af;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px dashed #6b7280;
     }
     .thermal-logo-wrap {
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
     .thermal-logo-img {
-      max-width: 150px;
-      max-height: 54px;
+      max-width: 130px;
+      max-height: 40px;
       width: auto;
       height: auto;
       object-fit: contain;
       display: block;
     }
-    .thermal-emp-name { font-weight: 800; font-size: 13px; text-transform: uppercase; }
-    .thermal-emp-sub { font-size: 10px; color: #374151; margin-top: 1px; }
+    .thermal-emp-name { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .thermal-emp-sub { font-size: 9.5px; color: #1f2937; margin-top: 1px; line-height: 1.2; }
     .thermal-doc-box {
       text-align: center;
-      padding: 6px 4px 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px dashed #9ca3af;
+      padding: 4px 2px 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px dashed #6b7280;
     }
-    .thermal-doc-title { font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.2px; }
-    .thermal-doc-ncf { font-weight: 800; font-size: 13px; margin-top: 2px; letter-spacing: 0.4px; }
+    .thermal-doc-title { font-weight: 700; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.2px; }
+    .thermal-doc-ncf { font-weight: 700; font-size: 12px; margin-top: 1px; letter-spacing: 0.5px; }
     .thermal-meta-grid {
       display: grid;
       grid-template-columns: auto 1fr;
-      gap: 2px 10px;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px dashed #9ca3af;
-      font-size: 10.5px;
+      gap: 1px 8px;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px dashed #6b7280;
+      font-size: 10px;
+      line-height: 1.22;
     }
-    .thermal-meta-lbl { color: #374151; }
-    .thermal-meta-val { text-align: right; font-weight: 600; word-break: break-word; }
+    .thermal-meta-lbl { color: #1f2937; }
+    .thermal-meta-val { text-align: right; font-weight: 700; word-break: break-word; }
     .thermal-items-wrap {
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px dashed #9ca3af;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px dashed #6b7280;
     }
-    .thermal-item { margin-bottom: 7px; }
+    .thermal-item { margin-bottom: 4px; }
     .thermal-item:last-child { margin-bottom: 0; }
-    .thermal-item-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 11px; }
-    .thermal-item-sub { font-size: 10px; color: #374151; }
-    .thermal-item-mods { font-size: 10px; color: #1f2937; padding-left: 2px; }
-    .thermal-kv-row { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; margin: 3px 0; }
+    .thermal-item-top { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; font-size: 10.5px; line-height: 1.2; }
+    .thermal-item-sub { font-size: 9.5px; color: #1f2937; line-height: 1.15; }
+    .thermal-item-mods { font-size: 9.5px; color: #111827; padding-left: 2px; line-height: 1.15; }
+    .thermal-kv-row { display: flex; justify-content: space-between; gap: 6px; font-size: 10px; margin: 2px 0; line-height: 1.2; }
     .thermal-total-row {
       display: flex;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 800;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
       border-top: 1px solid #111827;
-      border-bottom: 1px dashed #9ca3af;
-      padding: 6px 0;
-      margin: 7px 0;
+      border-bottom: 1px dashed #6b7280;
+      padding: 4px 0;
+      margin: 4px 0;
     }
     .thermal-pay-box {
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px dashed #9ca3af;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px dashed #6b7280;
     }
     .thermal-qr-block {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px dashed #9ca3af;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px dashed #6b7280;
     }
     .thermal-qr-canvas {
-      width: 74px;
-      height: 74px;
+      width: 64px;
+      height: 64px;
       flex-shrink: 0;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #d1d5db;
     }
-    .thermal-qr-meta { font-size: 9.5px; color: #1f2937; line-height: 1.3; }
+    .thermal-qr-meta { font-size: 9px; color: #111827; line-height: 1.22; }
     .thermal-legal {
       text-align: center;
-      font-size: 9.5px;
-      color: #374151;
-      line-height: 1.32;
+      font-size: 9px;
+      color: #1f2937;
+      line-height: 1.22;
     }
     .ticket-footer-brand {
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px dashed #cbd5e1;
+      margin-top: 5px;
+      padding-top: 4px;
+      border-top: 1px dashed #9ca3af;
       text-align: center;
       font-size: 8.5px;
-      color: #6b7280;
-    }
-    .cierre-status-box {
-      margin-top: 8px;
-      padding: 7px 8px;
-      border-radius: 6px;
-      background: #f3f4f6;
-      border: 1px solid #d1d5db;
-      font-size: 10px;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
-      background-size: 32px 32px;
-      pointer-events: none;
-      z-index: -1;
-    }
-    .card {
-      background: linear-gradient(180deg, rgba(13, 24, 38, 0.96) 0%, rgba(10, 19, 30, 0.98) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.16);
-      border-radius: 14px;
-      transition: border-color .18s ease, box-shadow .18s ease;
-    }
-    .card:hover {
-      border-color: rgba(56, 189, 248, 0.32);
-    }
-    .quick-sale-bar {
-      background: linear-gradient(135deg, rgba(12, 22, 34, 0.96), rgba(16, 31, 48, 0.92));
-      border: 1px solid rgba(6, 182, 212, 0.24);
-      border-radius: 14px;
-    }
-    .prod-card {
-      position: relative;
-      overflow: hidden;
-      transition: transform .12s ease, border-color .16s ease, box-shadow .18s ease, background .16s ease;
-    }
-    .prod-card::after {
-      content: "+";
-      position: absolute;
-      top: 8px;
-      right: 9px;
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--accent);
-      background: rgba(6, 182, 212, 0.12);
-      border: 1px solid rgba(6, 182, 212, 0.28);
-      opacity: 0.78;
-      transition: opacity .15s ease, transform .15s ease;
-    }
-    .prod-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--primary);
-      box-shadow: 0 10px 22px rgba(6, 182, 212, 0.16);
-    }
-    .prod-card:hover::after {
-      opacity: 1;
-      transform: scale(1.06);
-      background: rgba(6, 182, 212, 0.24);
-    }
-    .prod-card.low-stock { border-color: rgba(245, 158, 11, 0.45); }
-    .prod-card.out-stock { border-color: rgba(239, 68, 68, 0.45); opacity: 0.72; }
-    .stock-pill {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 700;
-      margin-left: 4px;
-    }
-    .stock-pill.ok { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .stock-pill.low { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .stock-pill.out { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-
-    .btn-ghost-icon {
-      padding: 5px 8px;
-      font-size: 11.5px;
-      border-radius: 8px;
-      background: rgba(18, 32, 48, 0.85);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .btn-ghost-icon:hover {
-      color: var(--text);
-      border-color: var(--primary);
-    }
-    tbody tr:hover {
-      background: rgba(56, 189, 248, 0.05);
-    }
-
-
-    /* Tema claro / blanco opcional */
-    body.theme-light {
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --surface-2: #eef3f9;
-      --surface-3: #e2e8f0;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --primary: #0284c7;
-      --primary-ink: #ffffff;
-      --accent: #0369a1;
-      --warn: #d97706;
-      --warn-bg: rgba(217, 119, 6, 0.14);
-      --danger: #dc2626;
-      --danger-bg: rgba(220, 38, 38, 0.14);
-      --ok: #059669;
-      --ok-bg: rgba(5, 150, 105, 0.14);
-      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
-      background:
-        radial-gradient(circle at 12% 0%, rgba(2, 132, 199, 0.08), transparent 42%),
-        radial-gradient(circle at 90% 8%, rgba(5, 150, 105, 0.06), transparent 45%),
-        var(--bg);
-    }
-    body.theme-light::before {
-      background-image:
-        linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
-    }
-    body.theme-light header {
-      background: rgba(255, 255, 255, 0.94);
-    }
-    body.theme-light .quick-nav-strip {
-      background: rgba(248, 250, 252, 0.94);
-    }
-    body.theme-light .toast {
-      background: #0f172a;
-      color: #f8fafc;
-    }
-
-    /* Área de Supervisor a pantalla completa y navegación rápida */
-    main.sup-full-screen {
-      max-width: none !important;
-      width: 100% !important;
-      padding: 14px 20px 44px !important;
-    }
-    .sup-quick-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-      padding: 8px 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-    .sup-pill-btn {
-      padding: 6px 11px;
-      font-size: 11.5px;
-      font-weight: 700;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .sup-pill-btn:hover {
-      color: var(--text);
-      border-color: var(--primary);
-    }
-    .sup-pill-btn.active {
-      background: rgba(6, 182, 212, 0.18);
-      border-color: var(--primary);
-      color: var(--accent);
-    }
-    .fb-decision-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      margin-top: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      color: #374151;
+      line-height: 1.2;
     }
 
     @media print {
-      @page { size: 80mm auto; margin: 2mm; }
-      body * { visibility: hidden !important; }
-      .printing-modal, .printing-modal * { visibility: visible !important; }
+      @page {
+        size: 80mm auto;
+        margin: 1.5mm;
+      }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+      body > *:not(.printing-modal) {
+        display: none !important;
+      }
       .printing-modal {
         position: static !important;
-        background: transparent !important;
-        padding: 0 !important;
         display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        overflow: visible !important;
       }
       .printing-modal .modal-card {
         box-shadow: none !important;
+        border: none !important;
         width: 76mm !important;
         max-width: 76mm !important;
+        height: auto !important;
         max-height: none !important;
         overflow: visible !important;
         border-radius: 0 !important;
-        padding: 2mm !important;
+        padding: 1mm !important;
+        margin: 0 auto !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
       }
       .thermal-logo-img {
         filter: grayscale(100%) contrast(140%);
       }
-      .no-print { display: none !important; }
+      .no-print {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -2097,7 +1955,7 @@
           <button type="button" class="sup-pill-btn" data-suppill="productos_kardex">9. Catálogo y Stock</button>
           <button type="button" class="sup-pill-btn" data-suppill="empresa_bienvenida">10. Empresa</button>
           <button type="button" class="sup-pill-btn" data-suppill="clientes_auditoria">11. Clientes y Auditoría</button>
-          <button type="button" class="sup-pill-btn" data-suppill="sugerencias_errores">12. Sugerencias y WhatsApp</button>
+          <button type="button" class="sup-pill-btn" data-suppill="sugerencias_errores">12. Sugerencias</button>
         </div>
 
         <!-- SUBSECCIÓN 1: VENTAS POR EMPLEADO Y MEJOR DEL MES -->
@@ -2551,10 +2409,11 @@
                 <input id="newProdSku" placeholder="SKU (ej. HEL-005)" />
                 <input id="newProdNombre" placeholder="Nombre del producto" />
                 <select id="newProdCat">
-                  <option value="Helados">Helados</option>
-                  <option value="Sundaes">Sundaes</option>
-                  <option value="Toppings">Toppings</option>
-                  <option value="Llevar">Llevar</option>
+                  <option value="Yogurt">Yogurt</option>
+                  <option value="Conos">Conos</option>
+                  <option value="Bebidas y café">Bebidas y café</option>
+                  <option value="Extras">Extras</option>
+                  <option value="Syrops">Syrops</option>
                 </select>
                 <input id="newProdUnidad" placeholder="Unidad (VASO, CONO, OZ)" value="VASO" />
                 <input type="number" id="newProdPrecio" placeholder="Precio venta RD$" step="0.01" />
@@ -2881,7 +2740,17 @@
 
     
     const WHATSAPP_SUPERVISOR_NUMBER = '8495458608';
-    const PRODUCT_CATEGORIES_LIST = ['Helados', 'Sundaes', 'Toppings', 'Syrops', 'Llevar', 'Bebidas'];
+    const PRODUCT_CATEGORIES_LIST = ['Yogurt', 'Conos', 'Bebidas y café', 'Extras', 'Syrops'];
+
+    function normalizeCategoryLabel(cat) {
+      const c = String(cat || '').trim();
+      if (!c || c.toLowerCase() === 'llevar') return '';
+      if (c.toLowerCase() === 'helados') return 'Yogurt';
+      if (c.toLowerCase() === 'sundaes') return 'Conos';
+      if (c.toLowerCase() === 'bebidas') return 'Bebidas y café';
+      if (c.toLowerCase() === 'toppings') return 'Extras';
+      return c;
+    }
 
     function applyThemeMode(mode, persist = true) {
       const isLight = mode === 'light';
@@ -3272,14 +3141,14 @@
         { id: 'usr-4', nombre: 'Contador RD', rol: 'contador', pin_hash: hashPinSync('9999', 'usr-4'), comision_pct: 0 }
       ],
       productos: [
-        { id: 'p-1', sku: 'HEL-001', nombre: 'Vaso 1 Bola', categoria: 'Helados', unidad: 'VASO', precio_venta: 130, costo_promedio: 45, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 1, max_syrops: 1, activo: 1 },
-        { id: 'p-2', sku: 'HEL-002', nombre: 'Vaso 2 Bolas', categoria: 'Helados', unidad: 'VASO', precio_venta: 180, costo_promedio: 65, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 2, max_syrops: 1, activo: 1 },
-        { id: 'p-3', sku: 'HEL-003', nombre: 'Cono Barquilla 1 Bola', categoria: 'Helados', unidad: 'CONO', precio_venta: 145, costo_promedio: 50, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 1, max_syrops: 1, activo: 1 },
-        { id: 'p-4', sku: 'HEL-004', nombre: 'Cono Waffle 2 Bolas', categoria: 'Helados', unidad: 'CONO', precio_venta: 210, costo_promedio: 78, itbis_aplicable: 1, punto_reorden: 12, max_toppings: 2, max_syrops: 1, activo: 1 },
-        { id: 'p-5', sku: 'SUN-001', nombre: 'Sundae Brownie', categoria: 'Sundaes', unidad: 'VASO', precio_venta: 290, costo_promedio: 110, itbis_aplicable: 1, punto_reorden: 8, max_toppings: 3, max_syrops: 2, activo: 1 },
-        { id: 'p-6', sku: 'TOP-001', nombre: 'Lluvia Chocolate', categoria: 'Toppings', unidad: 'OZ', precio_venta: 45, costo_promedio: 12, itbis_aplicable: 1, punto_reorden: 20, max_toppings: 0, max_syrops: 0, activo: 1 },
-        { id: 'p-7', sku: 'LLE-001', nombre: 'Pinta Para Llevar', categoria: 'Llevar', unidad: 'PINTA', precio_venta: 420, costo_promedio: 170, itbis_aplicable: 1, punto_reorden: 6, max_toppings: 0, max_syrops: 0, activo: 1 },
-        { id: 'p-8', sku: 'BEB-001', nombre: 'Agua Embotellada', categoria: 'Bebidas', unidad: 'UND', precio_venta: 50, costo_promedio: 15, itbis_aplicable: 1, punto_reorden: 24, max_toppings: 0, max_syrops: 0, activo: 1 }
+        { id: 'p-1', sku: 'HEL-001', nombre: 'Vaso 1 Bola', categoria: 'Yogurt', unidad: 'VASO', precio_venta: 130, costo_promedio: 45, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 1, max_syrops: 1, activo: 1 },
+        { id: 'p-2', sku: 'HEL-002', nombre: 'Vaso 2 Bolas', categoria: 'Yogurt', unidad: 'VASO', precio_venta: 180, costo_promedio: 65, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 2, max_syrops: 1, activo: 1 },
+        { id: 'p-3', sku: 'HEL-003', nombre: 'Cono Barquilla 1 Bola', categoria: 'Yogurt', unidad: 'CONO', precio_venta: 145, costo_promedio: 50, itbis_aplicable: 1, punto_reorden: 15, max_toppings: 1, max_syrops: 1, activo: 1 },
+        { id: 'p-4', sku: 'HEL-004', nombre: 'Cono Waffle 2 Bolas', categoria: 'Yogurt', unidad: 'CONO', precio_venta: 210, costo_promedio: 78, itbis_aplicable: 1, punto_reorden: 12, max_toppings: 2, max_syrops: 1, activo: 1 },
+        { id: 'p-5', sku: 'SUN-001', nombre: 'Sundae Brownie', categoria: 'Conos', unidad: 'VASO', precio_venta: 290, costo_promedio: 110, itbis_aplicable: 1, punto_reorden: 8, max_toppings: 3, max_syrops: 2, activo: 1 },
+        { id: 'p-6', sku: 'TOP-001', nombre: 'Lluvia Chocolate', categoria: 'Extras', unidad: 'OZ', precio_venta: 45, costo_promedio: 12, itbis_aplicable: 1, punto_reorden: 20, max_toppings: 0, max_syrops: 0, activo: 1 },
+        
+        { id: 'p-8', sku: 'BEB-001', nombre: 'Agua Embotellada', categoria: 'Bebidas y café', unidad: 'UND', precio_venta: 50, costo_promedio: 15, itbis_aplicable: 1, punto_reorden: 24, max_toppings: 0, max_syrops: 0, activo: 1 }
       ],
       existencias: [
         { almacen_id: 'alm-1', producto_id: 'p-1', cantidad: 60 },
@@ -4639,8 +4508,13 @@
     function renderCategoryRail() {
       const rail = document.getElementById('posCatRail');
       if (!rail) return;
-      const baseCats = ['Helados', 'Sundaes', 'Toppings', 'Llevar'];
-      const extraCats = Array.from(new Set(DB.productos.filter(p => p.activo && p.categoria && !baseCats.includes(p.categoria)).map(p => p.categoria)));
+      const baseCats = ['Yogurt', 'Conos', 'Bebidas y café', 'Extras'];
+      const extraCats = Array.from(new Set(
+        DB.productos
+          .filter(p => p.activo)
+          .map(p => normalizeCategoryLabel(p.categoria))
+          .filter(cat => cat && !baseCats.includes(cat))
+      ));
       const allCats = ['', ...baseCats, ...extraCats];
       if (selectedCategory && !allCats.includes(selectedCategory)) selectedCategory = '';
 
@@ -6090,7 +5964,7 @@
               <div class="row-flex" style="justify-content:flex-end;">
                 <button type="button" class="small primary" onclick="setFeedbackValidityDecision('${x.id}', 'valida')">Válida</button>
                 <button type="button" class="small danger" onclick="setFeedbackValidityDecision('${x.id}', 'no_valida')">No Válida</button>
-                <button type="button" class="small secondary" onclick="sendFeedbackToWhatsApp('${x.id}')">WhatsApp 849-545-8608</button>
+                <button type="button" class="small secondary" onclick="sendFeedbackToWhatsApp('${x.id}')">Enviar sugerencias</button>
                 <button type="button" class="small secondary" onclick="toggleFeedbackResolved('${x.id}')">${x.estado === 'resuelto' ? 'Reabrir' : 'Resuelto'}</button>
               </div>
             </td>
