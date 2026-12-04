@@ -7712,7 +7712,36 @@
     renderDenomGrid();
     bindEvents();
     renderAll();
+if (window.BreakPOSync) {
+  const empId = (typeof DB !== "undefined" && DB.empresaId) || "emp-1";
+  const sucId = (typeof DB !== "undefined" && DB.sucursalId) || "suc-1";
+  const usrId = (typeof DB !== "undefined" && DB.session && DB.session.usuarioId) || null;
 
+  BreakPOSync.configure({
+    apiBase: typeof API_URL === "string" ? API_URL : "",
+    empresaId: empId,
+    sucursalId: sucId,
+    usuarioId: usrId,
+    pollIntervalMs: 5000
+  });
+
+  window.addEventListener("breakpos:state-updated", (ev) => {
+    const { state, source } = ev.detail || {};
+    if (source === "remote" && state && typeof DB !== "undefined") {
+      if (Array.isArray(state.productos) && state.productos.length) DB.productos = state.productos;
+      if (Array.isArray(state.existencias) && state.existencias.length) DB.existencias = state.existencias;
+      if (Array.isArray(state.clientes) && state.clientes.length) DB.clientes = state.clientes;
+      if (Array.isArray(state.turnos_caja) && state.turnos_caja.length) DB.turnos_caja = state.turnos_caja;
+      if (Array.isArray(state.cotizaciones) && state.cotizaciones.length) DB.cotizaciones = state.cotizaciones;
+      if (Array.isArray(state.vales_tienda) && state.vales_tienda.length) DB.vales_tienda = state.vales_tienda;
+      if (typeof saveDB === "function") saveDB();
+      if (typeof renderAll === "function") renderAll();
+    }
+  });
+
+  BreakPOSync.bootstrap(empId).catch(() => {});
+  BreakPOSync.startAutoSync(5000);
+}
     const persistedSession = DB.session || {};
     if (persistedSession.authenticated) {
       sessionAuthenticated = true;
