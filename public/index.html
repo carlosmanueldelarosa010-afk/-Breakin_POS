@@ -1411,7 +1411,6 @@
       <span class="ctx-tag">Usuario: <b id="hdrEmpleadoTxt">-</b></span>
       <span class="pill py mono" id="hdrPedidosYaPill">PedidosYa: 0</span>
       <span class="pill ue mono" id="hdrUberEatsPill">Uber Eats: 0</span>
-      <button type="button" class="secondary small" id="btnToggleTheme" title="Cambiar color del sistema (Oscuro / Blanco)">Tema: <span id="themeModeTxt">Oscuro</span></button>
       <button type="button" class="secondary small" id="btnLogoutSession" title="Volver a la pantalla de inicio de sesión">Cerrar sesión</button>
       <button type="button" class="secondary small" id="btnToggleOffline" title="Simular caída o regreso de internet">
         Red: <span id="netStatus">Online</span>
@@ -1624,7 +1623,7 @@
           <div class="total-box">
             <div class="total-row"><span>Subtotal:</span><span class="mono" id="sumSubtotal">RD$ 0.00</span></div>
             <div class="total-row" id="sumDescuentoRow" style="display:none;"><span>Descuento:</span><span class="mono" id="sumDescuento">RD$ 0.00</span></div>
-            <div class="total-row"><span>ITBIS (18%):</span><span class="mono" id="sumItbis">RD$ 0.00</span></div>
+            <div class="total-row"><span>ITBIS (editable):</span><input type="number" id="sumItbisInput" step="0.01" min="0" value="0.00" class="mono" style="width:110px; text-align:right; padding:3px 6px; font-size:12.5px;" /><span class="mono" id="sumItbis" style="display:none;">RD$ 0.00</span></div>
             <div class="total-row grand"><span>Total:</span><span class="mono" id="sumTotal">RD$ 0.00</span></div>
           </div>
 
@@ -1919,18 +1918,7 @@
             <div class="sup-menu-wrap">
               <button type="button" class="hamburger-btn" id="btnSupSubmenu" title="Secciones del supervisor">☰</button>
               <div class="sup-subdrawer" id="supSubdrawer">
-                <button type="button" class="sup-sub-btn active" data-supsec="ventas_emp"><span>1. Ventas por Empleado y Mes</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="analitica_productos"><span>2. Contabilidad de Productos y Meses</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="registro_facturas"><span>3. Registro de Facturas</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="alertas_duplicados"><span>4. Alertas de Duplicados</span><span class="pill danger mono" id="supDupBadge">0</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="cierres_copia"><span>5. Cierres de Turno (Copias)</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="gastos_reportes"><span>6. Gastos Menores y Reportes 606/607/608</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="caja_pagos"><span>7. Caja y Métodos de Pago</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="empleados"><span>8. Empleados</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="productos_kardex"><span>9. Catálogo, Toppings/Syrops y Stock</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="empresa_bienvenida"><span>10. Empresa, Logo y Bienvenida</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="clientes_auditoria"><span>11. Clientes y Auditoría</span></button>
-                <button type="button" class="sup-sub-btn" data-supsec="sugerencias_errores"><span>12. Sugerencias y Errores Reportados</span><span class="pill warn mono" id="supFeedbackBadge">0</span></button>
+                <button type="button" class="sup-sub-btn active" data-supsec="productos_kardex"><span>Categorías</span></button>
               </div>
             </div>
             <div>
@@ -2406,20 +2394,48 @@
             <div class="card">
               <h3><span>Agregar Producto</span></h3>
               <div class="grid cols-2">
-                <input id="newProdSku" placeholder="SKU (ej. HEL-005)" />
-                <input id="newProdNombre" placeholder="Nombre del producto" />
-                <select id="newProdCat">
-                  <option value="Yogurt">Yogurt</option>
-                  <option value="Conos">Conos</option>
-                  <option value="Bebidas y café">Bebidas y café</option>
-                  <option value="Extras">Extras</option>
-                  <option value="Syrops">Syrops</option>
-                </select>
-                <input id="newProdUnidad" placeholder="Unidad (VASO, CONO, OZ)" value="VASO" />
-                <input type="number" id="newProdPrecio" placeholder="Precio venta RD$" step="0.01" />
-                <input type="number" id="newProdCosto" placeholder="Costo prom. RD$" step="0.01" />
-                <input type="number" id="newProdStock" placeholder="Stock inicial" value="20" step="1" />
-                <input type="number" id="newProdReorden" placeholder="Punto reorden" value="5" step="1" />
+                <div>
+                  <label class="muted">SKU Automático</label>
+                  <input id="newProdSku" placeholder="SKU Automático" readonly class="mono" style="width:100%; margin-top:3px; background:var(--bg); color:var(--accent); font-weight:700;" />
+                </div>
+                <div>
+                  <label class="muted">Nombre del producto</label>
+                  <input id="newProdNombre" placeholder="Nombre del producto" style="width:100%; margin-top:3px;" />
+                </div>
+                <div>
+                  <label class="muted">Categoría</label>
+                  <select id="newProdCat" style="width:100%; margin-top:3px;">
+                    <option value="Yogurt">Yogurt</option>
+                    <option value="Conos">Conos</option>
+                    <option value="Bebidas y café">Bebidas y café</option>
+                    <option value="Extras">Extras</option>
+                    <option value="Syrops">Syrops</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="muted">Unidad</label>
+                  <input id="newProdUnidad" placeholder="Unidad (VASO, CONO, OZ)" value="VASO" style="width:100%; margin-top:3px;" />
+                </div>
+                <div>
+                  <label class="muted">Precio venta RD$</label>
+                  <input type="number" id="newProdPrecio" placeholder="Precio venta RD$" step="0.01" min="0" style="width:100%; margin-top:3px;" />
+                </div>
+                <div>
+                  <label class="muted">Monto ITBIS RD$ (Editable)</label>
+                  <input type="number" id="newProdItbisMonto" placeholder="0.00" step="0.01" min="0" value="0.00" class="mono" style="width:100%; margin-top:3px; border-color:rgba(6, 182, 212, 0.5);" />
+                </div>
+                <div>
+                  <label class="muted">Costo prom. RD$</label>
+                  <input type="number" id="newProdCosto" placeholder="Costo prom. RD$" step="0.01" style="width:100%; margin-top:3px;" />
+                </div>
+                <div>
+                  <label class="muted">Stock inicial</label>
+                  <input type="number" id="newProdStock" placeholder="Stock inicial" value="20" step="1" style="width:100%; margin-top:3px;" />
+                </div>
+                <div>
+                  <label class="muted">Punto reorden</label>
+                  <input type="number" id="newProdReorden" placeholder="Punto reorden" value="5" step="1" style="width:100%; margin-top:3px;" />
+                </div>
                 <div>
                   <label class="muted">Toppings incluidos</label>
                   <input type="number" id="newProdMaxTop" value="2" min="0" max="20" step="1" class="mono" style="width:100%; margin-top:3px;" />
@@ -2459,6 +2475,7 @@
                   <th>Producto (Editable)</th>
                   <th>Categoría</th>
                   <th class="right">Precio RD$</th>
+                  <th class="right">ITBIS RD$</th>
                   <th class="right">Toppings</th>
                   <th class="right">Syrops</th>
                   <th class="right">Stock</th>
@@ -2752,20 +2769,10 @@
       return c;
     }
 
-    function applyThemeMode(mode, persist = true) {
-      const isLight = mode === 'light';
-      document.body.classList.toggle('theme-light', isLight);
-      const txtEl = document.getElementById('themeModeTxt');
-      if (txtEl) txtEl.textContent = isLight ? 'Blanco' : 'Oscuro';
-      if (DB.session) DB.session.theme = isLight ? 'light' : 'dark';
+    function applyThemeMode(_mode, persist = false) {
+      document.body.classList.remove('theme-light');
+      if (DB.session) DB.session.theme = 'dark';
       if (persist) saveDB();
-    }
-
-    function toggleThemeMode() {
-      const current = DB.session?.theme === 'light' ? 'light' : 'dark';
-      const next = current === 'dark' ? 'light' : 'dark';
-      applyThemeMode(next, true);
-      toast(next === 'light' ? 'Color del sistema cambiado a Blanco.' : 'Color del sistema cambiado a Oscuro.');
     }
 
     function updateSupervisorFullScreenLayout(isSupTab) {
@@ -3450,8 +3457,8 @@
     }
 
     function isIceCreamCategoria(cat) {
-      const c = (cat || '').toLowerCase();
-      return c === 'helados' || c === 'sundaes';
+      const c = (cat || '').toLowerCase().trim();
+      return c === 'helados' || c === 'sundaes' || c === 'yogurt' || c === 'yogures' || c === 'conos';
     }
 
     function esMetodoTarjeta(pm) {
@@ -3998,6 +4005,13 @@
       });
       syncSupervisorNavHighlights(secKey);
       document.getElementById('supSubdrawer').classList.remove('open');
+      if (secKey === 'productos_kardex') {
+        const catSel = document.getElementById('newProdCat');
+        if (catSel) {
+          catSel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          catSel.focus();
+        }
+      }
       saveDB();
     }
 
@@ -4962,6 +4976,7 @@
           item.ice_extra_ids = [...draftIceExtraIds];
         }
 
+        manualCartItbisOverride = false;
         saveDB();
         renderCart();
         closeItemOptionsModal();
@@ -4979,17 +4994,29 @@
       toast('Opciones guardadas en el ítem.');
     }
 
+    let manualCartItbisOverride = false;
+    let manualCartItbisValue = 0;
+
     function calcTotales() {
       let bruto = 0, itbisBruto = 0;
       for (const it of DB.cart) {
         const sub = it.cantidad * it.precio_unitario;
         bruto += sub;
-        if (it.itbis_aplicable) itbisBruto += sub * 0.18;
+        if (it.itbis_aplicable) {
+          const prod = DB.productos.find(p => p.id === it.producto_id);
+          if (prod && typeof prod.itbis_monto_fijo === 'number' && Number(prod.precio_venta) > 0) {
+            const ratio = sub / Number(prod.precio_venta);
+            itbisBruto += Number(prod.itbis_monto_fijo) * ratio;
+          } else {
+            itbisBruto += sub * 0.18;
+          }
+        }
       }
       const desc = Math.min(bruto, Math.max(0, Number(document.getElementById('posDescuento').value) || 0));
       const factor = bruto > 0 ? (bruto - desc) / bruto : 0;
       const subtotal = Number((bruto - desc).toFixed(2));
-      const itbis = Number((itbisBruto * factor).toFixed(2));
+      const autoItbis = Number((itbisBruto * factor).toFixed(2));
+      const itbis = manualCartItbisOverride ? Math.max(0, Number(manualCartItbisValue || 0)) : autoItbis;
       const total = Number((subtotal + itbis).toFixed(2));
       return { bruto, desc, subtotal, itbis, total };
     }
@@ -5031,6 +5058,10 @@
       if (descRow) descRow.style.display = t.desc > 0 ? 'flex' : 'none';
       document.getElementById('sumDescuento').textContent = fmt(t.desc);
       document.getElementById('sumItbis').textContent = fmt(t.itbis);
+      const itbisInp = document.getElementById('sumItbisInput');
+      if (itbisInp && document.activeElement !== itbisInp) {
+        itbisInp.value = Number(t.itbis || 0).toFixed(2);
+      }
       document.getElementById('sumTotal').textContent = fmt(t.total);
       const btnMonto = document.getElementById('btnCobrarMontoTxt');
       if (btnMonto) btnMonto.textContent = fmt(t.total);
@@ -6799,6 +6830,7 @@
             <td><input type="text" id="edit-name-${p.id}" value="${escapeHtml(p.nombre)}" style="width:165px; padding:4px 6px; font-size:12px;" /></td>
             <td><select id="edit-cat-${p.id}" style="padding:4px 6px; font-size:12px;">${catOpts}</select></td>
             <td class="right"><input type="number" step="0.01" class="mono inline-edit-inp" id="edit-price-${p.id}" value="${Number(p.precio_venta)}" /></td>
+            <td class="right"><input type="number" step="0.01" min="0" class="mono inline-edit-inp" id="edit-itbis-${p.id}" value="${Number(p.itbis_monto_fijo ?? (Number(p.precio_venta) * 0.18)).toFixed(2)}" /></td>
             <td class="right"><input type="number" step="1" min="0" max="20" class="mono inline-edit-inp" style="width:58px;" id="edit-maxtop-${p.id}" value="${Number(p.max_toppings ?? 2)}" /></td>
             <td class="right"><input type="number" step="1" min="0" max="20" class="mono inline-edit-inp" style="width:58px;" id="edit-maxsyr-${p.id}" value="${Number(p.max_syrops ?? 1)}" /></td>
             <td class="right"><input type="number" step="1" class="mono inline-edit-inp" id="edit-stock-${p.id}" value="${getStock(p.id, alm.id)}" /></td>
@@ -6841,6 +6873,8 @@
       const newName = (document.getElementById('edit-name-' + prodId)?.value || '').trim();
       const newCat = (document.getElementById('edit-cat-' + prodId)?.value || prod.categoria || 'General').trim();
       const newPrice = Number(document.getElementById('edit-price-' + prodId).value);
+      const newItbisRaw = Number(document.getElementById('edit-itbis-' + prodId)?.value);
+      const newItbis = isNaN(newItbisRaw) ? Number((newPrice * 0.18).toFixed(2)) : Math.max(0, Number(newItbisRaw.toFixed(2)));
       const newMaxTop = Math.max(0, Math.floor(Number(document.getElementById('edit-maxtop-' + prodId)?.value ?? 2)));
       const newMaxSyr = Math.max(0, Math.floor(Number(document.getElementById('edit-maxsyr-' + prodId)?.value ?? 1)));
       const newStock = Number(document.getElementById('edit-stock-' + prodId).value);
@@ -6851,6 +6885,7 @@
       prod.nombre = newName;
       prod.categoria = newCat;
       prod.precio_venta = newPrice;
+      prod.itbis_monto_fijo = newItbis;
       prod.max_toppings = newMaxTop;
       prod.max_syrops = newMaxSyr;
       const alm = getAlmacenActual();
@@ -7028,9 +7063,6 @@
     }
 
     function bindEvents() {
-      const btnTheme = document.getElementById('btnToggleTheme');
-      if (btnTheme) btnTheme.addEventListener('click', toggleThemeMode);
-
       document.querySelectorAll('.sup-pill-btn').forEach(btn => {
         btn.addEventListener('click', () => selectSupervisorSection(btn.dataset.suppill));
       });
@@ -7186,7 +7218,23 @@
       document.getElementById('btnSyncNow').addEventListener('click', () => flushSync(false));
 
       document.getElementById('posSearch').addEventListener('input', renderCatalogo);
-      document.getElementById('posDescuento').addEventListener('input', renderCart);
+      document.getElementById('posDescuento').addEventListener('input', () => {
+        manualCartItbisOverride = false;
+        renderCart();
+      });
+      const sumItbisInp = document.getElementById('sumItbisInput');
+      if (sumItbisInp) {
+        sumItbisInp.addEventListener('input', e => {
+          manualCartItbisOverride = true;
+          manualCartItbisValue = Math.max(0, Number(e.target.value) || 0);
+          const t = calcTotales();
+          document.getElementById('sumTotal').textContent = fmt(t.total);
+          const btnMonto = document.getElementById('btnCobrarMontoTxt');
+          if (btnMonto) btnMonto.textContent = fmt(t.total);
+          updateDevolver();
+          renderQuickReferenceAmounts();
+        });
+      }
       document.getElementById('payRecibido').addEventListener('input', () => {
         updateDevolver();
         renderQuickReferenceAmounts();
@@ -7265,20 +7313,78 @@
       document.getElementById('btnSaveEmpLabels').addEventListener('click', saveEmployeeVisibleLabels);
       document.getElementById('btnAddEmpleado').addEventListener('click', addEmpleado);
 
+      let manualNewProdItbisOverride = false;
+
+      function getCategorySkuPrefix(categoria) {
+        const clean = String(categoria || 'PRD').trim().toUpperCase();
+        if (clean.startsWith('YOG')) return 'YOG';
+        if (clean.startsWith('CON')) return 'CON';
+        if (clean.startsWith('BEB')) return 'BEB';
+        if (clean.startsWith('EXT') || clean.startsWith('TOP')) return 'EXT';
+        if (clean.startsWith('SYR')) return 'SYR';
+        const letters = clean.replace(/[^A-Z0-9]/g, '').slice(0, 3);
+        return (letters || 'PRD').padEnd(3, 'X');
+      }
+
+      function generateAutomaticSkuForCategory(categoria) {
+        const prefix = getCategorySkuPrefix(categoria);
+        const existing = new Set((DB.productos || []).map(p => String(p.sku || '').trim().toUpperCase()));
+        let seq = (DB.productos?.length || 0) + 1;
+        let candidate = `${prefix}-${String(seq).padStart(3, '0')}`;
+        while (existing.has(candidate)) {
+          seq += 1;
+          candidate = `${prefix}-${String(seq).padStart(3, '0')}`;
+        }
+        return candidate;
+      }
+
+      function syncNewProductSkuAndItbis() {
+        const catEl = document.getElementById('newProdCat');
+        const skuEl = document.getElementById('newProdSku');
+        const priceEl = document.getElementById('newProdPrecio');
+        const itbisEl = document.getElementById('newProdItbisMonto');
+        if (!catEl || !skuEl || !priceEl || !itbisEl) return;
+        skuEl.value = generateAutomaticSkuForCategory(catEl.value);
+        if (!manualNewProdItbisOverride) {
+          const priceVal = Math.max(0, Number(priceEl.value) || 0);
+          itbisEl.value = (priceVal * 0.18).toFixed(2);
+        }
+      }
+
+      document.getElementById('newProdCat').addEventListener('change', () => {
+        const skuEl = document.getElementById('newProdSku');
+        const catEl = document.getElementById('newProdCat');
+        if (skuEl && catEl) skuEl.value = generateAutomaticSkuForCategory(catEl.value);
+      });
+
+      document.getElementById('newProdPrecio').addEventListener('input', () => {
+        manualNewProdItbisOverride = false;
+        syncNewProductSkuAndItbis();
+      });
+
+      document.getElementById('newProdItbisMonto').addEventListener('input', () => {
+        manualNewProdItbisOverride = true;
+      });
+
+      syncNewProductSkuAndItbis();
+
       document.getElementById('btnCrearProducto').addEventListener('click', () => {
-        const sku = document.getElementById('newProdSku').value.trim();
+        const catEl = document.getElementById('newProdCat');
+        const categoria = catEl.value;
+        const sku = (document.getElementById('newProdSku').value || '').trim() || generateAutomaticSkuForCategory(categoria);
         const nombre = document.getElementById('newProdNombre').value.trim();
-        const categoria = document.getElementById('newProdCat').value;
         const unidad = document.getElementById('newProdUnidad').value.trim() || 'VASO';
         const precio = Number(document.getElementById('newProdPrecio').value);
+        const itbisRaw = Number(document.getElementById('newProdItbisMonto')?.value);
+        const itbisMonto = isNaN(itbisRaw) ? Number((precio * 0.18).toFixed(2)) : Math.max(0, Number(itbisRaw.toFixed(2)));
         const costo = Number(document.getElementById('newProdCosto').value) || 0;
         const stockIni = Number(document.getElementById('newProdStock').value) || 0;
         const reorden = Number(document.getElementById('newProdReorden').value) || 5;
         const maxTop = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxTop')?.value ?? 2)));
         const maxSyr = Math.max(0, Math.floor(Number(document.getElementById('newProdMaxSyr')?.value ?? 1)));
 
-        if (!sku || !nombre || isNaN(precio) || precio <= 0) {
-          return toast('Completa SKU, nombre y precio de venta válido.');
+        if (!nombre || isNaN(precio) || precio <= 0) {
+          return toast('Completa el nombre y un precio de venta válido.');
         }
 
         const prod = {
@@ -7288,6 +7394,7 @@
           categoria,
           unidad,
           precio_venta: precio,
+          itbis_monto_fijo: itbisMonto,
           costo_promedio: costo,
           itbis_aplicable: 1,
           punto_reorden: reorden,
@@ -7307,14 +7414,16 @@
             ref: 'ALTA-PROD'
           });
         }
-        document.getElementById('newProdSku').value = '';
+        manualNewProdItbisOverride = false;
         document.getElementById('newProdNombre').value = '';
         document.getElementById('newProdPrecio').value = '';
+        document.getElementById('newProdItbisMonto').value = '0.00';
         document.getElementById('newProdCosto').value = '';
-        audit('producto.crear', `${nombre} (${sku}) · ${fmt(precio)}`);
+        syncNewProductSkuAndItbis();
+        audit('producto.crear', `${nombre} (${sku}) · ${fmt(precio)} · ITBIS ${fmt(itbisMonto)}`);
         saveDB();
         renderAll();
-        toast(`Producto "${nombre}" agregado.`);
+        toast(`Producto "${nombre}" agregado con SKU ${sku}.`);
       });
 
       document.getElementById('btnRegistrarKardex').addEventListener('click', () => {
@@ -7474,7 +7583,7 @@
     }
 
     restorePersistedSessionState();
-    applyThemeMode(DB.session?.theme === 'light' ? 'light' : 'dark', false);
+    applyThemeMode('dark', false);
     renderDenomGrid();
     bindEvents();
     renderAll();
