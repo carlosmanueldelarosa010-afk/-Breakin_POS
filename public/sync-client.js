@@ -13,7 +13,9 @@
   let state = loadInitialState();
   let lastSync = Number(localStorage.getItem(SYNC_CONFIG.storageKeyLastSync) || 0);
   let syncQueue = loadQueue();
-  let isSyncing = false;
+  let isFlushing = false;
+  let isPulling = false;
+  let pendingRemoteRender = false;
   let pollTimer = null;
 
   function loadInitialState() {
@@ -60,28 +62,79 @@
     return String(item.id);
   }
 
+  function getTimestamp(rec) {
+    if (!rec || typeof rec !== "object") return 0;
+    const raw = rec.updated_at ?? rec.updatedAt ?? rec.server_time ?? 0;
+    const num = Number(raw);
+    if (!Number.isNaN(num) && num > 0) return num;
+    const parsed = Date.parse(raw);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+
+  // GUARDIA ANTI-SOBRESCRITURA: determina si un registro entrante puede sobrescribir al local
+  function shouldGuardOverwrite(col, incoming, existing) {
+    if (!incoming || typeof incoming !== "object") return true;
+    const key = getMatchKey(col, incoming);
+
+    // 1. Si hay un cambio en cola para este mismo registro, no dejar que el remoto lo pise
+    const hasPendingLocal = syncQueue.some(
+      (qItem) => qItem.col === col && getMatchKey(col, qItem.data || { id: qItem.id }) === key
+    );
+    if (hasPendingLocal) {
+      return true;
+    }
+
+    // 2. Si el registro local tiene un updated_at estrictamente mayor, proteger el local
+    if (existing) {
+      const localTs = getTimestamp(existing);
+      const remoteTs = getTimestamp(incoming);
+      if (localTs > 0 && remoteTs > 0 && localTs > remoteTs) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  function isUserActivelyEditing() {
+    const el = document.activeElement;
+    if (el && ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) {
+      return true;
+    }
+    const hasOpenModal = Array.from(document.querySelectorAll(".modal-backdrop, .modal.open")).some(
+      (m) => getComputedStyle(m).display !== "none"
+    );
+    return hasOpenModal;
+  }
+
   // Aplica un registro entrante (desde bootstrap o /api/changes) al estado local
-  function upsertRecord(col, incoming) {
+  function upsertRecord(col, incoming, options = { isLocalPush: false }) {
     if (!Array.isArray(state[col])) state[col] = [];
     const key = getMatchKey(col, incoming);
     const idx = state[col].findIndex((r) => getMatchKey(col, r) === key);
+    const existing = idx !== -1 ? state[col][idx] : null;
+
+    // Guardia anti-sobrescritura para registros que vienen de red/bootstrap
+    if (!options.isLocalPush && shouldGuardOverwrite(col, incoming, existing)) {
+      return false;
+    }
 
     // Si es un producto o cliente inactivo, lo removemos de la lista activa
     if ((col === "productos" || col === "clientes") && Number(incoming.activo) === 0) {
       if (idx !== -1) state[col].splice(idx, 1);
-      return;
+      return true;
     }
 
-    // Si es un turno cerrado, lo quitamos de turnos abiertos o actualizamos su estado
+    // Si es un turno cerrado, actualizamos su estado
     if (col === "turnos_caja" && incoming.estado && incoming.estado !== "abierto") {
       if (idx !== -1) state[col][idx] = { ...state[col][idx], ...incoming };
-      return;
+      return true;
     }
 
     // Si es una cotización ya no abierta, la quitamos de cotizaciones abiertas
     if (col === "cotizaciones" && incoming.estado && incoming.estado !== "abierta") {
       if (idx !== -1) state[col].splice(idx, 1);
-      return;
+      return true;
     }
 
     if (idx === -1) {
@@ -89,16 +142,22 @@
     } else {
       state[col][idx] = { ...state[col][idx], ...incoming };
     }
+    return true;
   }
 
   // Notifica a tu interfaz para que re-renderice la vista actual
   function emitUpdate(source = "sync") {
+    if (source === "remote" && isUserActivelyEditing()) {
+      pendingRemoteRender = true;
+      return;
+    }
+    pendingRemoteRender = false;
     window.dispatchEvent(new CustomEvent("breakpos:state-updated", {
-      detail: { state, source, lastSync }
+      detail: { state, source, lastSync, queueLength: syncQueue.length }
     }));
   }
 
-  // 1. Carga inicial completa desde D1 (/api/bootstrap)
+  // 1. Carga inicial completa desde D1 (/api/bootstrap) con guardia de cola pendiente
   async function bootstrap(empresaId = SYNC_CONFIG.empresaId) {
     SYNC_CONFIG.empresaId = empresaId;
     const url = `${SYNC_CONFIG.apiBase}/api/bootstrap?empresa_id=${encodeURIComponent(empresaId)}`;
@@ -109,13 +168,38 @@
       throw new Error(json.error || "Error en /api/bootstrap");
     }
 
-    state = {
-      ...loadInitialState(),
-      ...(json.data || {})
-    };
+    const previousState = { ...state };
+    const remoteData = json.data || {};
+    const mergedState = { ...loadInitialState() };
+
+    for (const col of Object.keys(mergedState)) {
+      const remoteRows = Array.isArray(remoteData[col]) ? remoteData[col] : [];
+      const prevRows = Array.isArray(previousState[col]) ? previousState[col] : [];
+      const rowMap = new Map();
+
+      for (const r of remoteRows) {
+        rowMap.set(getMatchKey(col, r), r);
+      }
+
+      // Conservar registros locales más recientes o en cola de envío
+      for (const p of prevRows) {
+        const k = getMatchKey(col, p);
+        const queued = syncQueue.some(
+          (qItem) => qItem.col === col && getMatchKey(col, qItem.data || { id: qItem.id }) === k
+        );
+        const currentRemote = rowMap.get(k);
+        if (queued || (currentRemote && getTimestamp(p) > getTimestamp(currentRemote))) {
+          rowMap.set(k, p);
+        }
+      }
+
+      mergedState[col] = Array.from(rowMap.values());
+    }
+
+    state = mergedState;
 
     if (json.server_time) {
-      lastSync = Number(json.server_time);
+      lastSync = Math.max(lastSync, Number(json.server_time));
     }
 
     persistLocal();
@@ -131,15 +215,19 @@
       ...data,
       id: recordId,
       empresa_id: data.empresa_id || SYNC_CONFIG.empresaId,
-      updated_at: data.updated_at || now
+      updated_at: now
     };
 
-    // Actualización inmediata en este dispositivo
-    upsertRecord(col, payloadData);
+    // Actualización inmediata en este dispositivo con prioridad local
+    upsertRecord(col, payloadData, { isLocalPush: true });
 
-    // Agregar a cola de envío
-    const item = { col, id: recordId, data: payloadData };
-    syncQueue.push(item);
+    // Reemplazar si ya existía el mismo registro pendiente en cola para evitar duplicados viejos
+    const key = getMatchKey(col, payloadData);
+    syncQueue = syncQueue.filter(
+      (qItem) => !(qItem.col === col && getMatchKey(col, qItem.data || { id: qItem.id }) === key)
+    );
+    syncQueue.push({ col, id: recordId, data: payloadData });
+
     persistLocal();
     emitUpdate("local");
 
@@ -148,8 +236,8 @@
 
   // Envía todos los cambios pendientes en cola hacia POST /api/sync
   async function flushQueue() {
-    if (isSyncing || syncQueue.length === 0 || !navigator.onLine) return;
-    isSyncing = true;
+    if (isFlushing || syncQueue.length === 0 || !navigator.onLine) return;
+    isFlushing = true;
 
     try {
       const batch = [...syncQueue];
@@ -176,14 +264,14 @@
     } catch (err) {
       console.warn("Cola pendiente de envío (sin red o error temporal):", err.message);
     } finally {
-      isSyncing = false;
+      isFlushing = false;
     }
   }
 
   // 3. Descargar cambios hechos en OTROS dispositivos (/api/changes)
   async function pullChanges() {
-    if (isSyncing || !navigator.onLine) return;
-    isSyncing = true;
+    if (isPulling || !navigator.onLine) return;
+    isPulling = true;
 
     try {
       const url = `${SYNC_CONFIG.apiBase}/api/changes?empresa_id=${encodeURIComponent(SYNC_CONFIG.empresaId)}&since=${lastSync}`;
@@ -193,32 +281,34 @@
       if (!res.ok || !json.ok) return;
 
       const changes = json.changes || {};
-      let hasChanges = false;
+      let appliedAny = false;
 
       for (const [col, rows] of Object.entries(changes)) {
         if (!Array.isArray(rows) || rows.length === 0) continue;
-        hasChanges = true;
         for (const row of rows) {
-          upsertRecord(col, row);
+          const applied = upsertRecord(col, row, { isLocalPush: false });
+          if (applied) appliedAny = true;
         }
       }
 
       if (json.server_time) {
-        lastSync = Number(json.server_time);
+        lastSync = Math.max(lastSync, Number(json.server_time));
       }
 
       persistLocal();
-      if (hasChanges) {
+      if (appliedAny) {
+        emitUpdate("remote");
+      } else if (pendingRemoteRender && !isUserActivelyEditing()) {
         emitUpdate("remote");
       }
     } catch (err) {
       console.warn("Error al consultar /api/changes:", err.message);
     } finally {
-      isSyncing = false;
+      isPulling = false;
     }
   }
 
-  // Ciclo completo: envía pendientes y trae cambios remotos
+  // Ciclo completo: envía pendientes primero y luego trae cambios remotos
   async function syncNow() {
     await flushQueue();
     await pullChanges();
@@ -232,6 +322,15 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         syncNow();
+      }
+    });
+    document.addEventListener("focusout", () => {
+      if (pendingRemoteRender && !isUserActivelyEditing()) {
+        setTimeout(() => {
+          if (pendingRemoteRender && !isUserActivelyEditing()) {
+            emitUpdate("remote");
+          }
+        }, 150);
       }
     });
   }
@@ -256,6 +355,7 @@
     syncNow,
     startAutoSync,
     stopAutoSync,
-    getState: () => state
+    getState: () => state,
+    getQueueLength: () => syncQueue.length
   };
 })();
