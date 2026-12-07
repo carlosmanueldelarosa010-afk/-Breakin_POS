@@ -56,10 +56,13 @@
   }
 
   function getMatchKey(col, item) {
+    if (!item || typeof item !== "object") return "";
     if (col === "existencias") {
-      return `${item.almacen_id}::${item.producto_id}`;
+      const alm = item.almacen_id || item.almacenId || "";
+      const prod = item.producto_id || item.productoId || "";
+      return `${alm}_${prod}`;
     }
-    return String(item.id);
+    return String(item.id ?? "");
   }
 
   function getTimestamp(rec) {
@@ -243,7 +246,11 @@
       const batch = [...syncQueue];
       const res = await fetch(`${SYNC_CONFIG.apiBase}/api/sync`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(SYNC_CONFIG.usuarioId ? { "x-user-id": String(SYNC_CONFIG.usuarioId) } : {}),
+          ...(SYNC_CONFIG.sucursalId ? { "x-branch-id": String(SYNC_CONFIG.sucursalId) } : {})
+        },
         body: JSON.stringify({
           empresa_id: SYNC_CONFIG.empresaId,
           sucursal_id: SYNC_CONFIG.sucursalId,
@@ -344,6 +351,11 @@
 
   function configure(opts = {}) {
     Object.assign(SYNC_CONFIG, opts);
+    if (opts.empresa_id && !opts.empresaId) SYNC_CONFIG.empresaId = opts.empresa_id;
+    if (opts.sucursal_id && !opts.sucursalId) SYNC_CONFIG.sucursalId = opts.sucursal_id;
+    if (opts.usuario_id !== undefined && opts.usuarioId === undefined) {
+      SYNC_CONFIG.usuarioId = opts.usuario_id;
+    }
   }
 
   window.BreakPOSync = {
