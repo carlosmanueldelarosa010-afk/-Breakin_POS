@@ -1034,7 +1034,7 @@
       padding: 5px;
     }
 
-    /* Modales imprimibles estilo recibo térmico 80mm */
+    /* Modales imprimibles estilo recibo térmico 72x100mm borderless */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
       display: none; align-items: center; justify-content: center; z-index: 95; padding: 16px;
@@ -1179,15 +1179,16 @@
 
     @media print {
       @page {
-        size: 80mm auto;
-        margin: 1.5mm;
+        size: 72mm 100mm;
+        margin: 0mm !important;
       }
       html, body {
         margin: 0 !important;
         padding: 0 !important;
-        height: auto !important;
+        width: 72mm !important;
+        height: 100mm !important;
         min-height: 0 !important;
-        overflow: visible !important;
+        overflow: hidden !important;
         background: #ffffff !important;
       }
       body > *:not(.printing-modal) {
@@ -1196,30 +1197,60 @@
       .printing-modal {
         position: static !important;
         display: block !important;
-        width: 100% !important;
-        height: auto !important;
+        width: 72mm !important;
+        height: 100mm !important;
         min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
         background: transparent !important;
-        overflow: visible !important;
+        overflow: hidden !important;
       }
       .printing-modal .modal-card {
         box-shadow: none !important;
         border: none !important;
-        width: 76mm !important;
-        max-width: 76mm !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
+        width: 72mm !important;
+        max-width: 72mm !important;
+        height: 100mm !important;
+        max-height: 100mm !important;
+        overflow: hidden !important;
         border-radius: 0 !important;
-        padding: 1mm !important;
-        margin: 0 auto !important;
+        padding: 1.5mm 2mm !important;
+        margin: 0 !important;
+        font-size: 9px !important;
+        line-height: 1.15 !important;
         break-inside: avoid !important;
         page-break-inside: avoid !important;
         break-after: avoid !important;
         page-break-after: avoid !important;
       }
+      .printing-modal .thermal-header,
+      .printing-modal .thermal-doc-box,
+      .printing-modal .thermal-meta-grid,
+      .printing-modal .thermal-items-wrap,
+      .printing-modal .thermal-pay-box,
+      .printing-modal .thermal-qr-block {
+        padding-bottom: 2.5px !important;
+        margin-bottom: 2.5px !important;
+      }
+      .printing-modal .thermal-logo-img {
+        max-width: 95px !important;
+        max-height: 24px !important;
+      }
+      .printing-modal .thermal-emp-name { font-size: 10px !important; }
+      .printing-modal .thermal-emp-sub,
+      .printing-modal .thermal-meta-grid,
+      .printing-modal .thermal-kv-row { font-size: 8.2px !important; line-height: 1.12 !important; }
+      .printing-modal .thermal-doc-title { font-size: 9px !important; }
+      .printing-modal .thermal-doc-ncf { font-size: 10px !important; }
+      .printing-modal .thermal-item { margin-bottom: 2px !important; }
+      .printing-modal .thermal-item-top { font-size: 8.8px !important; line-height: 1.12 !important; }
+      .printing-modal .thermal-item-sub,
+      .printing-modal .thermal-item-mods { font-size: 8px !important; line-height: 1.1 !important; }
+      .printing-modal .thermal-total-row { font-size: 10.2px !important; padding: 2px 0 !important; margin: 2px 0 !important; }
+      .printing-modal .thermal-qr-canvas { width: 42px !important; height: 42px !important; }
+      .printing-modal .thermal-qr-meta,
+      .printing-modal .thermal-legal { font-size: 7.5px !important; line-height: 1.1 !important; }
+      .printing-modal .ticket-footer-brand { font-size: 7px !important; margin-top: 2px !important; padding-top: 2px !important; }
       .thermal-logo-img {
         filter: grayscale(100%) contrast(140%);
       }
@@ -1444,6 +1475,7 @@
       </div>
     </div>
     <div class="ctx-bar">
+      <span class="ctx-tag" id="hdrFranquiciaTag" style="display:none;">Franquicia: <b id="hdrFranquiciaTxt">-</b></span>
       <span class="ctx-tag">Sucursal: <b id="hdrSucursalTxt">-</b></span>
       <span class="ctx-tag">Caja: <b id="hdrCajaTxt">-</b></span>
       <span class="ctx-tag">Usuario: <b id="hdrEmpleadoTxt">-</b></span>
@@ -1962,6 +1994,7 @@
                 <button type="button" class="sup-sub-btn" data-supsec="alertas_duplicados"><span>4. Alertas de Duplicados</span><span class="pill danger mono" id="supDupBadge">0</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="cierres_copia"><span>5. Cierres de Turno (Copias)</span><span class="muted mono">05</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="gastos_reportes"><span>6. Gastos Menores y 606/607/608</span><span class="muted mono">06</span></button>
+                <button type="button" class="sup-sub-btn" data-supsec="franquicias"><span>6B. Manejo de Franquicias</span><span class="pill ok mono" id="supFranqBadge">0</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="caja_pagos"><span>7. Sucursales, Cajas y Pagos</span><span class="muted mono">07</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="empleados"><span>8. Empleados y Claves</span><span class="muted mono">08</span></button>
                 <button type="button" class="sup-sub-btn" data-supsec="productos_kardex"><span>9. Catálogo, Toppings/Syrops y Stock</span><span class="muted mono">09</span></button>
@@ -2312,6 +2345,142 @@
               <button type="button" class="secondary small" onclick="exportarReporteRapido('608')">Exportar 608 (Anulados/NC)</button>
               <button type="button" class="primary small" onclick="exportarReporteRapido('cierre')">Exportar Cierre de Turno</button>
             </div>
+          </div>
+        </div>
+
+        <!-- SUBSECCIÓN 6B: MANEJO DE FRANQUICIAS -->
+        <div id="supsec-franquicias" class="sup-section" style="display:none;">
+          <div class="grid cols-3" style="margin-bottom:14px;">
+            <div class="kpi-box">
+              <div class="muted">Franquicias Activas</div>
+              <div class="kpi-val mono" id="kpiFranqActivas">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="muted">Regalías Acumuladas (Red)</div>
+              <div class="kpi-val mono" style="color:var(--ok);" id="kpiFranqRegalias">RD$ 0.00</div>
+            </div>
+            <div class="kpi-box">
+              <div class="muted">Fondo Marketing Acumulado</div>
+              <div class="kpi-val mono" id="kpiFranqMarketing">RD$ 0.00</div>
+            </div>
+          </div>
+
+          <div class="grid cols-2" style="margin-bottom:14px;">
+            <div class="card">
+              <h3><span>Registrar Nueva Franquicia / Franquiciado</span></h3>
+              <div class="grid cols-2">
+                <div>
+                  <label class="muted">Nombre de la Franquicia / Local *</label>
+                  <input id="newFranqNombre" placeholder="Ej. Franquicia Bávaro Plaza" style="width:100%; margin-top:4px;" />
+                </div>
+                <div>
+                  <label class="muted">Código de Franquicia</label>
+                  <input id="newFranqCodigo" placeholder="Ej. FRQ-001" class="mono" style="width:100%; margin-top:4px;" />
+                </div>
+                <div>
+                  <label class="muted">Franquiciado (Titular) *</label>
+                  <input id="newFranqTitular" placeholder="Nombre del operador o razón social" style="width:100%; margin-top:4px;" />
+                </div>
+                <div>
+                  <label class="muted">RNC / Cédula Franquiciado</label>
+                  <input id="newFranqRnc" placeholder="RNC o Cédula" class="mono" style="width:100%; margin-top:4px;" />
+                </div>
+                <div>
+                  <label class="muted">Sucursal Vinculada</label>
+                  <select id="newFranqSucursal" style="width:100%; margin-top:4px;"></select>
+                </div>
+                <div>
+                  <label class="muted">Estado Operativo</label>
+                  <select id="newFranqEstado" style="width:100%; margin-top:4px;">
+                    <option value="activa">Activa</option>
+                    <option value="pendiente">En Apertura</option>
+                    <option value="suspendida">Suspendida</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="muted">% Regalía (Royalty) sobre Ventas</label>
+                  <input type="number" id="newFranqRoyaltyPct" value="5" min="0" max="100" step="0.1" class="mono" style="width:100%; margin-top:4px;" />
+                </div>
+                <div>
+                  <label class="muted">% Fondo de Marketing</label>
+                  <input type="number" id="newFranqMarketingPct" value="2" min="0" max="100" step="0.1" class="mono" style="width:100%; margin-top:4px;" />
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <label class="muted">Notas / Condiciones de Contrato</label>
+                <input id="newFranqNotas" placeholder="Ej. Contrato 5 años, corte quincenal de regalías..." style="width:100%; margin-top:4px;" />
+              </div>
+              <button type="button" class="primary small" style="margin-top:10px;" id="btnCrearFranquicia">+ Guardar Franquicia</button>
+            </div>
+
+            <div class="card">
+              <h3><span>Registrar Pago / Liquidación de Regalías</span></h3>
+              <div class="muted" style="margin-bottom:8px;">
+                Registra cobros de regalías o cuotas de canon recibidas de cada franquicia.
+              </div>
+              <div class="grid cols-2">
+                <div>
+                  <label class="muted">Franquicia</label>
+                  <select id="pagoFranqSelect" style="width:100%; margin-top:4px;"></select>
+                </div>
+                <div>
+                  <label class="muted">Concepto</label>
+                  <select id="pagoFranqConcepto" style="width:100%; margin-top:4px;">
+                    <option value="Regalía mensual">Regalía mensual</option>
+                    <option value="Fondo de marketing">Fondo de marketing</option>
+                    <option value="Canon de entrada">Canon de entrada</option>
+                    <option value="Suministros / Insumos">Suministros / Insumos</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="muted">Monto Cobrado RD$</label>
+                  <input type="number" id="pagoFranqMonto" placeholder="0.00" min="0.01" step="0.01" class="mono" style="width:100%; margin-top:4px;" />
+                </div>
+                <div>
+                  <label class="muted">Referencia / Comprobante</label>
+                  <input id="pagoFranqRef" placeholder="Ej. Transf. #8921" class="mono" style="width:100%; margin-top:4px;" />
+                </div>
+              </div>
+              <button type="button" class="primary small" style="margin-top:10px;" id="btnRegistrarPagoFranquicia">Registrar Cobro de Franquicia</button>
+
+              <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:8px;">
+                <div class="muted" style="font-weight:700; margin-bottom:6px;">Últimos Pagos de Franquicias</div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Franquicia</th>
+                      <th>Concepto</th>
+                      <th class="right">Monto</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pagosFranquiciasBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>
+              <span>Red de Franquicias · Desempeño y Regalías Calculadas</span>
+              <span class="pill ok mono" id="franqCountPill">0 franquicias</span>
+            </h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Franquicia / Titular</th>
+                  <th>Sucursal</th>
+                  <th>Estado</th>
+                  <th class="right">Ventas Red</th>
+                  <th class="right">Regalía (%)</th>
+                  <th class="right">Marketing (%)</th>
+                  <th class="right">Total a Liquidar</th>
+                  <th class="right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="franquiciasListBody"></tbody>
+            </table>
           </div>
         </div>
 
@@ -3235,6 +3404,7 @@
       alertas_duplicados: '4. Alertas de Duplicados',
       cierres_copia: '5. Cierres de Turno (Copias)',
       gastos_reportes: '6. Gastos Menores y Reportes 606/607/608',
+      franquicias: '6B. Manejo de Franquicias',
       caja_pagos: '7. Caja y Métodos de Pago',
       empleados: '8. Empleados',
       productos_kardex: '9. Catálogo, Toppings/Syrops y Stock',
@@ -3272,6 +3442,8 @@
       duplicateAlerts: [],
       deliveryOrders: [],
       gastos_menores: [],
+      franquicias: [],
+      pagos_franquicias: [],
       monthly_winners: [],
       monthly_product_snapshots: [],
       system_feedback: [],
@@ -3382,6 +3554,8 @@
           if (!Array.isArray(parsed.duplicateAlerts)) parsed.duplicateAlerts = [];
           if (!Array.isArray(parsed.deliveryOrders)) parsed.deliveryOrders = [];
           if (!Array.isArray(parsed.gastos_menores)) parsed.gastos_menores = [];
+          if (!Array.isArray(parsed.franquicias)) parsed.franquicias = [];
+          if (!Array.isArray(parsed.pagos_franquicias)) parsed.pagos_franquicias = [];
           if (!Array.isArray(parsed.monthly_winners)) parsed.monthly_winners = [];
           if (!Array.isArray(parsed.monthly_product_snapshots)) parsed.monthly_product_snapshots = [];
           if (!Array.isArray(parsed.system_feedback)) parsed.system_feedback = [];
@@ -4767,6 +4941,17 @@
         ? DB.usuarios.find(u => u.id === DB.ctx.supervisor_id)
         : (DB.usuarios.find(u => u.id === DB.ctx.usuario_id) || DB.usuarios[0]);
 
+      const activeFranq = (DB.franquicias || []).find(f => f.sucursal_id === DB.ctx.sucursal_id && f.estado === 'activa');
+      const franqTagEl = document.getElementById('hdrFranquiciaTag');
+      const franqTxtEl = document.getElementById('hdrFranquiciaTxt');
+      if (franqTagEl && franqTxtEl) {
+        if (activeFranq) {
+          franqTagEl.style.display = 'inline-block';
+          franqTxtEl.textContent = `${activeFranq.nombre} (${activeFranq.codigo || 'FRQ'})`;
+        } else {
+          franqTagEl.style.display = 'none';
+        }
+      }
       document.getElementById('hdrSucursalTxt').textContent = suc ? suc.nombre : '-';
       document.getElementById('hdrCajaTxt').textContent = caja ? caja.nombre : '-';
       document.getElementById('hdrEmpleadoTxt').textContent = activeDisplayUser ? activeDisplayUser.nombre : '-';
@@ -6496,6 +6681,8 @@
       clean.duplicateAlerts = [];
       clean.deliveryOrders = [];
       clean.gastos_menores = [];
+      clean.franquicias = [];
+      clean.pagos_franquicias = [];
       clean.monthly_winners = [];
       clean.monthly_product_snapshots = [];
       clean.system_feedback = [];
@@ -6973,6 +7160,210 @@
       toast(`Turno cerrado (${diag.estadoCorto}).`);
     }
 
+
+    function crearFranquicia() {
+      const nombre = String(document.getElementById('newFranqNombre')?.value || '').trim();
+      const codigoInp = String(document.getElementById('newFranqCodigo')?.value || '').trim().toUpperCase();
+      const titular = String(document.getElementById('newFranqTitular')?.value || '').trim();
+      const rnc = String(document.getElementById('newFranqRnc')?.value || '').trim();
+      const sucursalId = document.getElementById('newFranqSucursal')?.value || DB.ctx.sucursal_id;
+      const estado = document.getElementById('newFranqEstado')?.value || 'activa';
+      const royaltyPct = Math.max(0, Math.min(100, Number(document.getElementById('newFranqRoyaltyPct')?.value) || 0));
+      const marketingPct = Math.max(0, Math.min(100, Number(document.getElementById('newFranqMarketingPct')?.value) || 0));
+      const notas = String(document.getElementById('newFranqNotas')?.value || '').trim();
+
+      if (!nombre) return toast('Escribe el nombre de la franquicia.');
+      if (!titular) return toast('Escribe el nombre del franquiciado / titular.');
+
+      const nextIdx = (DB.franquicias || []).length + 1;
+      const codigo = codigoInp || `FRQ-${String(nextIdx).padStart(3, '0')}`;
+
+      const franq = {
+        id: 'frq-' + Date.now(),
+        codigo,
+        nombre,
+        titular,
+        rnc,
+        sucursal_id: sucursalId,
+        estado,
+        royalty_pct: royaltyPct,
+        marketing_pct: marketingPct,
+        notas,
+        created_at: Date.now()
+      };
+
+      if (!Array.isArray(DB.franquicias)) DB.franquicias = [];
+      DB.franquicias.unshift(franq);
+      enqueueSync('franquicias', franq);
+      audit('franquicia.crear', `${codigo} · ${nombre} (${titular}) · Regalía ${royaltyPct}% / Mkt ${marketingPct}%`);
+
+      document.getElementById('newFranqNombre').value = '';
+      document.getElementById('newFranqCodigo').value = '';
+      document.getElementById('newFranqTitular').value = '';
+      document.getElementById('newFranqRnc').value = '';
+      document.getElementById('newFranqNotas').value = '';
+
+      saveDB();
+      renderAll();
+      toast(`Franquicia "${nombre}" (${codigo}) registrada.`);
+    }
+
+    function toggleEstadoFranquicia(franqId, nuevoEstado) {
+      const f = (DB.franquicias || []).find(x => x.id === franqId);
+      if (!f) return;
+      f.estado = nuevoEstado;
+      enqueueSync('franquicias', f);
+      audit('franquicia.estado', `${f.codigo} (${f.nombre}) → ${nuevoEstado}`);
+      saveDB();
+      renderAll();
+      toast(`Estado de ${f.nombre} actualizado a "${nuevoEstado}".`);
+    }
+
+    function eliminarFranquicia(franqId) {
+      const f = (DB.franquicias || []).find(x => x.id === franqId);
+      if (!f) return;
+      if (!safeConfirm(`¿Eliminar la franquicia "${f.nombre}" (${f.codigo})?`)) return;
+      DB.franquicias = (DB.franquicias || []).filter(x => x.id !== franqId);
+      audit('franquicia.eliminar', `${f.codigo} · ${f.nombre}`);
+      saveDB();
+      renderAll();
+      toast(`Franquicia "${f.nombre}" eliminada.`);
+    }
+
+    function registrarPagoFranquicia() {
+      const franqId = document.getElementById('pagoFranqSelect')?.value;
+      const concepto = document.getElementById('pagoFranqConcepto')?.value || 'Regalía mensual';
+      const monto = Number(document.getElementById('pagoFranqMonto')?.value || 0);
+      const ref = String(document.getElementById('pagoFranqRef')?.value || '').trim();
+
+      const f = (DB.franquicias || []).find(x => x.id === franqId);
+      if (!f) return toast('Selecciona una franquicia válida.');
+      if (isNaN(monto) || monto <= 0) return toast('Ingresa un monto mayor a 0.');
+
+      const pago = {
+        id: 'pfrq-' + Date.now(),
+        franquicia_id: f.id,
+        franquicia_nombre: f.nombre,
+        franquicia_codigo: f.codigo,
+        concepto,
+        monto: Number(monto.toFixed(2)),
+        referencia: ref || '-',
+        created_at: Date.now()
+      };
+
+      if (!Array.isArray(DB.pagos_franquicias)) DB.pagos_franquicias = [];
+      DB.pagos_franquicias.unshift(pago);
+      enqueueSync('pagos_franquicias', pago);
+      audit('franquicia.pago', `${f.codigo} · ${concepto} · ${fmt(monto)} (${pago.referencia})`);
+
+      document.getElementById('pagoFranqMonto').value = '';
+      document.getElementById('pagoFranqRef').value = '';
+
+      saveDB();
+      renderFranquiciasPanel();
+      toast(`Cobro de ${fmt(monto)} registrado para ${f.nombre}.`);
+    }
+
+    function renderFranquiciasPanel() {
+      const list = Array.isArray(DB.franquicias) ? DB.franquicias : [];
+      const pagos = Array.isArray(DB.pagos_franquicias) ? DB.pagos_franquicias : [];
+
+      const badge = document.getElementById('supFranqBadge');
+      if (badge) badge.textContent = String(list.length);
+
+      const pill = document.getElementById('franqCountPill');
+      if (pill) pill.textContent = `${list.length} franquicia(s)`;
+
+      const sucSel = document.getElementById('newFranqSucursal');
+      if (sucSel) {
+        const prev = sucSel.value;
+        sucSel.innerHTML = DB.sucursales.map(s => `<option value="${s.id}">${escapeHtml(s.nombre)} (${escapeHtml(s.codigo)})</option>`).join('');
+        if (prev && DB.sucursales.some(s => s.id === prev)) sucSel.value = prev;
+      }
+
+      const pagoSel = document.getElementById('pagoFranqSelect');
+      if (pagoSel) {
+        const prevP = pagoSel.value;
+        pagoSel.innerHTML = list.length
+          ? list.map(f => `<option value="${f.id}">${escapeHtml(f.codigo)} · ${escapeHtml(f.nombre)}</option>`).join('')
+          : `<option value="">Registra una franquicia primero</option>`;
+        if (prevP && list.some(f => f.id === prevP)) pagoSel.value = prevP;
+      }
+
+      let activasCount = 0;
+      let totalRegalias = 0;
+      let totalMarketing = 0;
+
+      const rowsHtml = list.map(f => {
+        if (f.estado === 'activa') activasCount += 1;
+        const sucObj = DB.sucursales.find(s => s.id === f.sucursal_id);
+        const ventasSuc = DB.ventas
+          .filter(v => v.estado === 'completada' && v.sucursal_id === f.sucursal_id)
+          .reduce((acc, v) => acc + (v.tipo_ecf === 'E34' ? -1 : 1) * Number(v.total || 0), 0);
+
+        const regaliaCalc = Number((ventasSuc * (Number(f.royalty_pct || 0) / 100)).toFixed(2));
+        const mktCalc = Number((ventasSuc * (Number(f.marketing_pct || 0) / 100)).toFixed(2));
+        const totalLiquidar = Number((regaliaCalc + mktCalc).toFixed(2));
+
+        totalRegalias += regaliaCalc;
+        totalMarketing += mktCalc;
+
+        const estCls = f.estado === 'activa' ? 'ok' : (f.estado === 'pendiente' ? 'warn' : 'danger');
+        return `
+          <tr>
+            <td class="mono"><b>${escapeHtml(f.codigo)}</b></td>
+            <td>
+              <b>${escapeHtml(f.nombre)}</b>
+              <div class="muted">${escapeHtml(f.titular)}${f.rnc ? ` · RNC: ${escapeHtml(f.rnc)}` : ''}</div>
+              ${f.notas ? `<div class="muted" style="font-size:11px;">${escapeHtml(f.notas)}</div>` : ''}
+            </td>
+            <td>${escapeHtml(sucObj ? sucObj.nombre : '-')}</td>
+            <td>
+              <select class="small" onchange="toggleEstadoFranquicia('${f.id}', this.value)">
+                <option value="activa" ${f.estado === 'activa' ? 'selected' : ''}>Activa</option>
+                <option value="pendiente" ${f.estado === 'pendiente' ? 'selected' : ''}>En Apertura</option>
+                <option value="suspendida" ${f.estado === 'suspendida' ? 'selected' : ''}>Suspendida</option>
+              </select>
+              <div style="margin-top:3px;"><span class="pill ${estCls}">${escapeHtml(f.estado)}</span></div>
+            </td>
+            <td class="right mono">${fmt(ventasSuc)}</td>
+            <td class="right mono">${Number(f.royalty_pct || 0)}%<div class="muted">${fmt(regaliaCalc)}</div></td>
+            <td class="right mono">${Number(f.marketing_pct || 0)}%<div class="muted">${fmt(mktCalc)}</div></td>
+            <td class="right mono"><b>${fmt(totalLiquidar)}</b></td>
+            <td class="right">
+              <button type="button" class="small danger" onclick="eliminarFranquicia('${f.id}')">Eliminar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const kpiAct = document.getElementById('kpiFranqActivas');
+      const kpiReg = document.getElementById('kpiFranqRegalias');
+      const kpiMkt = document.getElementById('kpiFranqMarketing');
+      if (kpiAct) kpiAct.textContent = String(activasCount);
+      if (kpiReg) kpiReg.textContent = fmt(totalRegalias);
+      if (kpiMkt) kpiMkt.textContent = fmt(totalMarketing);
+
+      const tbody = document.getElementById('franquiciasListBody');
+      if (tbody) {
+        tbody.innerHTML = rowsHtml || `<tr><td colspan="9" class="muted">Aún no hay franquicias registradas. Crea la primera arriba.</td></tr>`;
+      }
+
+      const pagosBody = document.getElementById('pagosFranquiciasBody');
+      if (pagosBody) {
+        pagosBody.innerHTML = pagos.length
+          ? pagos.slice(0, 12).map(p => `
+              <tr>
+                <td class="mono">${new Date(p.created_at).toLocaleDateString()}</td>
+                <td><b>${escapeHtml(p.franquicia_nombre)}</b> <span class="muted mono">(${escapeHtml(p.franquicia_codigo)})</span></td>
+                <td>${escapeHtml(p.concepto)} <span class="muted mono">${escapeHtml(p.referencia)}</span></td>
+                <td class="right mono"><b>${fmt(p.monto)}</b></td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="4" class="muted">Sin pagos registrados aún.</td></tr>`;
+      }
+    }
+
     function renderSupervisorArea() {
       const lockCard = document.getElementById('supervisorLockCard');
       const workspace = document.getElementById('supervisorWorkspace');
@@ -7034,6 +7425,7 @@
       renderDuplicateAlerts();
       renderToppingsAndSyropsManagers();
       renderGastosMenoresPanel();
+      renderFranquiciasPanel();
       renderSupervisorFeedbackInbox();
 
       const ventasCompletadas = DB.ventas.filter(v => v.estado === 'completada');
@@ -7634,6 +8026,8 @@
       });
 
       document.getElementById('btnRegistrarGastoMenor').addEventListener('click', registrarGastoMenor);
+      document.getElementById('btnCrearFranquicia').addEventListener('click', crearFranquicia);
+      document.getElementById('btnRegistrarPagoFranquicia').addEventListener('click', registrarPagoFranquicia);
 
       document.getElementById('supSucursal').addEventListener('change', e => {
         DB.ctx.sucursal_id = e.target.value;
