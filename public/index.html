@@ -2967,7 +2967,7 @@
   </div>
 
   <div class="toast" id="toast"></div>
-<script src="/sync-client.js"></script>
+<script src="/sync-client-v2.js"></script>
   <script>
     const STORAGE_KEY = 'breakpos.fase1.v21';
     const API_URL = '';
@@ -5424,6 +5424,12 @@
       toast(`Descuento del ${pct}% (${fmt(disc)}) aplicado.`);
     }
 
+    function roundMoneyRD(amount) {
+      const num = Number(amount || 0);
+      if (!Number.isFinite(num)) return 0;
+      return Math.round((num + Number.EPSILON) * 100) / 100;
+    }
+
     function calcLineItbis(item, factor = 1) {
       if (!item || !item.itbis_aplicable) return 0;
       const cant = Number(item.cantidad) || 0;
@@ -5434,7 +5440,7 @@
       const rawItbis = (customItbisUnit != null && !isNaN(customItbisUnit))
         ? customItbisUnit * cant
         : lineSub * 0.18;
-      return Number((rawItbis * factor).toFixed(2));
+      return roundMoneyRD(rawItbis * factor);
     }
 
     function calcTotales() {
@@ -5703,8 +5709,15 @@
     }
 
     function openVerifonPopupModal(saleContext) {
-      pendingCardSaleContext = saleContext;
-      document.getElementById('verifonPopupTotalTxt').textContent = fmt(saleContext.totales.total);
+      const frozenItems = Array.isArray(saleContext.items)
+        ? JSON.parse(JSON.stringify(saleContext.items))
+        : JSON.parse(JSON.stringify(DB.cart || []));
+      pendingCardSaleContext = {
+        ...saleContext,
+        items: frozenItems,
+        totales: JSON.parse(JSON.stringify(saleContext.totales || {}))
+      };
+      document.getElementById('verifonPopupTotalTxt').textContent = fmt(pendingCardSaleContext.totales.total);
       const inp = document.getElementById('verifonPopupInput');
       inp.value = '';
       document.getElementById('verifonPopupModal').style.display = 'flex';
@@ -5785,6 +5798,7 @@
         : 0;
 
       const saleContext = {
+        items: JSON.parse(JSON.stringify(DB.cart || [])),
         trnId: trn.id,
         tipoEcf,
         ncfMod,
@@ -5831,7 +5845,8 @@
           ? totales.factor
           : (totales.subtotal > 0 ? Math.max(0, (totales.subtotal - totales.desc) / totales.subtotal) : 0);
 
-        const detalles = DB.cart.map(i => {
+        const sourceCartItems = Array.isArray(ctx.items) && ctx.items.length ? ctx.items : DB.cart;
+        const detalles = sourceCartItems.map(i => {
           const cant = Number(i.cantidad);
           const pu = Number(i.precio_unitario);
           const lineSub = Number((cant * pu).toFixed(2));
@@ -8107,12 +8122,13 @@
     bindEvents();
     renderAll();
 if (window.BreakPOSync) {
-  const empId = (typeof DB !== "undefined" && DB.empresaId) || "emp-1";
-  const sucId = (typeof DB !== "undefined" && DB.sucursalId) || "suc-1";
-  const usrId = (typeof DB !== "undefined" && DB.session && DB.session.usuarioId) || null;
+  const empId = (typeof DB !== "undefined" && (DB.empresas?.[0]?.id || DB.empresaId)) || "emp-1";
+  const sucId = (typeof DB !== "undefined" && (DB.ctx?.sucursal_id || DB.sucursalId)) || "suc-1";
+  const usrId = (typeof DB !== "undefined" && (DB.ctx?.usuario_id || DB.session?.usuarioId)) || null;
+  let applyingRemoteState = false;
 
   BreakPOSync.configure({
-    apiBase: typeof API_URL === "string" ? API_URL : "",
+    apiBase: typeof API_URL === "string" ? API_URL.trim().replace(/\/+$/, "") : "",
     empresaId: empId,
     sucursalId: sucId,
     usuarioId: usrId,
@@ -8121,15 +8137,24 @@ if (window.BreakPOSync) {
 
   window.addEventListener("breakpos:state-updated", (ev) => {
     const { state, source } = ev.detail || {};
-    if (source === "remote" && state && typeof DB !== "undefined") {
-      if (Array.isArray(state.productos) && state.productos.length) DB.productos = state.productos;
-      if (Array.isArray(state.existencias) && state.existencias.length) DB.existencias = state.existencias;
-      if (Array.isArray(state.clientes) && state.clientes.length) DB.clientes = state.clientes;
-      if (Array.isArray(state.turnos_caja) && state.turnos_caja.length) DB.turnos_caja = state.turnos_caja;
-      if (Array.isArray(state.cotizaciones) && state.cotizaciones.length) DB.cotizaciones = state.cotizaciones;
-      if (Array.isArray(state.vales_tienda) && state.vales_tienda.length) DB.vales_tienda = state.vales_tienda;
-      if (typeof saveDB === "function") saveDB();
-      if (typeof renderAll === "function") renderAll();
+    if (source === "remote" && state && typeof DB !== "undefined" && !applyingRemoteState) {
+      applyingRemoteState = true;
+      try {
+        const remoteCols = [
+          "empresas", "sucursales", "cajas", "almacenes",
+          "productos", "existencias", "clientes", "turnos_caja",
+          "cotizaciones", "vales_tienda", "secuencias_ncf", "ventas"
+        ];
+        for (const col of remoteCols) {
+          if (Array.isArray(state[col])) {
+            DB[col] = state[col];
+          }
+        }
+        if (typeof saveDB === "function") saveDB();
+        if (typeof renderAll === "function") renderAll();
+      } finally {
+        applyingRemoteState = false;
+      }
     }
   });
 
