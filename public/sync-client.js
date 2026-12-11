@@ -17,6 +17,8 @@
   let isPulling = false;
   let pendingRemoteRender = false;
   let pollTimer = null;
+  let autoSyncBound = false;
+  let changesUnsupportedUntil = 0; // si /api/changes responde 404, no insiste por 10 min
 
   function loadInitialState() {
     try {
@@ -50,9 +52,19 @@
   }
 
   function persistLocal() {
-    localStorage.setItem(SYNC_CONFIG.storageKeyState, JSON.stringify(state));
-    localStorage.setItem(SYNC_CONFIG.storageKeyLastSync, String(lastSync));
-    localStorage.setItem(SYNC_CONFIG.storageKeyQueue, JSON.stringify(syncQueue));
+    // La cola y el último sync son lo crítico: se guardan siempre.
+    try {
+      localStorage.setItem(SYNC_CONFIG.storageKeyLastSync, String(lastSync));
+      localStorage.setItem(SYNC_CONFIG.storageKeyQueue, JSON.stringify(syncQueue));
+    } catch (err) {
+      console.warn("No se pudo guardar la cola de sync:", err.message);
+    }
+    // El estado es una copia de caché: si no cabe (cuota llena), se omite sin romper nada.
+    try {
+      localStorage.setItem(SYNC_CONFIG.storageKeyState, JSON.stringify(state));
+    } catch (err) {
+      console.warn("Caché de estado omitida (localStorage lleno):", err.message);
+    }
   }
 
   function getMatchKey(col, item) {
@@ -164,11 +176,11 @@
   async function bootstrap(empresaId = SYNC_CONFIG.empresaId) {
     SYNC_CONFIG.empresaId = empresaId;
     const url = `${SYNC_CONFIG.apiBase}/api/bootstrap?empresa_id=${encodeURIComponent(empresaId)}`;
-    const res = await fetch(url);
-    const json = await res.json();
+    const res = await fetch(url, { credentials: "same-origin" });
+    const json = await res.json().catch(() => ({}));
 
     if (!res.ok || !json.ok) {
-      throw new Error(json.error || "Error en /api/bootstrap");
+      throw new Error(json.error || `Error ${res.status} en /api/bootstrap`);
     }
 
     const previousState = { ...state };
@@ -243,9 +255,10 @@
     isFlushing = true;
 
     try {
-      const batch = [...syncQueue];
+      const batch = syncQueue.slice(0, 200);
       const res = await fetch(`${SYNC_CONFIG.apiBase}/api/sync`, {
         method: "POST",
+        credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
           ...(SYNC_CONFIG.usuarioId ? { "x-user-id": String(SYNC_CONFIG.usuarioId) } : {}),
@@ -259,14 +272,20 @@
         })
       });
 
-      const json = await res.json();
-      if (res.ok && json.ok) {
-        const syncedSet = new Set(json.synced_ids || []);
+      const json = await res.json().catch(() => null);
+      // Éxito parcial: aunque json.ok sea false, los registros confirmados salen de la cola
+      // y solo se reintentan los que fallaron (antes un solo error bloqueaba toda la cola).
+      if (res.ok && json && Array.isArray(json.synced_ids)) {
+        const syncedSet = new Set(json.synced_ids);
         syncQueue = syncQueue.filter((entry) => !syncedSet.has(entry.id));
-        if (json.synced_at) {
-          lastSync = Math.max(lastSync, Number(json.synced_at));
-        }
         persistLocal();
+        if (Array.isArray(json.errors) && json.errors.length) {
+          console.warn("Registros con error de sync:", json.errors);
+          window.dispatchEvent(new CustomEvent("breakpos:sync-errors", { detail: { errors: json.errors } }));
+        }
+        if (syncQueue.length && syncedSet.size > 0) setTimeout(flushQueue, 300);
+      } else if (!res.ok) {
+        console.warn(`Sync rechazado (${res.status}):`, json?.error || "sin detalle");
       }
     } catch (err) {
       console.warn("Cola pendiente de envío (sin red o error temporal):", err.message);
@@ -277,15 +296,19 @@
 
   // 3. Descargar cambios hechos en OTROS dispositivos (/api/changes)
   async function pullChanges() {
-    if (isPulling || !navigator.onLine) return;
+    if (isPulling || !navigator.onLine || Date.now() < changesUnsupportedUntil) return;
     isPulling = true;
 
     try {
       const url = `${SYNC_CONFIG.apiBase}/api/changes?empresa_id=${encodeURIComponent(SYNC_CONFIG.empresaId)}&since=${lastSync}`;
-      const res = await fetch(url);
-      const json = await res.json();
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (res.status === 404) {
+        changesUnsupportedUntil = Date.now() + 10 * 60 * 1000;
+        return;
+      }
+      const json = await res.json().catch(() => null);
 
-      if (!res.ok || !json.ok) return;
+      if (!res.ok || !json || !json.ok) return;
 
       const changes = json.changes || {};
       let appliedAny = false;
@@ -325,6 +348,8 @@
     stopAutoSync();
     pollTimer = setInterval(syncNow, intervalMs);
 
+    if (autoSyncBound) return;
+    autoSyncBound = true;
     window.addEventListener("online", syncNow);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
