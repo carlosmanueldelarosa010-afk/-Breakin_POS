@@ -10,3 +10,11 @@ binding = "ASSETS"
 binding = "DB"
 database_name = "breakpos"
 database_id = "88c7b42b-27b0-4e86-b27f-80379260a5d1"
+
+# --- Variables del Worker v2 ---------------------------------------------------
+[vars]
+# "1" activa GET /api/changes (sync entre dispositivos). Dejar en "0" hasta probar con 2 equipos.
+ENABLE_CHANGES = "0"
+# Protección de la API con Cloudflare Access (ver README). Con ambas definidas, /api/* exige sesión de Access.
+# ACCESS_TEAM_DOMAIN = "tuequipo.cloudflareaccess.com"
+# ACCESS_AUD = "<Application Audience (AUD) tag>"
