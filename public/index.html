@@ -3654,7 +3654,16 @@
       return `${base}/api/sync`;
     }
 
+    // Colecciones que el Worker actual NO soporta: se quedan solo en el equipo (localStorage)
+    // para no trabar la cola de sincronización con errores "Colección no soportada".
+    // Con el Worker v2 todas se guardan en D1 (tabla pos_records), así que la lista queda vacía.
+    // Si despliegas el HTML con el Worker VIEJO, vuelve a poner aquí: 'deliveryOrders', 'monthly_winners',
+    // 'monthly_product_snapshots', 'gastos_menores', 'system_feedback', 'franquicias', 'pagos_franquicias', 'empresas'.
+    const LOCAL_ONLY_COLS = new Set([]);
+    let flushingSync = false;
+
     async function flushSync(silent = false) {
+      if (flushingSync) return;
       if (!DB.online) {
         if (!silent) toast('Estás en modo Offline: los cambios quedan en cola.');
         return;
@@ -3664,7 +3673,18 @@
         return;
       }
 
+      const localOnly = DB.syncQueue.filter(i => LOCAL_ONLY_COLS.has(i.col));
+      if (localOnly.length) {
+        DB.syncQueue = DB.syncQueue.filter(i => !LOCAL_ONLY_COLS.has(i.col));
+        saveDB();
+      }
+      if (!DB.syncQueue.length) {
+        if (!silent) toast('Todo está sincronizado.');
+        return;
+      }
+
       const endpoint = getSyncEndpoint();
+      flushingSync = true;
       try {
         const currentUsr = DB.usuarios.find(u => u.id === DB.ctx.usuario_id) || {};
         const res = await fetch(endpoint, {
@@ -3679,7 +3699,7 @@
             empresa_id: DB.empresas?.[0]?.id || 'emp-1',
             sucursal_id: DB.ctx.sucursal_id,
             usuario_id: DB.ctx.usuario_id,
-            items: DB.syncQueue
+            items: DB.syncQueue.slice(0, 200)
           })
         });
 
@@ -3693,23 +3713,34 @@
           return;
         }
 
-        if (!out || out.ok === false) {
+        if (!out || (out.ok === false && !Array.isArray(out.synced_ids))) {
           const msg = out?.error || 'El Worker /api/sync rechazó la sincronización.';
           registrarErrorTurno('Sincronización rechazada', msg, true);
           if (!silent) toast(msg);
           return;
         }
 
+        // Sincronización parcial: se quitan de la cola SOLO los registros confirmados;
+        // los que fallaron se quedan para reintento sin bloquear al resto.
         const syncedSet = new Set(Array.isArray(out.synced_ids) ? out.synced_ids : DB.syncQueue.map(i => i.id));
         DB.syncQueue = DB.syncQueue.filter(item => !syncedSet.has(item.id));
         saveDB();
         renderHistorialVentas();
-        if (!silent) toast(`Sincronizado con Cloudflare D1 (${syncedSet.size}).`);
+        if (Array.isArray(out.errors) && out.errors.length) {
+          const first = out.errors[0];
+          registrarErrorTurno('Sincronización parcial', `${out.errors.length} registro(s) fallaron: ${first.error}`, true);
+          if (!silent) toast(`Sincronizado ${syncedSet.size}; ${out.errors.length} con error (${first.error}).`);
+        } else if (!silent) {
+          toast(`Sincronizado con Cloudflare D1 (${syncedSet.size}).`);
+        }
+        if (DB.syncQueue.length && syncedSet.size > 0) setTimeout(() => flushSync(true), 300);
       } catch (err) {
         if (!silent) {
           registrarErrorTurno('Error de conexión con servidor', 'No se pudo conectar con /api/sync en Cloudflare.', true);
           toast('No se pudo conectar con /api/sync en Cloudflare.');
         }
+      } finally {
+        flushingSync = false;
       }
     }
 
@@ -4145,7 +4176,7 @@
       const prev = sel.value;
       sel.innerHTML = DB.usuarios.map(u => {
         const roleTag = isSupervisorRole(u.rol) ? `Supervisor · ${u.rol}` : u.rol;
-        return `<option value="${u.id}">${u.nombre} (${roleTag})</option>`;
+        return `<option value="${escapeHtml(u.id)}">${escapeHtml(u.nombre)} (${escapeHtml(roleTag)})</option>`;
       }).join('');
       if (prev && DB.usuarios.some(u => u.id === prev)) sel.value = prev;
       else if (DB.usuarios.some(u => u.id === DB.ctx.usuario_id)) sel.value = DB.ctx.usuario_id;
@@ -4521,7 +4552,7 @@
         return;
       }
       wrap.innerHTML = DB.metodos_pago.map(m => `
-        <button type="button" class="secondary small pay-chip ${m.id === selectedPayMethodId ? 'active' : ''}" onclick="selectPaymentMethod('${m.id}')">${m.nombre}</button>
+        <button type="button" class="secondary small pay-chip ${m.id === selectedPayMethodId ? 'active' : ''}" onclick="selectPaymentMethod('${escapeHtml(m.id)}')">${escapeHtml(m.nombre)}</button>
       `).join('');
       updateVerifonVisibility();
     }
@@ -4971,7 +5002,7 @@
 
       const cliSel = document.getElementById('posCliente');
       const prevCli = cliSel.value;
-      cliSel.innerHTML = DB.clientes.map(c => `<option value="${c.id}">${c.nombre}${c.rnc_cedula ? ' · RNC ' + c.rnc_cedula : ''}</option>`).join('');
+      cliSel.innerHTML = DB.clientes.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nombre)}${c.rnc_cedula ? ' · RNC ' + escapeHtml(c.rnc_cedula) : ''}</option>`).join('');
       if (prevCli && DB.clientes.some(c => c.id === prevCli)) cliSel.value = prevCli;
       else if (!cliSel.value && DB.clientes[0]) cliSel.value = DB.clientes[0].id;
 
@@ -8140,15 +8171,41 @@ if (window.BreakPOSync) {
     if (source === "remote" && state && typeof DB !== "undefined" && !applyingRemoteState) {
       applyingRemoteState = true;
       try {
-        const remoteCols = [
-          "empresas", "sucursales", "cajas", "almacenes",
-          "productos", "existencias", "clientes", "turnos_caja",
-          "cotizaciones", "vales_tienda", "secuencias_ncf", "ventas"
-        ];
-        for (const col of remoteCols) {
-          if (Array.isArray(state[col])) {
-            DB[col] = state[col];
-          }
+        const keyOf = (x) => x?.id ?? `${x?.almacen_id}_${x?.producto_id}`;
+        const pendingIds = new Set((DB.syncQueue || []).map(i => i.id));
+        // Prioridad local: solo se AGREGAN registros que faltan (el servidor no guarda todos los campos).
+        const addMissingOnly = ["empresas", "sucursales", "cajas", "almacenes", "turnos_caja", "cotizaciones", "vales_tienda", "ventas"];
+        // Prioridad servidor, salvo registros con cambios locales pendientes de enviar.
+        const mergeRemote = ["productos", "existencias", "clientes"];
+        for (const col of addMissingOnly) {
+          if (!Array.isArray(state[col])) continue;
+          if (!Array.isArray(DB[col])) DB[col] = [];
+          const have = new Set(DB[col].map(keyOf));
+          state[col].forEach(r => { if (!have.has(keyOf(r))) DB[col].push(r); });
+        }
+        for (const col of mergeRemote) {
+          if (!Array.isArray(state[col])) continue;
+          if (!Array.isArray(DB[col])) DB[col] = [];
+          const idx = new Map(DB[col].map((x, i) => [keyOf(x), i]));
+          state[col].forEach(r => {
+            const k = keyOf(r);
+            if (idx.has(k)) {
+              const i = idx.get(k);
+              if (pendingIds.has(DB[col][i].id) || pendingIds.has(k)) return;
+              DB[col][i] = { ...DB[col][i], ...r };
+            } else {
+              DB[col].push(r);
+            }
+          });
+        }
+        // NCF: nunca retroceder la secuencia (evita facturas con NCF repetido).
+        if (Array.isArray(state.secuencias_ncf)) {
+          if (!Array.isArray(DB.secuencias_ncf)) DB.secuencias_ncf = [];
+          state.secuencias_ncf.forEach(r => {
+            const loc = DB.secuencias_ncf.find(s => s.id === r.id || s.tipo_ecf === r.tipo_ecf);
+            if (!loc) DB.secuencias_ncf.push(r);
+            else loc.secuencia_actual = Math.max(Number(loc.secuencia_actual || 1), Number(r.secuencia_actual || 1));
+          });
         }
         if (typeof saveDB === "function") saveDB();
         if (typeof renderAll === "function") renderAll();
